@@ -3,37 +3,19 @@
 
 #![allow(clippy::unwrap_used, clippy::panic)]
 
+mod common;
+
 use axum::{
-    body::Body,
-    extract::{ConnectInfo, Request},
-    http::{HeaderMap, HeaderValue, Method, StatusCode},
+    http::{HeaderMap, Method, StatusCode},
     routing::{any, get, post},
     Json, Router,
 };
-use http_body_util::BodyExt;
-use jsonwebtoken::{encode, EncodingKey, Header};
-use nexe_api::{router, App};
-use nexe_auth::{Session, TokenVerifier};
-use nexe_http::{extract, proxy::Legacy, Access, Guard, RateLimit, Routes};
+use common::{api, guard, req, send, token};
+use nexe_auth::Session;
+use nexe_http::{extract, Access, RateLimit, Routes};
 use redis::AsyncCommands;
 use serde_json::{json, Value};
-use std::{net::SocketAddr, sync::Arc};
-use tower::ServiceExt;
 use uuid::Uuid;
-
-const SECRET: &str = "test-secret-test-secret-test-secret";
-
-fn var(key: &str) -> String {
-    std::env::var(key).unwrap_or_else(|_| panic!("{key} is required to run these tests"))
-}
-
-async fn guard() -> Arc<Guard> {
-    let client = redis::Client::open(var("NEXE_TEST_REDIS_URL")).unwrap();
-    Arc::new(Guard {
-        tokens: TokenVerifier::new(SECRET).unwrap(),
-        redis: client.get_connection_manager().await.unwrap(),
-    })
-}
 
 /// Pretends to be the Go gateway: echoes what it receives.
 async fn fake_legacy() -> String {
@@ -62,52 +44,6 @@ async fn fake_legacy() -> String {
     let addr = listener.local_addr().unwrap();
     tokio::spawn(async move { axum::serve(listener, Router::new().fallback(any(echo))).await });
     format!("http://{addr}")
-}
-
-async fn api(legacy: &str) -> Router {
-    let app = App {
-        db: sqlx::PgPool::connect(&var("NEXE_TEST_DB_URL"))
-            .await
-            .unwrap(),
-        guard: guard().await,
-        legacy: Legacy::new(legacy.parse().unwrap()),
-    };
-    router(
-        app,
-        HeaderValue::from_static("https://app.example"),
-        Arc::new(|| "metrics".into()),
-    )
-}
-
-fn token(tier: &str, jti: Uuid) -> String {
-    let exp = jsonwebtoken::get_current_timestamp() + 60;
-    let claims = json!({ "sub": Uuid::new_v4(), "jti": jti, "username": "ana", "email": "", "tier": tier, "exp": exp });
-    encode(
-        &Header::default(),
-        &claims,
-        &EncodingKey::from_secret(SECRET.as_bytes()),
-    )
-    .unwrap()
-}
-
-fn req(method: &str, uri: &str, headers: &[(&str, &str)], body: &str) -> Request {
-    let mut b = Request::builder().method(method).uri(uri);
-    for (k, v) in headers {
-        b = b.header(*k, *v);
-    }
-    let mut r = b.body(Body::from(body.to_owned())).unwrap();
-    r.extensions_mut()
-        .insert(ConnectInfo::<SocketAddr>("127.0.0.1:9999".parse().unwrap()));
-    r
-}
-
-async fn send(app: &Router, r: Request) -> (StatusCode, HeaderMap, Value) {
-    let res = app.clone().oneshot(r).await.unwrap();
-    let (parts, body) = res.into_parts();
-    let bytes = body.collect().await.unwrap().to_bytes();
-    let v = serde_json::from_slice(&bytes)
-        .unwrap_or_else(|_| Value::String(String::from_utf8_lossy(&bytes).into()));
-    (parts.status, parts.headers, v)
 }
 
 #[tokio::test]

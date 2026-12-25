@@ -853,6 +853,8 @@
    "step": "beto GET /users/<ana>/presence",
    "status": 200,
    "body": {
+    "customEmoji": "🎧",
+    "customText": "Probando",
     "lastSeen": "<fecha>",
     "status": "dnd",
     "userId": "<ana>"
@@ -863,6 +865,8 @@
    "status": 200,
    "body": [
     {
+     "customEmoji": "🎧",
+     "customText": "Probando",
      "lastSeen": "<fecha>",
      "status": "dnd",
      "userId": "<ana>"
@@ -879,6 +883,8 @@
    "status": 200,
    "body": [
     {
+     "customEmoji": "🎧",
+     "customText": "Probando",
      "lastSeen": "<fecha>",
      "status": "dnd",
      "userId": "<ana>"

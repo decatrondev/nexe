@@ -52,6 +52,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: psql -q -v ON_ERROR_STOP=1 "$NEXE_TEST_DB_URL" -f infra/db/schema.sql
       - run: cargo test --workspace --locked
 
   frontend:

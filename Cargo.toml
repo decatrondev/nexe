@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/http", "crates/auth", "services/api"]
+members = ["crates/auth", "crates/domain", "crates/events", "crates/http", "services/api"]
 # La app de escritorio tiene su propio Cargo.lock y se compila aparte.
 exclude = ["apps/desktop/src-tauri", "apps/desktop/dfn-wasm"]
 
@@ -13,10 +13,13 @@ authors = ["Decatron"]
 
 [workspace.dependencies]
 nexe-auth = { path = "crates/auth" }
+nexe-domain = { path = "crates/domain" }
+nexe-events = { path = "crates/events" }
 nexe-http = { path = "crates/http" }
 anyhow = "1"
 axum = "0.8"
 bytes = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
 dotenvy = "0.15"
 futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
 http = "1"

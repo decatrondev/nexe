@@ -58,7 +58,7 @@ export default async function scenario({ ana, beto, caro, visitor, v, live }) {
   // --- Presencia ---
   await ana.patch("/users/@me/presence", { status: "dnd" });
   await ana.patch("/users/@me/presence", { status: "bailando" });
-  await ana.patch("/users/@me/status", { text: "Probando", emoji: "🎧" });
+  await ana.patch("/users/@me/status", { customText: "Probando", customEmoji: "🎧" });
   await ana.post("/users/@me/heartbeat");
   await beto.get(`/users/${ana.id}/presence`);
   await beto.post("/users/bulk-presence", { userIds: [ana.id, NOBODY] });

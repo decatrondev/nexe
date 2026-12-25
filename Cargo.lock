@@ -1118,10 +1118,14 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "axum",
+ "chrono",
  "dotenvy",
+ "futures-util",
  "http-body-util",
  "jsonwebtoken",
  "nexe-auth",
+ "nexe-domain",
+ "nexe-events",
  "nexe-http",
  "redis",
  "serde",
@@ -1142,6 +1146,23 @@ dependencies = [
  "jsonwebtoken",
  "serde",
  "thiserror",
+ "uuid",
+]
+
+[[package]]
+name = "nexe-domain"
+version = "0.1.0"
+dependencies = [
+ "thiserror",
+]
+
+[[package]]
+name = "nexe-events"
+version = "0.1.0"
+dependencies = [
+ "redis",
+ "serde",
+ "serde_json",
  "uuid",
 ]
 

@@ -1,0 +1,17 @@
+[package]
+name = "nexe-events"
+description = "Eventos en vivo de Nexe"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+redis.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true

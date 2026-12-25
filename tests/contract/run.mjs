@@ -6,17 +6,15 @@
 //   node tests/contract/run.mjs check    compara nexe-api (13037)
 //
 // Solo funciona contra el laboratorio: crea cuentas y borra datos.
-import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
+import { sql } from "../psql.mjs";
 import scenario from "./scenario.mjs";
 
 const mode = process.argv[2];
 if (!["record", "check"].includes(mode)) throw new Error("uso: run.mjs record|check");
 const base = process.env.NEXE_CONTRACT_URL ?? `http://127.0.0.1:${mode === "record" ? 18090 : 13037}`;
 const wsBase = process.env.NEXE_CONTRACT_WS ?? "ws://127.0.0.1:18090";
-const db = process.env.NEXE_TEST_DB_URL ?? "";
-if (!/\/nexe_test$/.test(db)) throw new Error("NEXE_TEST_DB_URL debe apuntar a nexe_test");
 const golden = new URL("./golden/api.json", import.meta.url);
 
 const run = randomBytes(4).toString("hex");
@@ -43,9 +41,11 @@ const sorted = (v) =>
   Array.isArray(v) ? v.map(sorted).sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1))
   : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, sorted(x)]))
   : v;
-// Diferencias buscadas frente a Go: solo se compara el código de estado.
+// Diferencias buscadas frente a Go: solo se compara el código de estado. Cada una tiene su prueba en Rust.
 const ACCEPTED = {
   "visitante POST /internal/xp": "Rust responde con el formato común de error",
+  "beto POST /users/bulk-presence": "de quien nunca se conectó, Go inventa la hora actual como última conexión",
+  "beto POST /guilds/live": "sin nadie en directo, Go responde null en vez de una lista vacía",
 };
 const SECRET_KEYS = new Set(["code", "token", "refreshToken", "accessToken", "ipAddress", "url"]);
 function clean(value, key) {
@@ -88,10 +88,8 @@ class Actor {
 }
 
 async function signIn(actor) {
-  execFileSync("psql", [db, "-qv", "ON_ERROR_STOP=1"], {
-    input: `INSERT INTO users (username,email,password_hash,email_verified) VALUES ('${actor.username}','${actor.email}',crypt('${PASSWORD}',gen_salt('bf',12)),true);
-            INSERT INTO profiles (user_id) SELECT id FROM users WHERE email='${actor.email}' ON CONFLICT DO NOTHING;`,
-  });
+  sql(`INSERT INTO users (username,email,password_hash,email_verified) VALUES ('${actor.username}','${actor.email}',crypt('${PASSWORD}',gen_salt('bf',12)),true);
+            INSERT INTO profiles (user_id) SELECT id FROM users WHERE email='${actor.email}' ON CONFLICT DO NOTHING;`);
   const data = await actor.post("/auth/login", { email: actor.email, password: PASSWORD });
   if (!data?.accessToken) throw new Error(`no se pudo iniciar sesión: ${JSON.stringify(data)}`);
   actor.token = data.accessToken;
@@ -126,7 +124,7 @@ const result = {
     // Se limpian al final, cuando ya se conocen todos los ids. El orden y las repeticiones no cuentan.
     Object.entries(events).map(([who, list]) => [
       who,
-      [...new Set(list.map((e) => JSON.stringify({ t: e.t, d: clean(e.d) })))].sort().map((x) => JSON.parse(x)),
+      [...new Set(list.map((e) => JSON.stringify({ t: e.t, d: clean(e.t === "PRESENCE_UPDATE" ? { userId: e.d.userId, status: e.d.status } : e.d) })))].sort().map((x) => JSON.parse(x)),
     ]),
   ),
 };

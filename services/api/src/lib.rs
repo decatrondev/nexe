@@ -3,6 +3,7 @@
 
 pub mod config;
 mod health;
+mod presence;
 
 use axum::{
     extract::{DefaultBodyLimit, Request, State},
@@ -27,14 +28,15 @@ pub struct App {
 }
 
 pub fn router(app: App, frontend_origin: HeaderValue, render_metrics: MetricsText) -> Router {
-    Routes::new(app.guard.clone())
+    let routes = Routes::new(app.guard.clone())
         .route("/health", Access::Public, get(health::live))
         .route("/health/ready", Access::Internal, get(health::ready))
         .route(
             "/metrics",
             Access::Internal,
             get(move || async move { render_metrics() }),
-        )
+        );
+    presence::routes(routes)
         .into_router()
         .fallback(to_legacy)
         .method_not_allowed_fallback(to_legacy)
@@ -46,6 +48,12 @@ pub fn router(app: App, frontend_origin: HeaderValue, render_metrics: MetricsTex
 }
 
 pub type MetricsText = Arc<dyn Fn() -> String + Send + Sync>;
+
+impl App {
+    pub(crate) fn redis(&self) -> redis::aio::ConnectionManager {
+        self.guard.redis.clone()
+    }
+}
 
 async fn to_legacy(State(app): State<App>, req: Request) -> Response {
     app.legacy.forward(req).await
