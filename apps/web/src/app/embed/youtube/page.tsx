@@ -1,11 +1,14 @@
+import { getT } from "@/i18n/server";
+
 export default async function EmbedYouTubePage({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
+  const { tr } = await getT();
   const { id } = await searchParams;
 
   if (!id) {
     return (
       <html>
         <body style={{ margin: 0, background: "#0f172a", display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", color: "#64748b", fontFamily: "sans-serif" }}>
-          Missing video ID
+          {tr("Missing video ID")}
         </body>
       </html>
     );

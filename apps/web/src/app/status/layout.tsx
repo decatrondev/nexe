@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
+import { getT } from "@/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Nexe Status",
-  description: "Real-time status of Nexe platform services",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { tr } = await getT();
+  return { title: tr("Nexe Status"), description: tr("Real-time status of Nexe platform services") };
+}
 
 export const dynamic = "force-dynamic";
-export const revalidate = 0;
 
-export default async function StatusLayout({ children }: { children: React.ReactNode }) {
-  const h = await headers();
-  // Force no cache
-  h.get("x-force-dynamic");
-  return <>{children}</>;
+export default function StatusLayout({ children }: { children: React.ReactNode }) {
+  return children;
 }

@@ -1,10 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { msg } from "@/i18n/core";
 import { endAdminSession, startAdminSession } from "@/lib/admin-auth";
 
 const GATEWAY_URL = process.env.NEXE_GATEWAY_URL || "http://localhost:8090";
-const ALLOWED_EMAIL = process.env.NEXE_ADMIN_EMAIL || "decagraff@gmail.com";
+const ALLOWED_EMAIL = process.env.NEXE_ADMIN_EMAIL;
 
 interface LoginResult {
   error?: string;
@@ -18,11 +19,12 @@ export async function loginAction(
   const password = formData.get("password") as string;
 
   if (!email || !password) {
-    return { error: "Email and password are required." };
+    return { error: msg("Email and password are required.") };
   }
 
-  if (email !== ALLOWED_EMAIL) {
-    return { error: "Invalid credentials." };
+  // Sin NEXE_ADMIN_EMAIL no entra nadie.
+  if (!ALLOWED_EMAIL || email !== ALLOWED_EMAIL) {
+    return { error: msg("Invalid credentials.") };
   }
 
   try {
@@ -33,22 +35,19 @@ export async function loginAction(
     });
 
     if (!res.ok) {
-      const body = await res.json().catch(() => null);
-      return {
-        error: body?.error || body?.message || "Invalid credentials.",
-      };
+      return { error: res.status === 429 ? msg("Too many attempts. Try again later.") : msg("Invalid credentials.") };
     }
 
     const body = await res.json();
     const accessToken = body?.data?.accessToken;
 
     if (!accessToken) {
-      return { error: "Login failed. No token received." };
+      return { error: msg("Login failed. No token received.") };
     }
 
     await startAdminSession();
   } catch {
-    return { error: "Could not connect to the authentication server." };
+    return { error: msg("Could not connect to the authentication server.") };
   }
 
   redirect("/admin");

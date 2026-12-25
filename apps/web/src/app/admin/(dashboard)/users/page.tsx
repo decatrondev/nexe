@@ -1,6 +1,7 @@
 import { requireAdminPage } from "@/lib/admin-auth";
 import { query } from "@/lib/db";
 import Link from "next/link";
+import { getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +54,7 @@ export default async function UsersPage({
 }: {
   searchParams: Promise<{ q?: string; page?: string }>;
 }) {
+  const { locale, tr, trn } = await getT();
   await requireAdminPage();
   const params = await searchParams;
   const search = params.q || "";
@@ -63,8 +65,8 @@ export default async function UsersPage({
     <div className="mx-auto max-w-6xl">
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">User Management</h1>
-          <p className="text-sm text-slate-500">{total} total users</p>
+          <h1 className="text-2xl font-bold text-white">{tr("User Management")}</h1>
+          <p className="text-sm text-slate-500">{trn(total, "{n} user", "{n} users")}</p>
         </div>
       </div>
 
@@ -75,51 +77,51 @@ export default async function UsersPage({
             type="text"
             name="q"
             defaultValue={search}
-            placeholder="Search by username or email..."
-            className="flex-1 rounded-lg border border-slate-700 bg-dark-800 px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-nexe-500"
+            placeholder={tr("Search by username or email...")}
+            className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-dark-800 px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-nexe-500"
           />
           <button
             type="submit"
             className="rounded-lg bg-nexe-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-nexe-700"
           >
-            Search
+            {tr("Search")}
           </button>
           {search && (
             <Link
               href="/admin/users"
               className="flex items-center rounded-lg border border-slate-700 px-4 py-2.5 text-sm text-slate-400 transition-colors hover:bg-dark-800 hover:text-white"
             >
-              Clear
+              {tr("Clear")}
             </Link>
           )}
         </div>
       </form>
 
       {/* Users Table */}
-      <div className="overflow-hidden rounded-xl border border-slate-800 bg-dark-800">
-        <table className="w-full">
+      <div className="overflow-x-auto rounded-xl border border-slate-800 bg-dark-800">
+        <table className="w-full whitespace-nowrap">
           <thead>
             <tr className="border-b border-slate-800">
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
-                User
+                {tr("User")}
               </th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
-                Email
+                {tr("Email")}
               </th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
-                Status
+                {tr("Status")}
               </th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
                 Twitch
               </th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
-                Servers
+                {tr("Servers")}
               </th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
-                Joined
+                {tr("Joined")}
               </th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
-                Actions
+                {tr("Actions")}
               </th>
             </tr>
           </thead>
@@ -135,8 +137,8 @@ export default async function UsersPage({
                       {user.username}
                     </span>
                     {user.disabled && (
-                      <span className="rounded bg-red-500/10 px-1.5 py-0.5 text-[10px] font-medium uppercase text-red-400">
-                        Banned
+                      <span className="rounded bg-red-500/10 px-1.5 py-0.5 text-[0.625rem] font-medium uppercase text-red-400">
+                        {tr("Banned")}
                       </span>
                     )}
                   </div>
@@ -145,13 +147,13 @@ export default async function UsersPage({
                   <div className="flex items-center gap-2">
                     {user.email}
                     {user.email_verified ? (
-                      <span className="text-green-400" title="Verified">
+                      <span className="text-green-400" title={tr("Verified")}>
                         <svg className="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                         </svg>
                       </span>
                     ) : (
-                      <span className="text-slate-600" title="Not verified">
+                      <span className="text-slate-500" title={tr("Not verified")}>
                         <svg className="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
                         </svg>
@@ -167,7 +169,7 @@ export default async function UsersPage({
                         : "bg-green-500/10 text-green-400"
                     }`}
                   >
-                    {user.disabled ? "Disabled" : "Active"}
+                    {user.disabled ? tr("Disabled") : tr("Active")}
                   </span>
                 </td>
                 <td className="px-4 py-3 text-sm text-slate-400">
@@ -179,14 +181,14 @@ export default async function UsersPage({
                       {user.twitch_login}
                     </span>
                   ) : (
-                    <span className="text-slate-600">—</span>
+                    <span className="text-slate-500">—</span>
                   )}
                 </td>
                 <td className="px-4 py-3 text-sm text-slate-400">
                   {user.guild_count}
                 </td>
                 <td className="px-4 py-3 text-sm text-slate-500">
-                  {new Date(user.created_at).toLocaleDateString("en-US", {
+                  {new Date(user.created_at).toLocaleDateString(locale, {
                     month: "short",
                     day: "numeric",
                     year: "numeric",
@@ -197,7 +199,7 @@ export default async function UsersPage({
                     href={`/admin/users/${user.id}`}
                     className="rounded-md bg-slate-700/50 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-slate-700 hover:text-white"
                   >
-                    Manage
+                    {tr("Manage")}
                   </Link>
                 </td>
               </tr>
@@ -205,7 +207,7 @@ export default async function UsersPage({
             {users.length === 0 && (
               <tr>
                 <td colSpan={7} className="px-4 py-8 text-center text-sm text-slate-500">
-                  No users found
+                  {tr("No users found")}
                 </td>
               </tr>
             )}
@@ -217,7 +219,7 @@ export default async function UsersPage({
       {totalPages > 1 && (
         <div className="mt-4 flex items-center justify-between">
           <p className="text-sm text-slate-500">
-            Page {page} of {totalPages}
+            {tr("Page {page} of {total}", { page, total: totalPages })}
           </p>
           <div className="flex gap-2">
             {page > 1 && (
@@ -225,7 +227,7 @@ export default async function UsersPage({
                 href={`/admin/users?${new URLSearchParams({ ...(search ? { q: search } : {}), page: String(page - 1) })}`}
                 className="rounded-lg border border-slate-700 px-3 py-1.5 text-sm text-slate-400 transition-colors hover:bg-dark-800 hover:text-white"
               >
-                Previous
+                {tr("Previous")}
               </Link>
             )}
             {page < totalPages && (
@@ -233,7 +235,7 @@ export default async function UsersPage({
                 href={`/admin/users?${new URLSearchParams({ ...(search ? { q: search } : {}), page: String(page + 1) })}`}
                 className="rounded-lg border border-slate-700 px-3 py-1.5 text-sm text-slate-400 transition-colors hover:bg-dark-800 hover:text-white"
               >
-                Next
+                {tr("Next")}
               </Link>
             )}
           </div>

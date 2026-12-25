@@ -1,5 +1,7 @@
 import Navbar from "@/app/components/Navbar";
 import { type ReactNode } from "react";
+import { msg } from "@/i18n/core";
+import { getT } from "@/i18n/server";
 
 const features: { icon: ReactNode; title: string; description: string }[] = [
   {
@@ -8,9 +10,9 @@ const features: { icon: ReactNode; title: string; description: string }[] = [
         <path strokeLinecap="round" strokeLinejoin="round" d="M9.348 14.651a3.75 3.75 0 010-5.303m5.304 0a3.75 3.75 0 010 5.303m-7.425 2.122a6.75 6.75 0 010-9.546m9.546 0a6.75 6.75 0 010 9.546M5.106 18.894c-3.808-3.808-3.808-9.98 0-13.789m13.788 0c3.808 3.808 3.808 9.981 0 13.79M12 12h.008v.007H12V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
       </svg>
     ),
-    title: "Live Status",
+    title: msg("Live Status"),
     description:
-      "Know when your streamer is live, automatically. Real-time notifications without third-party bots.",
+      msg("Know when your streamer is live, automatically. Real-time notifications without third-party bots."),
   },
   {
     icon: (
@@ -18,9 +20,9 @@ const features: { icon: ReactNode; title: string; description: string }[] = [
         <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
       </svg>
     ),
-    title: "Auto Roles",
+    title: msg("Auto Roles"),
     description:
-      "Twitch subs get roles instantly, no bots needed. Seamless integration with your subscriber tiers.",
+      msg("Twitch subs get roles instantly, no bots needed. Seamless integration with your subscriber tiers."),
   },
   {
     icon: (
@@ -28,9 +30,9 @@ const features: { icon: ReactNode; title: string; description: string }[] = [
         <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
       </svg>
     ),
-    title: "Steam-like Profiles",
+    title: msg("Steam-like Profiles"),
     description:
-      "Dynamic profiles with badges, levels, and showcase. Show off your streaming stats and achievements.",
+      msg("Dynamic profiles with badges, levels, and showcase. Show off your streaming stats and achievements."),
   },
   {
     icon: (
@@ -39,9 +41,9 @@ const features: { icon: ReactNode; title: string; description: string }[] = [
         <path strokeLinecap="round" strokeLinejoin="round" d="M15.91 11.672a.375.375 0 010 .656l-5.603 3.113a.375.375 0 01-.557-.328V8.887c0-.286.307-.466.557-.327l5.603 3.112z" />
       </svg>
     ),
-    title: "Native Clips",
+    title: msg("Native Clips"),
     description:
-      "Share Twitch clips directly in chat with rich embeds. No link previews — real native playback.",
+      msg("Share Twitch clips directly in chat with rich embeds. No link previews — real native playback."),
   },
   {
     icon: (
@@ -49,9 +51,9 @@ const features: { icon: ReactNode; title: string; description: string }[] = [
         <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
       </svg>
     ),
-    title: "Chat Bridge",
+    title: msg("Chat Bridge"),
     description:
-      "Sync messages between Nexe and Twitch chat in real time. One conversation, two platforms.",
+      msg("Sync messages between Nexe and Twitch chat in real time. One conversation, two platforms."),
   },
   {
     icon: (
@@ -59,9 +61,9 @@ const features: { icon: ReactNode; title: string; description: string }[] = [
         <path strokeLinecap="round" strokeLinejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
       </svg>
     ),
-    title: "Bot API",
+    title: msg("Bot API"),
     description:
-      "Build powerful bots from day one with a first-class API. No reverse engineering required.",
+      msg("Build powerful bots from day one with a first-class API. No reverse engineering required."),
   },
   {
     icon: (
@@ -69,9 +71,9 @@ const features: { icon: ReactNode; title: string; description: string }[] = [
         <path strokeLinecap="round" strokeLinejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
       </svg>
     ),
-    title: "Voice Channels",
+    title: msg("Voice Channels"),
     description:
-      "Crystal-clear voice chat powered by LiveKit. Join, mute, deafen — all built-in, no third-party needed.",
+      msg("Crystal-clear voice chat powered by LiveKit. Join, mute, deafen — all built-in, no third-party needed."),
   },
   {
     icon: (
@@ -79,46 +81,47 @@ const features: { icon: ReactNode; title: string; description: string }[] = [
         <path strokeLinecap="round" strokeLinejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
       </svg>
     ),
-    title: "Smart Notifications",
+    title: msg("Smart Notifications"),
     description:
-      "Mentions, replies, @everyone — all with real-time push notifications. Per-server preferences.",
+      msg("Mentions, replies, @everyone — all with real-time push notifications. Per-server preferences."),
   },
 ];
 
 const comparisons = [
   {
-    feature: "Live stream notifications",
-    nexe: "Built-in",
-    discord: "Requires bot",
+    feature: msg("Live stream notifications"),
+    nexe: msg("Built-in"),
+    discord: msg("Requires bot"),
   },
   {
-    feature: "Twitch sub auto-roles",
-    nexe: "Native",
-    discord: "Requires bot + OAuth",
+    feature: msg("Twitch sub auto-roles"),
+    nexe: msg("Native"),
+    discord: msg("Requires bot + OAuth"),
   },
   {
-    feature: "Clip embeds",
-    nexe: "Native player",
-    discord: "Link preview only",
+    feature: msg("Clip embeds"),
+    nexe: msg("Native player"),
+    discord: msg("Link preview only"),
   },
   {
-    feature: "Twitch chat bridge",
-    nexe: "Built-in",
-    discord: "Not available",
+    feature: msg("Twitch chat bridge"),
+    nexe: msg("Built-in"),
+    discord: msg("Not available"),
   },
   {
-    feature: "User profiles with levels",
-    nexe: "Built-in",
-    discord: "Requires bot",
+    feature: msg("User profiles with levels"),
+    nexe: msg("Built-in"),
+    discord: msg("Requires bot"),
   },
   {
-    feature: "Open source",
-    nexe: "Yes",
-    discord: "No",
+    feature: msg("Open source"),
+    nexe: msg("Yes"),
+    discord: msg("No"),
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const { tr } = await getT();
   return (
     <>
       <Navbar />
@@ -126,12 +129,12 @@ export default function Home() {
       {/* Hero */}
       <section className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-dark-950 via-dark-900 to-dark-950 px-6 pt-16">
         {/* Glow effect */}
-        <div className="pointer-events-none absolute top-1/3 left-1/2 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-nexe-600/10 blur-[120px]" />
+        <div className="pointer-events-none absolute top-1/3 left-1/2 h-[37.5rem] w-[37.5rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-nexe-600/10 blur-[7.5rem]" />
 
         <div className="relative z-10 mx-auto max-w-4xl text-center">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-nexe-500/20 bg-nexe-500/5 px-4 py-1.5 text-sm text-nexe-400">
             <span className="h-1.5 w-1.5 rounded-full bg-nexe-500" />
-            Open Source Communication Platform
+            {tr("Open Source Communication Platform")}
           </div>
 
           <h1 className="mb-6 text-4xl font-bold tracking-tight text-white sm:text-6xl lg:text-8xl">
@@ -139,11 +142,11 @@ export default function Home() {
           </h1>
 
           <p className="mb-4 text-lg text-slate-300 sm:text-xl lg:text-2xl">
-            The communication platform built for streamers
+            {tr("The communication platform built for streamers")}
           </p>
 
           <p className="mx-auto mb-10 max-w-2xl text-base text-slate-500 sm:text-lg">
-            Everything Discord needs bots for, Nexe does natively.
+            {tr("Everything Discord needs bots for, Nexe does natively.")}
           </p>
 
           <div className="flex flex-col items-center justify-center gap-4 sm:flex-row" id="download">
@@ -151,13 +154,13 @@ export default function Home() {
               href="/download"
               className="inline-flex h-12 items-center justify-center rounded-lg bg-nexe-600 px-8 text-sm font-medium text-white transition-all hover:bg-nexe-700 hover:shadow-lg hover:shadow-nexe-600/25"
             >
-              Download Desktop
+              {tr("Download Desktop")}
             </a>
             <a
               href="#features"
               className="inline-flex h-12 items-center justify-center rounded-lg border border-slate-700 px-8 text-sm font-medium text-slate-300 transition-all hover:border-slate-600 hover:text-white"
             >
-              Learn More
+              {tr("Learn More")}
             </a>
           </div>
         </div>
@@ -175,28 +178,27 @@ export default function Home() {
         <div className="mx-auto max-w-7xl">
           <div className="mb-16 text-center">
             <h2 className="mb-4 text-3xl font-bold text-white sm:text-4xl">
-              Built for streamers, not bolted on
+              {tr("Built for streamers, not bolted on")}
             </h2>
             <p className="mx-auto max-w-2xl text-lg text-slate-400">
-              Every feature designed from the ground up for the streaming
-              community. No bots, no workarounds, no compromises.
+              {tr("Every feature designed from the ground up for the streaming community. No bots, no workarounds, no compromises.")}
             </p>
           </div>
 
           <div className="grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {features.map((feature) => (
               <div
-                key={feature.title}
+                key={tr(feature.title)}
                 className="group rounded-xl border border-slate-800 bg-dark-800 p-6 transition-all hover:border-nexe-500/30 hover:bg-dark-850"
               >
                 <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-nexe-600/10 text-nexe-400">
                   {feature.icon}
                 </div>
                 <h3 className="mb-2 text-lg font-semibold text-white">
-                  {feature.title}
+                  {tr(feature.title)}
                 </h3>
                 <p className="text-sm leading-relaxed text-slate-400">
-                  {feature.description}
+                  {tr(feature.description)}
                 </p>
               </div>
             ))}
@@ -209,10 +211,10 @@ export default function Home() {
         <div className="mx-auto max-w-6xl">
           <div className="mb-12 text-center">
             <h2 className="mb-4 text-2xl font-bold text-white sm:text-3xl lg:text-4xl">
-              See it in action
+              {tr("See it in action")}
             </h2>
             <p className="text-lg text-slate-400">
-              A familiar layout with native streamer features built in.
+              {tr("A familiar layout with native streamer features built in.")}
             </p>
           </div>
 
@@ -221,7 +223,7 @@ export default function Home() {
             <div className="overflow-hidden rounded-xl border border-slate-700 shadow-2xl shadow-nexe-600/10">
               <img
                 src="/screenshots/app-full.png"
-                alt="Nexe desktop app — real-time chat with servers, channels, and member list"
+                alt={tr("Nexe desktop app — real-time chat with servers, channels, and member list")}
                 className="w-full"
                 loading="lazy"
               />
@@ -232,7 +234,7 @@ export default function Home() {
               <div className="overflow-hidden rounded-xl border border-slate-700 shadow-xl">
                 <img
                   src="/screenshots/chat.png"
-                  alt="Nexe chat with Twitch integration and bridge channels"
+                  alt={tr("Nexe chat with Twitch integration and bridge channels")}
                   className="w-full"
                   loading="lazy"
                 />
@@ -240,7 +242,7 @@ export default function Home() {
               <div className="overflow-hidden rounded-xl border border-slate-700 shadow-xl">
                 <img
                   src="/screenshots/login.png"
-                  alt="Nexe login page with Twitch OAuth"
+                  alt={tr("Nexe login page with Twitch OAuth")}
                   className="w-full"
                   loading="lazy"
                 />
@@ -255,19 +257,19 @@ export default function Home() {
         <div className="mx-auto max-w-4xl">
           <div className="mb-12 text-center">
             <h2 className="mb-4 text-3xl font-bold text-white sm:text-4xl">
-              Why Nexe over Discord?
+              {tr("Why Nexe over Discord?")}
             </h2>
             <p className="text-lg text-slate-400">
-              A side-by-side look at what you get out of the box.
+              {tr("A side-by-side look at what you get out of the box.")}
             </p>
           </div>
 
           <div className="overflow-x-auto rounded-xl border border-slate-800">
-            <table className="w-full min-w-[480px]">
+            <table className="w-full min-w-[30rem]">
               <thead>
                 <tr className="border-b border-slate-800 bg-dark-800">
                   <th className="px-6 py-4 text-left text-sm font-medium text-slate-400">
-                    Feature
+                    {tr("Feature")}
                   </th>
                   <th className="px-6 py-4 text-left text-sm font-medium text-nexe-400">
                     Nexe
@@ -280,7 +282,7 @@ export default function Home() {
               <tbody>
                 {comparisons.map((row, i) => (
                   <tr
-                    key={row.feature}
+                    key={tr(row.feature)}
                     className={
                       i < comparisons.length - 1
                         ? "border-b border-slate-800/50"
@@ -288,13 +290,13 @@ export default function Home() {
                     }
                   >
                     <td className="px-6 py-4 text-sm text-slate-300">
-                      {row.feature}
+                      {tr(row.feature)}
                     </td>
                     <td className="px-6 py-4 text-sm font-medium text-emerald-400">
-                      {row.nexe}
+                      {tr(row.nexe)}
                     </td>
                     <td className="px-6 py-4 text-sm text-slate-500">
-                      {row.discord}
+                      {tr(row.discord)}
                     </td>
                   </tr>
                 ))}
@@ -308,18 +310,17 @@ export default function Home() {
       <section id="open-source" className="bg-dark-950 px-4 py-16 sm:px-6 sm:py-24">
         <div className="mx-auto max-w-3xl text-center">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-slate-700 bg-dark-800 px-4 py-1.5 text-sm text-slate-300">
-            Open Source
+            {tr("Open Source")}
           </div>
 
           <h2 className="mb-4 text-3xl font-bold text-white sm:text-4xl">
-            Built in the open
+            {tr("Built in the open")}
           </h2>
           <p className="mb-8 text-lg text-slate-400">
-            Nexe is fully open source. Audit the code, contribute features, or
-            self-host your own instance. No lock-in, no hidden agendas.
+            {tr("Nexe is fully open source. Audit the code, contribute features, or self-host your own instance. No lock-in, no hidden agendas.")}
           </p>
           <a
-            href="https://github.com/nexe"
+            href="https://github.com/decatrondev/nexe"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex h-12 items-center gap-2 rounded-lg border border-slate-700 bg-dark-800 px-6 text-sm font-medium text-white transition-all hover:border-slate-600 hover:bg-dark-700"
@@ -336,7 +337,7 @@ export default function Home() {
                 clipRule="evenodd"
               />
             </svg>
-            View on GitHub
+            {tr("View on GitHub")}
           </a>
         </div>
       </section>
@@ -356,16 +357,16 @@ export default function Home() {
               href="#features"
               className="text-sm text-slate-500 transition-colors hover:text-slate-300"
             >
-              Features
+              {tr("Features")}
             </a>
             <a
               href="#open-source"
               className="text-sm text-slate-500 transition-colors hover:text-slate-300"
             >
-              Open Source
+              {tr("Open Source")}
             </a>
             <a
-              href="https://github.com/nexe"
+              href="https://github.com/decatrondev/nexe"
               target="_blank"
               rel="noopener noreferrer"
               className="text-sm text-slate-500 transition-colors hover:text-slate-300"
@@ -374,8 +375,8 @@ export default function Home() {
             </a>
           </div>
 
-          <p className="text-sm text-slate-600">
-            &copy; 2026 Nexe. All rights reserved.
+          <p className="text-sm text-slate-500">
+            {tr("© {year} Nexe. All rights reserved.", { year: new Date().getFullYear() })}
           </p>
         </div>
       </footer>

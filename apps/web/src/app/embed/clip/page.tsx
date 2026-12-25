@@ -1,11 +1,14 @@
+import { getT } from "@/i18n/server";
+
 export default async function EmbedClipPage({ searchParams }: { searchParams: Promise<{ id?: string; parent?: string }> }) {
+  const { tr } = await getT();
   const { id, parent } = await searchParams;
 
   if (!id) {
     return (
       <html>
         <body style={{ margin: 0, background: "#0f172a", display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", color: "#64748b", fontFamily: "sans-serif" }}>
-          Missing clip ID
+          {tr("Missing clip ID")}
         </body>
       </html>
     );

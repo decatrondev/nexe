@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { query } from "@/lib/db";
+import { LanguageSwitch } from "@/i18n/client";
+import { type T } from "@/i18n/core";
+import { getT } from "@/i18n/server";
 
 /* ═══════════════════════════════════════════════════════════════
    Types
@@ -113,32 +116,24 @@ function getLevelProgress(level: number, totalXp: number) {
    Helpers
    ═══════════════════════════════════════════════════════════════ */
 
-function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+function formatDate(dateStr: string, locale: string): string {
+  return new Date(dateStr).toLocaleDateString(locale, { month: "long", year: "numeric" });
 }
 
-function formatDateShort(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-}
-
-function timeAgo(iso: string): string {
-  const ms = Date.now() - new Date(iso).getTime();
-  const mins = Math.floor(ms / 60000);
-  if (mins < 1) return "now";
-  if (mins < 60) return `${mins}m`;
+function timeAgo(iso: string, { tr }: T): string {
+  const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+  if (mins < 1) return tr("just now");
+  if (mins < 60) return tr("{n}m ago", { n: mins });
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h`;
-  const days = Math.floor(hrs / 24);
-  if (days < 30) return `${days}d`;
-  return `${Math.floor(days / 30)}mo`;
+  return hrs < 24 ? tr("{n}h ago", { n: hrs }) : tr("{n}d ago", { n: Math.floor(hrs / 24) });
 }
 
-function activityLabel(type: string, data: Record<string, unknown>): string {
+function activityLabel(type: string, data: Record<string, unknown>, { tr, locale }: T): string {
   switch (type) {
-    case "level_up": return `Reached level ${data.level ?? "?"}`;
-    case "badge_earned": return `Earned "${data.name ?? "?"}"`;
-    case "server_joined": return `Joined ${data.guildName ?? "a server"}`;
-    case "message_milestone": return `${(data.count as number)?.toLocaleString() ?? "?"} messages sent`;
+    case "level_up": return tr("Reached level {level}", { level: String(data.level ?? "?") });
+    case "badge_earned": return tr("Earned \"{name}\"", { name: tr(String(data.name ?? "?")) });
+    case "server_joined": return tr("Joined {name}", { name: String(data.guildName ?? tr("a server")) });
+    case "message_milestone": return tr("{n} messages sent", { n: (data.count as number)?.toLocaleString(locale) ?? "?" });
     default: return type.replace(/_/g, " ");
   }
 }
@@ -188,15 +183,16 @@ export async function generateMetadata({
 }: {
   params: Promise<{ username: string }>;
 }): Promise<Metadata> {
+  const { tr } = await getT();
   const { username } = await params;
   const profile = await getProfile(username);
 
-  if (!profile) return { title: "Profile Not Found — Nexe" };
+  if (!profile) return { title: `${tr("Profile Not Found")} — Nexe` };
 
   const name = profile.display_name || profile.username;
   const description = profile.bio
     ? `${profile.bio.slice(0, 150)}${profile.bio.length > 150 ? "..." : ""}`
-    : `Level ${profile.level ?? 1} · ${name}'s profile on Nexe`;
+    : tr("Level {level} · {name}'s profile on Nexe", { level: profile.level ?? 1, name });
   const profileUrl = `https://nexe.decatron.net/u/${profile.username}`;
 
   return {
@@ -209,7 +205,7 @@ export async function generateMetadata({
       siteName: "Nexe",
       type: "profile",
       ...(profile.avatar_url && {
-        images: [{ url: profile.avatar_url, width: 256, height: 256, alt: `${name}'s avatar` }],
+        images: [{ url: profile.avatar_url, width: 256, height: 256, alt: tr("{name}'s avatar", { name }) }],
       }),
     },
     twitter: {
@@ -230,6 +226,8 @@ export default async function ProfilePage({
 }: {
   params: Promise<{ username: string }>;
 }) {
+  const t = await getT();
+  const { locale, tr } = t;
   const { username } = await params;
   const profile = await getProfile(username);
 
@@ -238,16 +236,16 @@ export default async function ProfilePage({
       <div className="flex min-h-screen flex-col items-center justify-center bg-dark-950 px-6">
         <div className="text-center">
           <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full border border-white/[0.06] bg-white/[0.02]">
-            <svg className="h-8 w-8 text-slate-600" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+            <svg className="h-8 w-8 text-slate-500" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
             </svg>
           </div>
-          <h1 className="mb-2 text-2xl font-bold text-white">Profile Not Found</h1>
+          <h1 className="mb-2 text-2xl font-bold text-white">{tr("Profile Not Found")}</h1>
           <p className="mb-8 text-slate-500">
-            <span className="font-medium text-slate-300">@{username}</span> doesn&apos;t exist or is private.
+            {tr("{user} doesn't exist or is private.", { user: `@${decodeURIComponent(username)}` })}
           </p>
           <Link href="/" className="inline-flex h-10 items-center rounded-xl bg-nexe-600 px-6 text-sm font-semibold text-white transition-all hover:bg-nexe-700">
-            Back to Nexe
+            {tr("Back to Nexe")}
           </Link>
         </div>
       </div>
@@ -303,7 +301,7 @@ export default async function ProfilePage({
         <div className="-mt-20 sm:-mt-24 mb-10">
           <div className="flex flex-col sm:flex-row sm:items-end sm:gap-6">
             {/* Avatar */}
-            <div className="relative shrink-0 mb-4 sm:mb-0">
+            <div className="relative mb-4 shrink-0 self-start sm:mb-0 sm:self-auto">
               <div className="rounded-2xl p-[3px]" style={{ background: `linear-gradient(135deg, ${accent}, ${accent}44)` }}>
                 {profile.avatar_url ? (
                   <img src={profile.avatar_url} alt={displayName} className="h-28 w-28 sm:h-32 sm:w-32 rounded-2xl object-cover" style={{ border: "3px solid var(--color-dark-950)" }} />
@@ -321,7 +319,7 @@ export default async function ProfilePage({
                 <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">{displayName}</h1>
                 <span className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold tabular-nums" style={{ backgroundColor: accent + "20", color: accent, border: `1px solid ${accent}30` }}>
                   <svg className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor"><path d="M10 1l2.39 6.26H19l-5.3 3.98L15.69 18 10 14.27 4.31 18l1.99-6.76L1 7.26h6.61z" /></svg>
-                  Level {level}
+                  {tr("Level {level}", { level })}
                 </span>
               </div>
               <p className="text-sm text-slate-500 mb-3">@{profile.username}</p>
@@ -329,7 +327,7 @@ export default async function ProfilePage({
               {/* Platform links inline */}
               <div className="flex flex-wrap items-center gap-2">
                 {profile.twitch_login && (
-                  <a href={`https://twitch.tv/${profile.twitch_login}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-[#9146ff]/10 px-2.5 py-1 text-[11px] font-semibold text-[#bf94ff] border border-[#9146ff]/15 transition-all hover:bg-[#9146ff]/20 hover:border-[#9146ff]/30">
+                  <a href={`https://twitch.tv/${profile.twitch_login}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-[#9146ff]/10 px-2.5 py-1 text-[0.6875rem] font-semibold text-[#bf94ff] border border-[#9146ff]/15 transition-all hover:bg-[#9146ff]/20 hover:border-[#9146ff]/30">
                     <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z" /></svg>
                     {profile.twitch_login}
                   </a>
@@ -348,39 +346,39 @@ export default async function ProfilePage({
             {/* Bio */}
             {profile.bio && (
               <section className="rounded-2xl border border-white/[0.05] bg-white/[0.015] p-5">
-                <SectionTitle>About</SectionTitle>
-                <p className="text-[14px] leading-relaxed text-slate-300 whitespace-pre-wrap">{profile.bio}</p>
+                <SectionTitle>{tr("About")}</SectionTitle>
+                <p className="text-[0.875rem] leading-relaxed text-slate-300 whitespace-pre-wrap">{profile.bio}</p>
               </section>
             )}
 
             {/* Progression */}
             <section className="rounded-2xl border border-white/[0.05] bg-white/[0.015] p-5">
-              <SectionTitle>Progression</SectionTitle>
+              <SectionTitle>{tr("Progression")}</SectionTitle>
               <div className="flex items-center gap-4 mb-3">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl" style={{ backgroundColor: accent + "18", color: accent }}>
                   <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10 1l2.39 6.26H19l-5.3 3.98L15.69 18 10 14.27 4.31 18l1.99-6.76L1 7.26h6.61z" /></svg>
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between mb-1">
-                    <p className="text-sm font-bold text-white">Level {level}</p>
+                    <p className="text-sm font-bold text-white">{tr("Level {level}", { level })}</p>
                     <span className="text-xs font-semibold tabular-nums" style={{ color: accent }}>{prog.percent}%</span>
                   </div>
                   <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
                     <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${prog.percent}%`, backgroundColor: accent }} />
                   </div>
-                  <div className="mt-1 flex items-center justify-between text-[11px] text-slate-600">
-                    <span className="tabular-nums">{prog.current.toLocaleString()} / {prog.needed.toLocaleString()} XP</span>
-                    <span>Level {level + 1}</span>
+                  <div className="mt-1 flex items-center justify-between text-[0.6875rem] text-slate-500">
+                    <span className="tabular-nums">{prog.current.toLocaleString(locale)} / {prog.needed.toLocaleString(locale)} XP</span>
+                    <span>{tr("Level {level}", { level: level + 1 })}</span>
                   </div>
                 </div>
               </div>
-              <p className="text-[11px] text-slate-700 tabular-nums">{totalXp.toLocaleString()} total XP earned</p>
+              <p className="text-[0.6875rem] text-slate-500 tabular-nums">{tr("{n} total XP earned", { n: totalXp.toLocaleString(locale) })}</p>
             </section>
 
             {/* Featured Clips */}
             {featuredClips.length > 0 && (
               <section className="rounded-2xl border border-white/[0.05] bg-white/[0.015] p-5">
-                <SectionTitle>Clips</SectionTitle>
+                <SectionTitle>{tr("Clips")}</SectionTitle>
                 <div className="grid grid-cols-2 gap-2">
                   {featuredClips.slice(0, 6).map((clip, i) => (
                     <a key={i} href={clip.url} target="_blank" rel="noopener noreferrer" className="group relative overflow-hidden rounded-xl bg-dark-900">
@@ -391,11 +389,11 @@ export default async function ProfilePage({
                         </div>
                       </div>
                       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-2 pt-8">
-                        <p className="truncate text-[11px] font-medium text-white">{clip.title}</p>
+                        <p className="truncate text-[0.6875rem] font-medium text-white">{clip.title}</p>
                       </div>
                       {clip.view_count !== undefined && (
-                        <span className="absolute right-1.5 top-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[9px] tabular-nums text-white/80 backdrop-blur-sm">
-                          {clip.view_count.toLocaleString()}
+                        <span className="absolute right-1.5 top-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[0.5625rem] tabular-nums text-white/80 backdrop-blur-sm">
+                          {clip.view_count.toLocaleString(locale)}
                         </span>
                       )}
                     </a>
@@ -407,9 +405,9 @@ export default async function ProfilePage({
             {/* Activity */}
             {activity.length > 0 && (
               <section className="rounded-2xl border border-white/[0.05] bg-white/[0.015] p-5">
-                <SectionTitle>Recent Activity</SectionTitle>
+                <SectionTitle>{tr("Recent Activity")}</SectionTitle>
                 <div className="relative space-y-0">
-                  <div className="absolute left-[11px] top-2 bottom-2 w-px bg-white/[0.05]" />
+                  <div className="absolute left-[0.6875rem] top-2 bottom-2 w-px bg-white/[0.05]" />
                   {activity.map((a) => {
                     const dotColor = ACTIVITY_COLORS[a.type] || "#64748b";
                     return (
@@ -418,8 +416,8 @@ export default async function ProfilePage({
                           <div className="h-2 w-2 rounded-full" style={{ backgroundColor: dotColor }} />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-[13px] text-slate-300">{activityLabel(a.type, a.data)}</p>
-                          <p className="text-[11px] text-slate-600">{timeAgo(a.created_at)}</p>
+                          <p className="text-[0.8125rem] text-slate-300">{activityLabel(a.type, a.data, t)}</p>
+                          <p className="text-[0.6875rem] text-slate-500">{timeAgo(a.created_at, t)}</p>
                         </div>
                       </div>
                     );
@@ -434,25 +432,25 @@ export default async function ProfilePage({
 
             {/* Stats */}
             <section className="rounded-2xl border border-white/[0.05] bg-white/[0.015] p-5">
-              <SectionTitle>Stats</SectionTitle>
+              <SectionTitle>{tr("Stats")}</SectionTitle>
               <div className="space-y-3">
-                <StatRow icon={<svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>} label="Servers" value={String(serverCount)} />
-                <StatRow icon={<svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>} label="Member since" value={formatDate(profile.created_at)} />
-                <StatRow icon={<svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>} label="Total XP" value={totalXp.toLocaleString()} />
+                <StatRow icon={<svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>} label={tr("Servers")} value={String(serverCount)} />
+                <StatRow icon={<svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>} label={tr("Member since")} value={formatDate(profile.created_at, locale)} />
+                <StatRow icon={<svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>} label={tr("Total XP")} value={totalXp.toLocaleString(locale)} />
               </div>
             </section>
 
             {/* Badges */}
             {badges.length > 0 && (
               <section className="rounded-2xl border border-white/[0.05] bg-white/[0.015] p-5">
-                <SectionTitle>Badges</SectionTitle>
-                <div className="grid grid-cols-2 gap-2">
+                <SectionTitle>{tr("Badges")}</SectionTitle>
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
                   {badges.map((badge) => (
-                    <div key={badge.id} className="flex items-center gap-2 rounded-xl bg-white/[0.03] px-3 py-2.5 transition-colors hover:bg-white/[0.06]" title={badge.description || badge.name} style={{ border: `1px solid ${accent}15` }}>
+                    <div key={badge.id} className="flex items-center gap-2 rounded-xl bg-white/[0.03] px-3 py-2.5 transition-colors hover:bg-white/[0.06]" title={tr(badge.description || badge.name)} style={{ border: `1px solid ${accent}15` }}>
                       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: accent + "15", color: accent }}>
                         <BadgeIconSvg iconUrl={badge.icon_url} />
                       </div>
-                      <span className="truncate text-[11px] font-medium text-slate-300">{badge.name}</span>
+                      <span className="truncate text-[0.6875rem] font-medium text-slate-300">{tr(badge.name)}</span>
                     </div>
                   ))}
                 </div>
@@ -462,16 +460,16 @@ export default async function ProfilePage({
             {/* Social Links */}
             {socialLinks.length > 0 && (
               <section className="rounded-2xl border border-white/[0.05] bg-white/[0.015] p-5">
-                <SectionTitle>Links</SectionTitle>
+                <SectionTitle>{tr("Links")}</SectionTitle>
                 <div className="space-y-1.5">
                   {socialLinks.map((link, i) => (
-                    <a key={i} href={link.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 rounded-xl bg-white/[0.02] px-3 py-2.5 text-[12px] text-slate-300 transition-all hover:bg-white/[0.06] hover:text-white border border-white/[0.03]">
+                    <a key={i} href={link.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 rounded-xl bg-white/[0.02] px-3 py-2.5 text-[0.75rem] text-slate-300 transition-all hover:bg-white/[0.06] hover:text-white border border-white/[0.03]">
                       <PlatformIcon platform={link.platform} className="h-4 w-4 shrink-0" />
                       <span className="flex-1 capitalize truncate">{link.platform}</span>
                       {link.verified && (
                         <svg className="h-3.5 w-3.5 shrink-0 text-nexe-400" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
                       )}
-                      <svg className="h-3 w-3 shrink-0 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                      <svg className="h-3 w-3 shrink-0 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
                     </a>
                   ))}
                 </div>
@@ -481,7 +479,7 @@ export default async function ProfilePage({
             {/* Open in Nexe */}
             <a href={`nexe://user/${profile.username}`} className="flex items-center justify-center gap-2.5 rounded-2xl border border-nexe-600/20 bg-nexe-600/8 px-5 py-3.5 text-sm font-semibold text-nexe-400 transition-all hover:bg-nexe-600/15 hover:border-nexe-600/30 hover:text-white">
               <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M15 3h6v6M14 10l6.1-6.1M9 21H3v-6M10 14l-6.1 6.1" /></svg>
-              Open in Nexe
+              {tr("Open in Nexe")}
             </a>
           </div>
         </div>
@@ -491,10 +489,11 @@ export default async function ProfilePage({
       <footer className="border-t border-white/[0.04] py-10">
         <div className="mx-auto flex max-w-3xl flex-col items-center justify-between gap-4 px-5 sm:flex-row sm:px-8">
           <div className="flex items-center gap-2">
-            <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-nexe-600 text-[10px] font-bold text-white">N</div>
+            <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-nexe-600 text-[0.625rem] font-bold text-white">N</div>
             <span className="text-sm font-medium text-slate-500">Nexe</span>
           </div>
-          <p className="text-[12px] text-slate-700">&copy; {new Date().getFullYear()} Nexe. Communication for streamers.</p>
+          <p className="text-[0.75rem] text-slate-500">{tr("© {year} Nexe. Communication for streamers.", { year: new Date().getFullYear() })}</p>
+          <LanguageSwitch />
         </div>
       </footer>
     </div>
@@ -506,7 +505,7 @@ export default async function ProfilePage({
    ═══════════════════════════════════════════════════════════════ */
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <h2 className="mb-3 text-[10px] font-bold uppercase tracking-[0.1em] text-slate-600">{children}</h2>;
+  return <h2 className="mb-3 text-[0.625rem] font-bold uppercase tracking-[0.1em] text-slate-500">{children}</h2>;
 }
 
 function StatRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
@@ -514,8 +513,8 @@ function StatRow({ icon, label, value }: { icon: React.ReactNode; label: string;
     <div className="flex items-center gap-3">
       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.04] text-slate-500">{icon}</div>
       <div className="flex-1 min-w-0">
-        <p className="text-[13px] font-semibold text-white tabular-nums">{value}</p>
-        <p className="text-[10px] text-slate-600">{label}</p>
+        <p className="text-[0.8125rem] font-semibold text-white tabular-nums">{value}</p>
+        <p className="text-[0.625rem] text-slate-500">{label}</p>
       </div>
     </div>
   );

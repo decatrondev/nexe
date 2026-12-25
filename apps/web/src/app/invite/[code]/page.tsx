@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { query } from "@/lib/db";
+import { LanguageSwitch } from "@/i18n/client";
+import { getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
 
@@ -44,13 +46,15 @@ export default async function InvitePage({
 }: {
   params: Promise<{ code: string }>;
 }) {
+  const { tr, trn } = await getT();
   const { code } = await params;
   const invite = await getInviteData(code);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-dark-950 via-dark-900 to-dark-950 px-6">
-      <div className="pointer-events-none absolute top-1/3 left-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-nexe-600/10 blur-[120px]" />
+    <div className="relative flex min-h-screen overflow-hidden flex-col items-center justify-center bg-gradient-to-b from-dark-950 via-dark-900 to-dark-950 px-6">
+      <div className="pointer-events-none absolute top-1/3 left-1/2 h-[31.25rem] w-[31.25rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-nexe-600/10 blur-[7.5rem]" />
 
+      <LanguageSwitch className="absolute right-4 top-4 z-10" />
       <div className="relative z-10 w-full max-w-md rounded-2xl border border-slate-800 bg-dark-800 p-8 text-center shadow-2xl">
         {invite ? (
           <>
@@ -64,7 +68,7 @@ export default async function InvitePage({
             </div>
 
             <p className="mb-1 text-xs uppercase tracking-wider text-slate-500">
-              You&apos;ve been invited to join
+              {tr("You've been invited to join")}
             </p>
             <h1 className="mb-2 text-2xl font-bold text-white">
               {invite.guildName}
@@ -72,11 +76,11 @@ export default async function InvitePage({
 
             <div className="mb-6 flex items-center justify-center gap-4 text-sm text-slate-400">
               <span className="flex items-center gap-1.5">
-                <div className="h-2 w-2 rounded-full bg-slate-500" />
-                {invite.memberCount} member{invite.memberCount !== 1 ? "s" : ""}
+                <span className="h-2 w-2 rounded-full bg-slate-500" />
+                {trn(invite.memberCount, "{n} member", "{n} members")}
               </span>
               <span>
-                Invited by <span className="text-slate-300">{invite.inviterName}</span>
+                {tr("Invited by")} <span className="text-slate-300">{invite.inviterName}</span>
               </span>
             </div>
 
@@ -84,7 +88,7 @@ export default async function InvitePage({
               href={`https://nexeapp.decatron.net?invite=${code}`}
               className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-nexe-600 text-sm font-semibold text-white transition-all hover:bg-nexe-700"
             >
-              Accept Invite
+              {tr("Accept Invite")}
             </a>
           </>
         ) : (
@@ -95,22 +99,22 @@ export default async function InvitePage({
               </svg>
             </div>
             <h1 className="mb-2 text-xl font-bold text-white">
-              Invalid or Expired Invite
+              {tr("Invalid or Expired Invite")}
             </h1>
             <p className="mb-6 text-sm text-slate-400">
-              This invite link is no longer valid. Ask the server owner for a new one.
+              {tr("This invite link is no longer valid. Ask the server owner for a new one.")}
             </p>
           </>
         )}
 
-        <p className="mt-6 text-xs text-slate-600">
-          Don&apos;t have Nexe?{" "}
+        <p className="mt-6 text-xs text-slate-500">
+          {tr("Don't have Nexe?")}{" "}
           <Link href="/" className="text-nexe-400 hover:text-nexe-300">
-            Learn more
+            {tr("Learn more")}
           </Link>
           {" · "}
           <Link href="/download" className="text-nexe-400 hover:text-nexe-300">
-            Download
+            {tr("Download")}
           </Link>
         </p>
       </div>

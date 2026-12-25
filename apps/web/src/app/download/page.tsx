@@ -1,65 +1,26 @@
 import type { Metadata } from "next";
 import Navbar from "@/app/components/Navbar";
+import { FLATPAK_REF, findAsset, getLatestRelease } from "@/lib/releases";
+import { getT } from "@/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Download Nexe — Desktop App",
-  description:
-    "Download Nexe for Windows, macOS, or Linux. The communication platform built for streamers.",
-};
-
-const GITHUB_REPO = "decatrondev/nexe";
-const RELEASES_URL = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
-
-interface GitHubAsset {
-  name: string;
-  browser_download_url: string;
-  size: number;
+export async function generateMetadata(): Promise<Metadata> {
+  const { tr } = await getT();
+  return {
+    title: tr("Download Nexe — Desktop App"),
+    description: tr("Download Nexe for Windows, macOS, or Linux. The communication platform built for streamers."),
+  };
 }
 
-interface GitHubRelease {
-  tag_name: string;
-  name: string;
-  published_at: string;
-  assets: GitHubAsset[];
-  html_url: string;
-}
-
-interface PlatformDownload {
-  label: string;
-  url: string;
-  size: number;
-}
+const RELEASES_PAGE = "https://github.com/decatrondev/nexe/releases";
+const FLATPAK_COMMAND = `flatpak install ${FLATPAK_REF}`;
 
 interface PlatformInfo {
   name: string;
   icon: React.ReactNode;
-  downloads: PlatformDownload[];
+  file: string;
+  url: string;
+  size?: number;
   note: string;
-}
-
-function matchAssets(assets: GitHubAsset[]): { windows: PlatformDownload[]; macos: PlatformDownload[]; linux: PlatformDownload[] } {
-  const windows: PlatformDownload[] = [];
-  const macos: PlatformDownload[] = [];
-  const linux: PlatformDownload[] = [];
-
-  for (const asset of assets) {
-    const name = asset.name.toLowerCase();
-    if (name.endsWith(".exe")) {
-      windows.push({ label: ".exe (Installer)", url: "/api/download/windows", size: asset.size });
-    } else if (name.endsWith(".msi")) {
-      windows.push({ label: ".msi (Windows Installer)", url: "/api/download/windows-msi", size: asset.size });
-    } else if (name.endsWith(".dmg")) {
-      macos.push({ label: ".dmg (Universal)", url: "/api/download/macos", size: asset.size });
-    } else if (name.endsWith(".deb")) {
-      linux.push({ label: ".deb (Ubuntu/Debian)", url: "/api/download/linux-deb", size: asset.size });
-    } else if (name.endsWith(".appimage")) {
-      linux.push({ label: ".AppImage (Universal)", url: "/api/download/linux-appimage", size: asset.size });
-    } else if (name.endsWith(".rpm")) {
-      linux.push({ label: ".rpm (Fedora/RHEL)", url: "/api/download/linux-rpm", size: asset.size });
-    }
-  }
-
-  return { windows, macos, linux };
 }
 
 function formatSize(bytes: number): string {
@@ -110,47 +71,17 @@ function DetectBanner() {
   );
 }
 
-async function getLatestRelease(): Promise<GitHubRelease | null> {
-  try {
-    const res = await fetch(RELEASES_URL, {
-      next: { revalidate: 300 }, // ISR: revalidate every 5 minutes
-      headers: { Accept: "application/vnd.github+json" },
-    });
-    if (!res.ok) return null;
-    return res.json();
-  } catch {
-    return null;
-  }
-}
-
 export default async function DownloadPage() {
+  const { locale, tr } = await getT();
   const release = await getLatestRelease();
-  const version = release?.tag_name ?? "latest";
-  const publishedAt = release?.published_at
-    ? new Date(release.published_at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })
+  const publishedAt = release
+    ? new Date(release.published_at).toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" })
     : null;
 
-  const matched = release ? matchAssets(release.assets) : null;
-
   const platforms: PlatformInfo[] = [
-    {
-      name: "Windows",
-      icon: WindowsIcon,
-      downloads: matched?.windows.length ? matched.windows : [{ label: ".exe (Installer)", url: "/api/download/windows", size: 0 }, { label: ".msi (Windows Installer)", url: "/api/download/windows-msi", size: 0 }],
-      note: "Windows 10 or later",
-    },
-    {
-      name: "macOS",
-      icon: MacIcon,
-      downloads: matched?.macos.length ? matched.macos : [{ label: ".dmg (Universal)", url: "/api/download/macos", size: 0 }],
-      note: "macOS 10.15 (Catalina) or later",
-    },
-    {
-      name: "Linux",
-      icon: LinuxIcon,
-      downloads: matched?.linux.length ? matched.linux : [{ label: ".deb (Ubuntu/Debian)", url: "/api/download/linux-deb", size: 0 }, { label: ".AppImage (Universal)", url: "/api/download/linux-appimage", size: 0 }],
-      note: "Ubuntu 20.04 or later",
-    },
+    { name: "Windows", icon: WindowsIcon, file: ".exe", url: "/api/download/windows", size: release ? findAsset(release, ".exe")?.size : undefined, note: tr("Windows 10 or later") },
+    { name: "macOS", icon: MacIcon, file: ".dmg", url: "/api/download/macos", size: release ? findAsset(release, ".dmg")?.size : undefined, note: tr("macOS 10.15 (Catalina) or later") },
+    { name: "Linux", icon: LinuxIcon, file: "Flatpak", url: "/api/download/linux", note: tr("Any distribution with Flatpak") },
   ];
 
   return (
@@ -163,19 +94,19 @@ export default async function DownloadPage() {
         <div className="mx-auto max-w-4xl text-center mb-16">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-nexe-500/20 bg-nexe-500/5 px-4 py-1.5 text-sm text-nexe-400">
             <span className="h-1.5 w-1.5 rounded-full bg-nexe-500" />
-            {version}{publishedAt ? ` — ${publishedAt}` : " — Alpha"}
+            {release ? `${release.tag_name} — ${publishedAt}` : "Nexe"}
           </div>
 
           <h1 className="mb-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">
-            Download Nexe
+            {tr("Download Nexe")}
           </h1>
 
           <p className="mx-auto max-w-xl text-lg text-slate-400">
-            Get the desktop app for the best experience. Your OS was detected as{" "}
+            {tr("Get the desktop app for the best experience.")}{" "}
+            {tr("Detected system:")}{" "}
             <span id="detected-os" className="font-medium text-white">
               Windows
             </span>
-            .
           </p>
         </div>
 
@@ -188,7 +119,7 @@ export default async function DownloadPage() {
               className="relative flex flex-col items-center rounded-xl border border-slate-800 bg-dark-800 p-8 transition-all hover:border-nexe-500/30"
             >
               <div className="recommended-badge hidden absolute -top-3 right-4 rounded-full bg-nexe-600 px-3 py-0.5 text-xs font-medium text-white">
-                Recommended
+                {tr("Recommended")}
               </div>
 
               <div className="mb-5 text-slate-300">{p.icon}</div>
@@ -199,10 +130,8 @@ export default async function DownloadPage() {
               <p className="mb-6 text-xs text-slate-500">{p.note}</p>
 
               <div className="mb-6 w-full space-y-2">
-                {p.downloads.map((dl) => (
-                  <a
-                    key={dl.label}
-                    href={dl.url}
+                                  <a
+                    href={p.url}
                     className="flex items-center justify-between gap-2 w-full rounded-lg border border-slate-700 bg-dark-900 px-4 py-2.5 text-sm text-slate-300 transition-all hover:border-nexe-500/40 hover:text-white"
                   >
                     <span className="flex items-center gap-2">
@@ -219,13 +148,18 @@ export default async function DownloadPage() {
                           d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"
                         />
                       </svg>
-                      {dl.label}
+                      {p.file}
                     </span>
-                    {dl.size > 0 && (
-                      <span className="text-xs text-slate-500">{formatSize(dl.size)}</span>
+                    {p.size && (
+                      <span className="text-xs text-slate-500">{formatSize(p.size)}</span>
                     )}
                   </a>
-                ))}
+                {p.name === "Linux" && (
+                  <div className="pt-1 text-left">
+                    <p className="mb-1 text-xs text-slate-500">{tr("Or from a terminal:")}</p>
+                    <code className="block break-all rounded-lg bg-dark-950 px-3 py-2 text-xs text-slate-400 select-all">{FLATPAK_COMMAND}</code>
+                  </div>
+                )}
               </div>
             </div>
           ))}
@@ -234,35 +168,35 @@ export default async function DownloadPage() {
         {/* System requirements */}
         <div className="mx-auto max-w-2xl mb-16">
           <h3 className="mb-6 text-center text-lg font-semibold text-white">
-            System Requirements
+            {tr("System Requirements")}
           </h3>
           <div className="rounded-xl border border-slate-800 bg-dark-800 overflow-hidden">
             <table className="w-full text-sm">
               <tbody>
                 <tr className="border-b border-slate-800/50">
-                  <td className="px-6 py-3 font-medium text-slate-300">OS</td>
+                  <td className="px-6 py-3 font-medium text-slate-300">{tr("OS")}</td>
                   <td className="px-6 py-3 text-slate-400">
-                    Windows 10+, macOS 10.15+, Ubuntu 20.04+
+                    {tr("Windows 10+, macOS 10.15+, Linux with Flatpak")}
                   </td>
                 </tr>
                 <tr className="border-b border-slate-800/50">
-                  <td className="px-6 py-3 font-medium text-slate-300">RAM</td>
-                  <td className="px-6 py-3 text-slate-400">4 GB minimum</td>
+                  <td className="px-6 py-3 font-medium text-slate-300">{tr("RAM")}</td>
+                  <td className="px-6 py-3 text-slate-400">{tr("4 GB minimum")}</td>
                 </tr>
                 <tr className="border-b border-slate-800/50">
                   <td className="px-6 py-3 font-medium text-slate-300">
-                    Disk
+                    {tr("Disk")}
                   </td>
                   <td className="px-6 py-3 text-slate-400">
-                    250 MB free space
+                    {tr("250 MB free space")}
                   </td>
                 </tr>
                 <tr>
                   <td className="px-6 py-3 font-medium text-slate-300">
-                    Network
+                    {tr("Network")}
                   </td>
                   <td className="px-6 py-3 text-slate-400">
-                    Broadband internet connection
+                    {tr("Broadband internet connection")}
                   </td>
                 </tr>
               </tbody>
@@ -274,7 +208,7 @@ export default async function DownloadPage() {
         <div className="mx-auto max-w-2xl text-center mb-12">
           <div className="rounded-xl border border-slate-800 bg-dark-800 p-6">
             <p className="mb-3 text-sm text-slate-400">
-              Don&apos;t want to install anything?
+              {tr("Don't want to install anything?")}
             </p>
             <a
               href="https://nexeapp.decatron.net"
@@ -293,7 +227,7 @@ export default async function DownloadPage() {
                   d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418"
                 />
               </svg>
-              Or use Nexe in your browser
+              {tr("Use Nexe in your browser")}
             </a>
           </div>
         </div>
@@ -301,12 +235,12 @@ export default async function DownloadPage() {
         {/* All releases link */}
         <div className="text-center">
           <a
-            href={`https://github.com/${GITHUB_REPO}/releases`}
+            href={RELEASES_PAGE}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 text-sm text-nexe-400 transition-colors hover:text-nexe-300"
           >
-            View all releases on GitHub
+            {tr("View all releases on GitHub")}
             <svg
               className="h-4 w-4"
               fill="none"
@@ -333,8 +267,8 @@ export default async function DownloadPage() {
             </div>
             <span className="text-sm font-medium text-slate-400">Nexe</span>
           </div>
-          <p className="text-sm text-slate-600">
-            &copy; 2026 Nexe. All rights reserved.
+          <p className="text-sm text-slate-500">
+            {tr("© {year} Nexe. All rights reserved.", { year: new Date().getFullYear() })}
           </p>
         </div>
       </footer>

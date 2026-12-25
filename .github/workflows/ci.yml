@@ -75,3 +75,9 @@ jobs:
       - name: Build
         working-directory: apps/desktop
         run: pnpm build
+      - name: Traducciones de la web
+        working-directory: apps/web
+        run: node scripts/i18n-check.mjs
+      - name: Build de la web
+        working-directory: apps/web
+        run: pnpm build

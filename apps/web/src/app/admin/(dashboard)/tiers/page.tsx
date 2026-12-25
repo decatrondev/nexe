@@ -1,6 +1,7 @@
 import { requireAdminPage } from "@/lib/admin-auth";
 import { query } from "@/lib/db";
 import { TiersEditor } from "./tiers-client";
+import { getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
 
@@ -69,6 +70,7 @@ function toClient(row: TierRow) {
 }
 
 export default async function TiersPage() {
+  const { tr } = await getT();
   await requireAdminPage();
   const rows = await query<TierRow>("SELECT * FROM tier_limits ORDER BY CASE tier WHEN 'free' THEN 0 WHEN 'pro' THEN 1 WHEN 'ultra' THEN 2 END");
 
@@ -77,8 +79,8 @@ export default async function TiersPage() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-white">Tier Limits</h1>
-        <p className="mt-1 text-sm text-slate-500">Configure what each tier can do. Changes apply after Redis cache expires (~5 min) or gateway restart.</p>
+        <h1 className="text-2xl font-bold text-white">{tr("Tier Limits")}</h1>
+        <p className="mt-1 text-sm text-slate-500">{tr("Configure what each tier can do. Changes apply after Redis cache expires (~5 min) or gateway restart.")}</p>
       </div>
       <TiersEditor initialTiers={tiers} />
     </div>

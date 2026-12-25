@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { LanguageSwitch, useT } from "@/i18n/client";
+import { msg, type T } from "@/i18n/core";
 
 const API = "https://nexeapi.decatron.net";
 
@@ -34,12 +36,12 @@ interface StatusData {
 }
 
 const LABELS: Record<string, string> = {
-  gateway: "API Gateway",
-  guilds: "Guilds & Servers",
-  messaging: "Messaging",
-  presence: "Presence",
-  voice: "Voice & Video",
-  notifications: "Notifications",
+  gateway: msg("API Gateway"),
+  guilds: msg("Guilds & Servers"),
+  messaging: msg("Messaging"),
+  presence: msg("Presence"),
+  voice: msg("Voice & Video"),
+  notifications: msg("Notifications"),
 };
 
 const ORDER = ["gateway", "guilds", "messaging", "presence", "voice", "notifications"];
@@ -49,13 +51,12 @@ function toDateKey(date: Date): string {
   return date.toLocaleDateString("sv-SE", { timeZone: TZ });
 }
 
-function timeAgo(d: string) {
+function timeAgo(d: string, { tr }: T) {
   const m = Math.floor((Date.now() - new Date(d).getTime()) / 60000);
-  if (m < 1) return "just now";
-  if (m < 60) return `${m}m ago`;
+  if (m < 1) return tr("just now");
+  if (m < 60) return tr("{n}m ago", { n: m });
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h ago`;
-  return `${Math.floor(h / 24)}d ago`;
+  return h < 24 ? tr("{n}h ago", { n: h }) : tr("{n}d ago", { n: Math.floor(h / 24) });
 }
 
 function build90DayGrid(history: DailyPoint[]): { date: string; status: string; uptime: number; latency: number }[] {
@@ -83,6 +84,7 @@ function build90DayGrid(history: DailyPoint[]): { date: string; status: string; 
 }
 
 function DayBar({ day, index }: { day: { date: string; status: string; uptime: number; latency: number }; index: number }) {
+  const { locale, tr } = useT();
   const [hover, setHover] = useState(false);
   const colors: Record<string, string> = {
     up: "bg-emerald-500 hover:bg-emerald-400",
@@ -92,7 +94,7 @@ function DayBar({ day, index }: { day: { date: string; status: string; uptime: n
   };
 
   const d = new Date(day.date + "T12:00:00");
-  const label = d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: TZ });
+  const label = d.toLocaleDateString(locale, { month: "short", day: "numeric", timeZone: TZ });
 
   return (
     <div className="relative flex-1 min-w-0" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
@@ -104,9 +106,9 @@ function DayBar({ day, index }: { day: { date: string; status: string; uptime: n
         <div className="absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/10 bg-[#111118] px-3 py-2 text-xs shadow-2xl shadow-black/50">
           <p className="font-semibold text-white">{label}</p>
           <p className="text-slate-400">
-            {day.status === "no-data" ? "No data" : `${day.uptime.toFixed(2)}% uptime`}
+            {day.status === "no-data" ? tr("No data") : tr("{n}% uptime", { n: day.uptime.toLocaleString(locale, { maximumFractionDigits: 2 }) })}
           </p>
-          {day.latency > 0 && <p className="text-slate-500">{day.latency}ms avg</p>}
+          {day.latency > 0 && <p className="text-slate-500">{tr("{n}ms avg", { n: day.latency })}</p>}
           <div className="absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-[#111118]" />
         </div>
       )}
@@ -141,6 +143,8 @@ function Sparkline({ points, width = 120, height = 28 }: { points: number[]; wid
 }
 
 export default function StatusPage() {
+  const t = useT();
+  const { locale, tr } = t;
   const [data, setData] = useState<StatusData | null>(null);
   const [dailyHistories, setDailyHistories] = useState<Record<string, DailyPoint[]>>({});
   const [recentHistories, setRecentHistories] = useState<Record<string, HistoryPoint[]>>({});
@@ -178,7 +182,7 @@ export default function StatusPage() {
   }, []);
 
   const services = data?.services?.sort((a, b) => ORDER.indexOf(a.name) - ORDER.indexOf(b.name)) ?? [];
-  const allUp = data?.overallUp ?? true;
+  const allUp = data?.overallUp ?? loading;
   const incidents = data?.incidents ?? [];
 
   return (
@@ -186,22 +190,23 @@ export default function StatusPage() {
       {/* Background */}
       <div className="fixed inset-0 pointer-events-none">
         <div className={`absolute inset-0 transition-colors duration-1000 ${allUp ? "bg-gradient-to-b from-emerald-900/[0.06] via-transparent to-transparent" : "bg-gradient-to-b from-red-900/[0.08] via-transparent to-transparent"}`} />
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 h-[600px] w-[900px] lg:w-[1200px] rounded-full bg-nexe-500/[0.03] blur-[150px]" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 h-[37.5rem] w-[56.25rem] lg:w-[75rem] rounded-full bg-nexe-500/[0.03] blur-[9.375rem]" />
       </div>
 
-      <div className="relative mx-auto max-w-[720px] md:max-w-3xl lg:max-w-4xl xl:max-w-5xl 2xl:max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="relative mx-auto max-w-[45rem] md:max-w-3xl lg:max-w-4xl xl:max-w-5xl 2xl:max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <header className="flex items-center justify-between pt-8 pb-10 sm:pt-10 sm:pb-12 lg:pt-14 lg:pb-16">
           <a href="https://nexe.decatron.net" className="flex items-center gap-2.5 group">
             <div className="flex h-9 w-9 lg:h-10 lg:w-10 items-center justify-center rounded-xl bg-white/[0.05] ring-1 ring-white/[0.08] transition-all group-hover:ring-nexe-500/30">
               <img src="/logo.png" alt="Nexe" className="h-5 w-5 lg:h-6 lg:w-6" />
             </div>
-            <span className="text-[15px] lg:text-base font-bold tracking-tight">Nexe</span>
-            <span className="text-[13px] lg:text-sm text-slate-600 font-medium">Status</span>
+            <span className="text-[0.9375rem] lg:text-base font-bold tracking-tight">Nexe</span>
+            <span className="text-[0.8125rem] lg:text-sm text-slate-500 font-medium">{tr("Status")}</span>
           </a>
-          <div className="flex items-center gap-2 text-[12px] lg:text-[13px] text-slate-600">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500/60 animate-pulse" />
-            Auto-refreshes
+          <div className="flex items-center gap-2 text-[0.75rem] lg:text-[0.8125rem] text-slate-500">
+            <span className="hidden h-1.5 w-1.5 rounded-full bg-emerald-500/60 animate-pulse sm:inline-block" />
+            <span className="hidden sm:inline">{tr("Auto-refreshes")}</span>
+            <LanguageSwitch className="ml-2" />
           </div>
         </header>
 
@@ -223,10 +228,10 @@ export default function StatusPage() {
             </div>
             <div>
               <h1 className="text-lg sm:text-xl lg:text-2xl font-bold">
-                {allUp ? "All Systems Operational" : "Experiencing Issues"}
+                {!data ? tr("Nexe Status") : allUp ? tr("All Systems Operational") : tr("Experiencing Issues")}
               </h1>
-              <p className="mt-0.5 text-[13px] lg:text-sm text-slate-500">
-                {data ? `Updated ${timeAgo(data.checkedAt)}` : "Connecting..."}
+              <p className="mt-0.5 text-[0.8125rem] lg:text-sm text-slate-500">
+                {data ? tr("Updated {time}", { time: timeAgo(data.checkedAt, t) }) : loading ? tr("Connecting...") : tr("Could not load the status. Retrying every minute.")}
               </p>
             </div>
           </div>
@@ -257,13 +262,13 @@ export default function StatusPage() {
                 {/* Service header */}
                 <div className="mb-3 sm:mb-4 flex items-center justify-between">
                   <div className="flex items-center gap-2 sm:gap-3">
-                    <h3 className="text-[13px] sm:text-[14px] lg:text-[15px] font-semibold">{LABELS[svc.name] || svc.name}</h3>
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] lg:text-[11px] font-semibold ${
+                    <h3 className="text-[0.8125rem] sm:text-[0.875rem] lg:text-[0.9375rem] font-semibold">{tr(LABELS[svc.name] || svc.name)}</h3>
+                    <span className={`rounded-full px-2 py-0.5 text-[0.625rem] lg:text-[0.6875rem] font-semibold ${
                       svc.status === "up" ? "bg-emerald-500/10 text-emerald-400" :
                       svc.status === "degraded" ? "bg-yellow-500/10 text-yellow-400" :
                       "bg-red-500/10 text-red-400"
                     }`}>
-                      {svc.status === "up" ? "Operational" : svc.status === "degraded" ? "Degraded" : "Outage"}
+                      {svc.status === "up" ? tr("Operational") : svc.status === "degraded" ? tr("Degraded") : tr("Outage")}
                     </span>
                   </div>
 
@@ -275,8 +280,8 @@ export default function StatusPage() {
                       <Sparkline points={latencyPoints} width={160} height={30} />
                     </div>
                     <div className="text-right">
-                      <p className="text-[11px] lg:text-[12px] tabular-nums text-slate-500">{svc.latencyMs}ms</p>
-                      <p className="text-[10px] lg:text-[11px] tabular-nums text-slate-700">{svc.uptime30d.toFixed(2)}%</p>
+                      <p className="text-[0.6875rem] lg:text-[0.75rem] tabular-nums text-slate-500">{svc.latencyMs}ms</p>
+                      <p className="text-[0.625rem] lg:text-[0.6875rem] tabular-nums text-slate-500">{svc.uptime30d.toLocaleString(locale, { maximumFractionDigits: 2 })}%</p>
                     </div>
                   </div>
                 </div>
@@ -289,9 +294,9 @@ export default function StatusPage() {
                 </div>
 
                 {/* Timeline labels */}
-                <div className="mt-2 flex justify-between text-[10px] lg:text-[11px] text-slate-700">
-                  <span>90 days ago</span>
-                  <span>Today</span>
+                <div className="mt-2 flex justify-between text-[0.625rem] lg:text-[0.6875rem] text-slate-500">
+                  <span>{tr("90 days ago")}</span>
+                  <span>{tr("Today")}</span>
                 </div>
               </div>
             );
@@ -300,15 +305,15 @@ export default function StatusPage() {
 
         {/* Incidents */}
         <div className="mt-10 sm:mt-12 lg:mt-16 mb-6">
-          <h2 className="mb-4 text-[11px] lg:text-[12px] font-bold uppercase tracking-[0.15em] text-slate-600">Past Incidents</h2>
+          <h2 className="mb-4 text-[0.6875rem] lg:text-[0.75rem] font-bold uppercase tracking-[0.15em] text-slate-500">{data && tr("Past Incidents")}</h2>
 
-          {incidents.length === 0 ? (
+          {!data ? null : incidents.length === 0 ? (
             <div className="rounded-2xl border border-white/[0.04] bg-white/[0.01] px-5 py-10 lg:py-14 text-center">
               <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/[0.06]">
                 <svg viewBox="0 0 24 24" className="h-5 w-5 text-emerald-500/60" fill="none" stroke="currentColor" strokeWidth={2}><path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </div>
-              <p className="text-sm lg:text-base text-slate-500">No incidents reported</p>
-              <p className="mt-1 text-[12px] lg:text-[13px] text-slate-700">All services running smoothly for the past 30 days</p>
+              <p className="text-sm lg:text-base text-slate-500">{tr("No incidents reported")}</p>
+              <p className="mt-1 text-[0.75rem] lg:text-[0.8125rem] text-slate-500">{tr("All services running smoothly for the past 30 days")}</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -318,13 +323,13 @@ export default function StatusPage() {
                     <span className={`h-2 w-2 rounded-full ${
                       inc.severity === "critical" ? "bg-red-500" : inc.severity === "major" ? "bg-orange-500" : "bg-yellow-500"
                     }`} />
-                    <span className="text-[12px] lg:text-[13px] font-semibold text-white">{inc.title}</span>
-                    <span className={`ml-auto rounded-full px-2 py-0.5 text-[10px] lg:text-[11px] font-medium ${
+                    <span className="text-[0.75rem] lg:text-[0.8125rem] font-semibold text-white">{inc.title}</span>
+                    <span className={`ml-auto rounded-full px-2 py-0.5 text-[0.625rem] lg:text-[0.6875rem] font-medium ${
                       inc.status === "resolved" ? "bg-emerald-500/10 text-emerald-400" : "bg-blue-500/10 text-blue-400"
-                    }`}>{inc.status}</span>
+                    }`}>{tr(inc.status)}</span>
                   </div>
-                  {inc.description && <p className="text-[12px] lg:text-[13px] text-slate-500 ml-4">{inc.description}</p>}
-                  <p className="mt-1.5 text-[11px] lg:text-[12px] text-slate-700 ml-4">{timeAgo(inc.createdAt)}</p>
+                  {inc.description && <p className="text-[0.75rem] lg:text-[0.8125rem] text-slate-500 ml-4">{inc.description}</p>}
+                  <p className="mt-1.5 text-[0.6875rem] lg:text-[0.75rem] text-slate-500 ml-4">{timeAgo(inc.createdAt, t)}</p>
                 </div>
               ))}
             </div>
@@ -333,13 +338,13 @@ export default function StatusPage() {
 
         {/* Footer */}
         <footer className="border-t border-white/[0.04] py-8 lg:py-10 text-center">
-          <p className="text-[11px] lg:text-[12px] text-slate-700">
-            Nexe Platform Status — Monitored every 60 seconds
+          <p className="text-[0.6875rem] lg:text-[0.75rem] text-slate-500">
+            {tr("Nexe Platform Status — Monitored every 60 seconds")}
           </p>
-          <div className="mt-2 flex items-center justify-center gap-4 text-[11px] lg:text-[12px]">
-            <a href="https://nexe.decatron.net" className="text-slate-600 transition-colors hover:text-slate-400">Home</a>
+          <div className="mt-2 flex items-center justify-center gap-4 text-[0.6875rem] lg:text-[0.75rem]">
+            <a href="https://nexe.decatron.net" className="text-slate-500 transition-colors hover:text-slate-400">{tr("Home")}</a>
             <span className="text-slate-800">|</span>
-            <a href="https://nexeapp.decatron.net" className="text-slate-600 transition-colors hover:text-slate-400">App</a>
+            <a href="https://nexeapp.decatron.net" className="text-slate-500 transition-colors hover:text-slate-400">{tr("App")}</a>
           </div>
         </footer>
       </div>

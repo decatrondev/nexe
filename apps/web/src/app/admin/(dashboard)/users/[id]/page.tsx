@@ -3,8 +3,17 @@ import { query } from "@/lib/db";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { UserActions } from "./actions-client";
+import { msg } from "@/i18n/core";
+import { getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
+
+const STATUS: Record<string, string> = {
+  online: msg("Online"),
+  idle: msg("Idle"),
+  dnd: msg("Do Not Disturb"),
+  offline: msg("Offline"),
+};
 
 interface UserDetail {
   id: string;
@@ -90,6 +99,7 @@ export default async function UserDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const { locale, tr } = await getT();
   await requireAdminPage();
   const { id } = await params;
   const user = await getUser(id);
@@ -122,7 +132,7 @@ export default async function UserDetailPage({
         </div>
         {user.disabled && (
           <span className="rounded-full bg-red-500/10 px-3 py-1 text-xs font-medium text-red-400">
-            Globally Banned
+            {tr("Globally Banned")}
           </span>
         )}
       </div>
@@ -132,14 +142,14 @@ export default async function UserDetailPage({
         <div className="lg:col-span-2 space-y-6">
           {/* Account Details */}
           <div className="rounded-xl border border-slate-800 bg-dark-800 p-5">
-            <h2 className="mb-4 text-sm font-medium uppercase tracking-wider text-slate-500">Account</h2>
+            <h2 className="mb-4 text-sm font-medium uppercase tracking-wider text-slate-500">{tr("Account")}</h2>
             <dl className="grid gap-3 sm:grid-cols-2">
               <div>
-                <dt className="text-xs text-slate-500">Username</dt>
+                <dt className="text-xs text-slate-500">{tr("Username")}</dt>
                 <dd className="text-sm text-white">{user.username}</dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">Email</dt>
+                <dt className="text-xs text-slate-500">{tr("Email")}</dt>
                 <dd className="flex items-center gap-2 text-sm text-white">
                   {user.email}
                   {user.email_verified && (
@@ -152,17 +162,17 @@ export default async function UserDetailPage({
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">2FA</dt>
-                <dd className="text-sm text-white">{user.totp_enabled ? "Enabled" : "Disabled"}</dd>
+                <dt className="text-xs text-slate-500">{tr("2FA")}</dt>
+                <dd className="text-sm text-white">{user.totp_enabled ? tr("Enabled") : tr("Disabled")}</dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">Status</dt>
-                <dd className="text-sm text-white capitalize">{user.status}</dd>
+                <dt className="text-xs text-slate-500">{tr("Status")}</dt>
+                <dd className="text-sm text-white">{tr(STATUS[user.status] ?? user.status)}</dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">Joined</dt>
+                <dt className="text-xs text-slate-500">{tr("Joined")}</dt>
                 <dd className="text-sm text-white">
-                  {new Date(user.created_at).toLocaleDateString("en-US", {
+                  {new Date(user.created_at).toLocaleDateString(locale, {
                     month: "long",
                     day: "numeric",
                     year: "numeric",
@@ -172,9 +182,9 @@ export default async function UserDetailPage({
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">Last Updated</dt>
+                <dt className="text-xs text-slate-500">{tr("Last Updated")}</dt>
                 <dd className="text-sm text-white">
-                  {new Date(user.updated_at).toLocaleDateString("en-US", {
+                  {new Date(user.updated_at).toLocaleDateString(locale, {
                     month: "long",
                     day: "numeric",
                     year: "numeric",
@@ -192,15 +202,15 @@ export default async function UserDetailPage({
               <h2 className="mb-4 text-sm font-medium uppercase tracking-wider text-purple-400">Twitch</h2>
               <dl className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <dt className="text-xs text-slate-500">Login</dt>
+                  <dt className="text-xs text-slate-500">{tr("Login")}</dt>
                   <dd className="text-sm text-purple-300">{user.twitch_login}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-slate-500">Display Name</dt>
+                  <dt className="text-xs text-slate-500">{tr("Display Name")}</dt>
                   <dd className="text-sm text-white">{user.twitch_display_name || "—"}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-slate-500">Twitch ID</dt>
+                  <dt className="text-xs text-slate-500">{tr("Twitch ID")}</dt>
                   <dd className="text-sm text-slate-400">{user.twitch_id}</dd>
                 </div>
               </dl>
@@ -210,18 +220,18 @@ export default async function UserDetailPage({
           {/* Profile */}
           {profile && (
             <div className="rounded-xl border border-slate-800 bg-dark-800 p-5">
-              <h2 className="mb-4 text-sm font-medium uppercase tracking-wider text-slate-500">Profile</h2>
+              <h2 className="mb-4 text-sm font-medium uppercase tracking-wider text-slate-500">{tr("Profile")}</h2>
               <dl className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <dt className="text-xs text-slate-500">Display Name</dt>
+                  <dt className="text-xs text-slate-500">{tr("Display Name")}</dt>
                   <dd className="text-sm text-white">{profile.display_name || "—"}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-slate-500">Level</dt>
-                  <dd className="text-sm text-white">{profile.level} ({profile.total_xp.toLocaleString()} XP)</dd>
+                  <dt className="text-xs text-slate-500">{tr("Level")}</dt>
+                  <dd className="text-sm text-white">{profile.level} ({profile.total_xp.toLocaleString(locale)} XP)</dd>
                 </div>
                 <div className="sm:col-span-2">
-                  <dt className="text-xs text-slate-500">Bio</dt>
+                  <dt className="text-xs text-slate-500">{tr("Bio")}</dt>
                   <dd className="text-sm text-slate-300">{profile.bio || "—"}</dd>
                 </div>
               </dl>
@@ -231,7 +241,7 @@ export default async function UserDetailPage({
           {/* Guilds */}
           <div className="rounded-xl border border-slate-800 bg-dark-800 p-5">
             <h2 className="mb-4 text-sm font-medium uppercase tracking-wider text-slate-500">
-              Servers ({guilds.length})
+              {tr("Servers ({n})", { n: guilds.length })}
             </h2>
             {guilds.length > 0 ? (
               <div className="space-y-2">
@@ -243,19 +253,19 @@ export default async function UserDetailPage({
                     <div className="flex items-center gap-2">
                       <span className="text-sm text-white">{g.guild_name}</span>
                       {g.is_owner && (
-                        <span className="rounded bg-yellow-500/10 px-1.5 py-0.5 text-[10px] font-medium text-yellow-400">
-                          Owner
+                        <span className="rounded bg-yellow-500/10 px-1.5 py-0.5 text-[0.625rem] font-medium text-yellow-400">
+                          {tr("Owner")}
                         </span>
                       )}
                     </div>
                     <span className="text-xs text-slate-500">
-                      {new Date(g.joined_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                      {new Date(g.joined_at).toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" })}
                     </span>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-slate-500">Not in any servers</p>
+              <p className="text-sm text-slate-500">{tr("Not in any servers")}</p>
             )}
           </div>
         </div>

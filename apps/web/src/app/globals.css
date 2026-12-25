@@ -153,3 +153,16 @@ body {
   color: #e2e8f0;
   font-weight: 600;
 }
+
+/* En pantallas 2K y 4K crece todo, igual que en la app. */
+@media (min-width: 2400px) {
+  html {
+    font-size: 19px;
+  }
+}
+
+@media (min-width: 3200px) {
+  html {
+    font-size: 27px;
+  }
+}

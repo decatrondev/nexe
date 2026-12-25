@@ -1,10 +1,12 @@
 import { requireAdminPage } from "@/lib/admin-auth";
 import Link from "next/link";
 import { getCategorizedDocs, type DocMeta } from "@/lib/docs";
+import { getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
 
-function DocCard({ doc }: { doc: DocMeta }) {
+async function DocCard({ doc }: { doc: DocMeta }) {
+  const { locale, tr } = await getT();
   return (
     <Link
       href={`/admin/${doc.slug}`}
@@ -21,13 +23,12 @@ function DocCard({ doc }: { doc: DocMeta }) {
       <p className="mb-3 line-clamp-3 text-sm leading-relaxed text-slate-500">
         {doc.preview}
       </p>
-      <p className="text-xs text-slate-600">
-        Modified{" "}
-        {doc.lastModified.toLocaleDateString("en-US", {
+      <p className="text-xs text-slate-500">
+        {tr("Modified {date}", { date: doc.lastModified.toLocaleDateString(locale, {
           year: "numeric",
           month: "short",
           day: "numeric",
-        })}
+        }) })}
       </p>
     </Link>
   );
@@ -52,6 +53,7 @@ function Section({ title, docs, color }: { title: string; docs: DocMeta[]; color
 }
 
 export default async function AdminPage() {
+  const { tr, trn } = await getT();
   await requireAdminPage();
   const { documentation, roadmap, audit } = getCategorizedDocs();
   const total = documentation.length + roadmap.length + audit.length;
@@ -59,21 +61,21 @@ export default async function AdminPage() {
   return (
     <div className="mx-auto max-w-5xl">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-white">Documentation</h1>
+        <h1 className="text-2xl font-bold text-white">{tr("Documentation")}</h1>
         <p className="mt-1 text-sm text-slate-400">
-          {total} document{total !== 1 ? "s" : ""} found.
+          {trn(total, "{n} document found.", "{n} documents found.")}
         </p>
       </div>
 
       {total === 0 ? (
         <div className="rounded-xl border border-slate-800 bg-dark-800 p-12 text-center">
-          <p className="text-slate-400">No documentation files found.</p>
+          <p className="text-slate-400">{tr("No documentation files found.")}</p>
         </div>
       ) : (
         <>
-          <Section title="Audit" docs={audit} color="bg-red-500" />
-          <Section title="Roadmap" docs={roadmap} color="bg-nexe-500" />
-          <Section title="Documentation" docs={documentation} color="bg-slate-500" />
+          <Section title={tr("Audit")} docs={audit} color="bg-red-500" />
+          <Section title={tr("Roadmap")} docs={roadmap} color="bg-nexe-500" />
+          <Section title={tr("Documentation")} docs={documentation} color="bg-slate-500" />
         </>
       )}
     </div>

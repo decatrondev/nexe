@@ -1,5 +1,6 @@
 "use server";
 
+import { msg } from "@/i18n/core";
 import { query } from "@/lib/db";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 
@@ -20,7 +21,7 @@ export async function unbanUser(userId: string) {
   await query("UPDATE users SET disabled = false, updated_at = NOW() WHERE id = $1", [userId]);
 }
 
-export async function updateUser(userId: string, data: { username?: string }) {
+export async function updateUser(userId: string, data: { username?: string }): Promise<{ error?: string }> {
   await requireAdmin();
 
   if (data.username) {
@@ -29,13 +30,14 @@ export async function updateUser(userId: string, data: { username?: string }) {
       [data.username, userId]
     );
     if (existing) {
-      throw new Error("Username already taken");
+      return { error: msg("Username already taken") };
     }
     await query(
       "UPDATE users SET username = $1, updated_at = NOW() WHERE id = $2",
       [data.username, userId]
     );
   }
+  return {};
 }
 
 export async function setUserTier(userId: string, tier: string, expiresAt: string | null) {
