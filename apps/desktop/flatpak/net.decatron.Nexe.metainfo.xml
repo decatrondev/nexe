@@ -51,6 +51,11 @@
     <category>Chat</category>
   </categories>
   <releases>
+    <release version="0.5.44" date="2026-12-25">
+      <description>
+        <p>Notifications show names instead of codes, and each channel can have its own level: all messages, only mentions or nothing. Mentioning a role only alerts the people who have it.</p>
+      </description>
+    </release>
     <release version="0.5.43" date="2026-12-25">
       <description>
         <p>Nexe is now available in Spanish and English. The interface scales up on 2K and 4K screens, and the Appearance settings (text size, compact mode, avatars, animated emotes and link previews) now take effect. Many layout fixes.</p>
