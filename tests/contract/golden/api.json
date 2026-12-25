@@ -1,0 +1,2681 @@
+{
+ "steps": [
+  {
+   "step": "ana POST /auth/login",
+   "status": 200,
+   "body": {
+    "data": {
+     "accessToken": "<accessToken>",
+     "expiresIn": 900,
+     "refreshToken": "<refreshToken>",
+     "user": {
+      "email": "ana_<run>@example.com",
+      "id": "<id>",
+      "tier": "free",
+      "totpEnabled": false,
+      "username": "ana_<run>"
+     }
+    }
+   }
+  },
+  {
+   "step": "beto POST /auth/login",
+   "status": 200,
+   "body": {
+    "data": {
+     "accessToken": "<accessToken>",
+     "expiresIn": 900,
+     "refreshToken": "<refreshToken>",
+     "user": {
+      "email": "beto_<run>@example.com",
+      "id": "<id>",
+      "tier": "free",
+      "totpEnabled": false,
+      "username": "beto_<run>"
+     }
+    }
+   }
+  },
+  {
+   "step": "caro POST /auth/login",
+   "status": 200,
+   "body": {
+    "data": {
+     "accessToken": "<accessToken>",
+     "expiresIn": 900,
+     "refreshToken": "<refreshToken>",
+     "user": {
+      "email": "caro_<run>@example.com",
+      "id": "<id>",
+      "tier": "free",
+      "totpEnabled": false,
+      "username": "caro_<run>"
+     }
+    }
+   }
+  },
+  {
+   "step": "visitante GET /tiers",
+   "status": 200,
+   "body": {
+    "free": {
+     "analyticsDays": 7,
+     "animatedAvatar": false,
+     "animatedBanner": false,
+     "chatBridgeChannels": 1,
+     "customBackground": false,
+     "customCss": false,
+     "dragDropLayout": false,
+     "featuredServers": 0,
+     "maxBadgesVisible": 5,
+     "maxBioLength": 300,
+     "maxClipsShowcase": 4,
+     "maxEmojisPerGuild": 50,
+     "maxMessageLength": 2000,
+     "maxOwnedGuilds": 10,
+     "maxSocialLinks": 5,
+     "maxStickersPerGuild": 20,
+     "maxUploadBytes": 26214400,
+     "prioritySupport": false,
+     "profileEffects": false,
+     "profileMusic": false,
+     "screenShareQuality": "720p30",
+     "serverBoosts": 0,
+     "tier": "free",
+     "uploadStorageBytes": 52428800,
+     "vanitySlug": false,
+     "videoBanner": false,
+     "visitorCounter": false,
+     "voiceBitrate": 128000
+    },
+    "pro": {
+     "analyticsDays": 90,
+     "animatedAvatar": true,
+     "animatedBanner": true,
+     "chatBridgeChannels": 3,
+     "customBackground": true,
+     "customCss": false,
+     "dragDropLayout": false,
+     "featuredServers": 2,
+     "maxBadgesVisible": 10,
+     "maxBioLength": 800,
+     "maxClipsShowcase": 8,
+     "maxEmojisPerGuild": 100,
+     "maxMessageLength": 2000,
+     "maxOwnedGuilds": 50,
+     "maxSocialLinks": 12,
+     "maxStickersPerGuild": 50,
+     "maxUploadBytes": 104857600,
+     "prioritySupport": false,
+     "profileEffects": true,
+     "profileMusic": true,
+     "screenShareQuality": "1080p30",
+     "serverBoosts": 2,
+     "tier": "pro",
+     "uploadStorageBytes": 524288000,
+     "vanitySlug": false,
+     "videoBanner": false,
+     "visitorCounter": true,
+     "voiceBitrate": 256000
+    },
+    "ultra": {
+     "analyticsDays": -1,
+     "animatedAvatar": true,
+     "animatedBanner": true,
+     "chatBridgeChannels": -1,
+     "customBackground": true,
+     "customCss": true,
+     "dragDropLayout": true,
+     "featuredServers": 5,
+     "maxBadgesVisible": -1,
+     "maxBioLength": 1500,
+     "maxClipsShowcase": 16,
+     "maxEmojisPerGuild": 200,
+     "maxMessageLength": 4000,
+     "maxOwnedGuilds": -1,
+     "maxSocialLinks": -1,
+     "maxStickersPerGuild": 100,
+     "maxUploadBytes": 524288000,
+     "prioritySupport": true,
+     "profileEffects": true,
+     "profileMusic": true,
+     "screenShareQuality": "1080p60",
+     "serverBoosts": 5,
+     "tier": "ultra",
+     "uploadStorageBytes": 2147483648,
+     "vanitySlug": true,
+     "videoBanner": true,
+     "visitorCounter": true,
+     "voiceBitrate": 320000
+    }
+   }
+  },
+  {
+   "step": "visitante GET /guilds/me",
+   "status": 401,
+   "body": {
+    "error": {
+     "code": "unauthorized",
+     "message": "missing authorization header"
+    }
+   }
+  },
+  {
+   "step": "visitante POST /auth/login",
+   "status": 401,
+   "body": {
+    "error": {
+     "code": "login_failed",
+     "message": "invalid credentials"
+    }
+   }
+  },
+  {
+   "step": "visitante POST /auth/refresh",
+   "status": 401,
+   "body": {
+    "error": {
+     "code": "refresh_failed",
+     "message": "invalid refresh token format"
+    }
+   }
+  },
+  {
+   "step": "visitante POST /auth/register",
+   "status": 400,
+   "body": {
+    "error": {
+     "code": "registration_failed",
+     "message": "invalid email format"
+    }
+   }
+  },
+  {
+   "step": "ana GET /users/@me",
+   "status": 200,
+   "body": {
+    "data": {
+     "email": "ana_<run>@example.com",
+     "id": "<ana>",
+     "tier": "free",
+     "totpEnabled": false,
+     "username": "ana_<run>"
+    }
+   }
+  },
+  {
+   "step": "ana GET /auth/sessions",
+   "status": 200,
+   "body": {
+    "data": [
+     {
+      "createdAt": "<fecha>",
+      "expiresAt": "<fecha>",
+      "id": "<id>",
+      "ipAddress": "<ipAddress>",
+      "lastUsedAt": "<fecha>",
+      "userAgent": "node",
+      "userId": "<ana>"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ana GET /users/<ana>/profile",
+   "status": 200,
+   "body": {
+    "data": {
+     "createdAt": "<fecha>",
+     "featuredClips": [],
+     "layout": {},
+     "level": 1,
+     "socialLinks": [],
+     "streamSchedule": {},
+     "tier": "free",
+     "tierLimits": {
+      "analyticsDays": 7,
+      "animatedAvatar": false,
+      "animatedBanner": false,
+      "chatBridgeChannels": 1,
+      "customBackground": false,
+      "customCss": false,
+      "dragDropLayout": false,
+      "featuredServers": 0,
+      "maxBadgesVisible": 5,
+      "maxBioLength": 300,
+      "maxClipsShowcase": 4,
+      "maxEmojisPerGuild": 50,
+      "maxMessageLength": 2000,
+      "maxOwnedGuilds": 10,
+      "maxSocialLinks": 5,
+      "maxStickersPerGuild": 20,
+      "maxUploadBytes": 26214400,
+      "prioritySupport": false,
+      "profileEffects": false,
+      "profileMusic": false,
+      "screenShareQuality": "720p30",
+      "serverBoosts": 0,
+      "tier": "free",
+      "uploadStorageBytes": 52428800,
+      "vanitySlug": false,
+      "videoBanner": false,
+      "visitorCounter": false,
+      "voiceBitrate": 128000
+     },
+     "totalXp": 0,
+     "updatedAt": "<fecha>",
+     "userId": "<ana>",
+     "username": "ana_<run>",
+     "visibility": {}
+    }
+   }
+  },
+  {
+   "step": "ana PATCH /users/@me/profile",
+   "status": 200,
+   "body": {
+    "data": {
+     "accentColor": "#112233",
+     "bio": "Hola",
+     "createdAt": "<fecha>",
+     "displayName": "Ana",
+     "featuredClips": [],
+     "layout": {},
+     "level": 1,
+     "socialLinks": [
+      {
+       "platform": "GitHub",
+       "url": "<url>"
+      }
+     ],
+     "streamSchedule": {},
+     "totalXp": 0,
+     "updatedAt": "<fecha>",
+     "userId": "<ana>",
+     "username": "ana_<run>",
+     "visibility": {}
+    }
+   }
+  },
+  {
+   "step": "beto GET /users/<ana>/profile",
+   "status": 200,
+   "body": {
+    "data": {
+     "accentColor": "#112233",
+     "bio": "Hola",
+     "createdAt": "<fecha>",
+     "displayName": "Ana",
+     "featuredClips": [],
+     "layout": {},
+     "level": 1,
+     "socialLinks": [
+      {
+       "platform": "GitHub",
+       "url": "<url>"
+      }
+     ],
+     "streamSchedule": {},
+     "tier": "free",
+     "tierLimits": {
+      "analyticsDays": 7,
+      "animatedAvatar": false,
+      "animatedBanner": false,
+      "chatBridgeChannels": 1,
+      "customBackground": false,
+      "customCss": false,
+      "dragDropLayout": false,
+      "featuredServers": 0,
+      "maxBadgesVisible": 5,
+      "maxBioLength": 300,
+      "maxClipsShowcase": 4,
+      "maxEmojisPerGuild": 50,
+      "maxMessageLength": 2000,
+      "maxOwnedGuilds": 10,
+      "maxSocialLinks": 5,
+      "maxStickersPerGuild": 20,
+      "maxUploadBytes": 26214400,
+      "prioritySupport": false,
+      "profileEffects": false,
+      "profileMusic": false,
+      "screenShareQuality": "720p30",
+      "serverBoosts": 0,
+      "tier": "free",
+      "uploadStorageBytes": 52428800,
+      "vanitySlug": false,
+      "videoBanner": false,
+      "visitorCounter": false,
+      "voiceBitrate": 128000
+     },
+     "totalXp": 0,
+     "updatedAt": "<fecha>",
+     "userId": "<ana>",
+     "username": "ana_<run>",
+     "visibility": {}
+    }
+   }
+  },
+  {
+   "step": "ana GET /users/<ana>/badges",
+   "status": 200,
+   "body": {
+    "data": null
+   }
+  },
+  {
+   "step": "ana GET /users/<ana>/activity?limit=20",
+   "status": 200,
+   "body": {
+    "data": [
+     {
+      "createdAt": "<fecha>",
+      "data": {
+       "fields": [
+        "accentColor",
+        "bio",
+        "displayName",
+        "socialLinks"
+       ]
+      },
+      "id": "<id>",
+      "public": true,
+      "type": "profile_update",
+      "userId": "<ana>"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ana GET /users/@me/account/status",
+   "status": 200,
+   "body": {
+    "scheduled": false
+   }
+  },
+  {
+   "step": "ana POST /guilds",
+   "status": 201,
+   "body": {
+    "bannerUrl": "",
+    "category": "",
+    "createdAt": "<fecha>",
+    "description": "Prueba",
+    "discoverable": false,
+    "features": null,
+    "iconUrl": "",
+    "id": "<id 4>",
+    "isStreamerServer": false,
+    "memberCount": 1,
+    "name": "Casa",
+    "ownerId": "<ana>",
+    "tags": null,
+    "updatedAt": "<fecha>"
+   }
+  },
+  {
+   "step": "ana POST /guilds",
+   "status": 400,
+   "body": {
+    "error": {
+     "code": "BAD_REQUEST",
+     "message": "name is required"
+    }
+   }
+  },
+  {
+   "step": "ana GET /guilds/me",
+   "status": 200,
+   "body": [
+    {
+     "bannerUrl": "",
+     "category": "",
+     "createdAt": "<fecha>",
+     "description": "Prueba",
+     "discoverable": false,
+     "features": [],
+     "iconUrl": "",
+     "id": "<id 4>",
+     "isStreamerServer": false,
+     "memberCount": 2,
+     "name": "Casa",
+     "ownerId": "<ana>",
+     "tags": [],
+     "updatedAt": "<fecha>"
+    }
+   ]
+  },
+  {
+   "step": "ana GET /guilds/<id 4>",
+   "status": 200,
+   "body": {
+    "bannerUrl": "",
+    "category": "",
+    "createdAt": "<fecha>",
+    "description": "Prueba",
+    "discoverable": false,
+    "features": [],
+    "iconUrl": "",
+    "id": "<id 4>",
+    "isStreamerServer": false,
+    "memberCount": 2,
+    "name": "Casa",
+    "ownerId": "<ana>",
+    "tags": [],
+    "updatedAt": "<fecha>"
+   }
+  },
+  {
+   "step": "ana GET /guilds/<id>",
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "NOT_FOUND",
+     "message": "guild not found"
+    }
+   }
+  },
+  {
+   "step": "ana PATCH /guilds/<id 4>",
+   "status": 200,
+   "body": {
+    "accentColor": "#445566",
+    "bannerUrl": "",
+    "category": "",
+    "createdAt": "<fecha>",
+    "description": "Otra",
+    "discoverable": false,
+    "features": [],
+    "iconUrl": "",
+    "id": "<id 4>",
+    "isStreamerServer": false,
+    "memberCount": 2,
+    "name": "Casa",
+    "ownerId": "<ana>",
+    "tags": [],
+    "updatedAt": "<fecha>"
+   }
+  },
+  {
+   "step": "beto PATCH /guilds/<id 4>",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN",
+     "message": "not a member of this guild"
+    }
+   }
+  },
+  {
+   "step": "ana POST /guilds/<id 4>/categories",
+   "status": 201,
+   "body": {
+    "createdAt": "<fecha>",
+    "guildId": "<id 4>",
+    "id": "<id 5>",
+    "name": "Charla",
+    "position": 0
+   }
+  },
+  {
+   "step": "ana GET /guilds/<id 4>/categories",
+   "status": 200,
+   "body": [
+    {
+     "createdAt": "<fecha>",
+     "guildId": "<id 4>",
+     "id": "<id 5>",
+     "name": "Charla",
+     "position": 0
+    }
+   ]
+  },
+  {
+   "step": "ana PATCH /categories/<id 5>",
+   "status": 200,
+   "body": {
+    "createdAt": "<fecha>",
+    "guildId": "<id 4>",
+    "id": "<id 5>",
+    "name": "Charlas",
+    "position": 0
+   }
+  },
+  {
+   "step": "ana POST /guilds/<id 4>/channels",
+   "status": 201,
+   "body": {
+    "categoryId": "<id 5>",
+    "createdAt": "<fecha>",
+    "guildId": "<id 4>",
+    "id": "<id 6>",
+    "isLiveChannel": false,
+    "isSubOnly": false,
+    "name": "sala",
+    "position": 0,
+    "slowmodeSeconds": 0,
+    "topic": "",
+    "type": "text",
+    "updatedAt": "<fecha>"
+   }
+  },
+  {
+   "step": "ana POST /guilds/<id 4>/channels",
+   "status": 201,
+   "body": {
+    "createdAt": "<fecha>",
+    "guildId": "<id 4>",
+    "id": "<id 7>",
+    "isLiveChannel": false,
+    "isSubOnly": false,
+    "name": "voz",
+    "position": 0,
+    "slowmodeSeconds": 0,
+    "topic": "",
+    "type": "voice",
+    "updatedAt": "<fecha>"
+   }
+  },
+  {
+   "step": "ana GET /guilds/<id 4>/channels",
+   "status": 200,
+   "body": [
+    {
+     "categoryId": "<id 5>",
+     "createdAt": "<fecha>",
+     "guildId": "<id 4>",
+     "id": "<id 6>",
+     "isLiveChannel": false,
+     "isSubOnly": false,
+     "name": "sala",
+     "position": 0,
+     "slowmodeSeconds": 0,
+     "topic": "",
+     "type": "text",
+     "updatedAt": "<fecha>"
+    },
+    {
+     "createdAt": "<fecha>",
+     "guildId": "<id 4>",
+     "id": "<id 7>",
+     "isLiveChannel": false,
+     "isSubOnly": false,
+     "name": "voz",
+     "position": 0,
+     "slowmodeSeconds": 0,
+     "topic": "",
+     "type": "voice",
+     "updatedAt": "<fecha>"
+    }
+   ]
+  },
+  {
+   "step": "ana PATCH /channels/<id 6>",
+   "status": 200,
+   "body": {
+    "categoryId": "<id 5>",
+    "createdAt": "<fecha>",
+    "guildId": "<id 4>",
+    "id": "<id 6>",
+    "isLiveChannel": false,
+    "isSubOnly": false,
+    "name": "sala",
+    "position": 0,
+    "slowmodeSeconds": 0,
+    "topic": "Tema",
+    "type": "text",
+    "updatedAt": "<fecha>"
+   }
+  },
+  {
+   "step": "ana POST /guilds/<id 4>/roles",
+   "status": 201,
+   "body": {
+    "color": "#ff0000",
+    "createdAt": "<fecha>",
+    "guildId": "<id 4>",
+    "hoisted": false,
+    "id": "<id 8>",
+    "isAuto": false,
+    "isDefault": false,
+    "mentionable": false,
+    "name": "Mod",
+    "permissions": 0,
+    "position": 0,
+    "updatedAt": "<fecha>"
+   }
+  },
+  {
+   "step": "ana PATCH /roles/<id 8>",
+   "status": 200,
+   "body": {
+    "color": "#ff0000",
+    "createdAt": "<fecha>",
+    "guildId": "<id 4>",
+    "hoisted": true,
+    "id": "<id 8>",
+    "isAuto": false,
+    "isDefault": false,
+    "mentionable": false,
+    "name": "Moderador",
+    "permissions": 0,
+    "position": 0,
+    "updatedAt": "<fecha>"
+   }
+  },
+  {
+   "step": "ana GET /guilds/<id 4>/roles",
+   "status": 200,
+   "body": [
+    {
+     "createdAt": "<fecha>",
+     "guildId": "<id 4>",
+     "hoisted": false,
+     "id": "<id>",
+     "isAuto": false,
+     "isDefault": true,
+     "mentionable": false,
+     "name": "@everyone",
+     "permissions": 4315480064,
+     "position": 0,
+     "updatedAt": "<fecha>"
+    },
+    {
+     "color": "#ff0000",
+     "createdAt": "<fecha>",
+     "guildId": "<id 4>",
+     "hoisted": true,
+     "id": "<id 8>",
+     "isAuto": false,
+     "isDefault": false,
+     "mentionable": false,
+     "name": "Moderador",
+     "permissions": 0,
+     "position": 0,
+     "updatedAt": "<fecha>"
+    }
+   ]
+  },
+  {
+   "step": "ana POST /guilds/<id 4>/invites",
+   "status": 201,
+   "body": {
+    "channelId": "<id 6>",
+    "code": "<code>",
+    "createdAt": "<fecha>",
+    "guildId": "<id 4>",
+    "inviterId": "<ana>",
+    "maxUses": 5
+   }
+  },
+  {
+   "step": "ana GET /guilds/<id 4>/invites",
+   "status": 200,
+   "body": [
+    {
+     "channelId": "<id 6>",
+     "code": "<code>",
+     "createdAt": "<fecha>",
+     "guildId": "<id 4>",
+     "inviterId": "<ana>",
+     "maxUses": 5,
+     "uses": 0
+    }
+   ]
+  },
+  {
+   "step": "beto POST /invites/<código>/use",
+   "status": 200,
+   "body": {
+    "accentColor": "#445566",
+    "bannerUrl": "",
+    "category": "",
+    "createdAt": "<fecha>",
+    "description": "Otra",
+    "discoverable": false,
+    "features": [],
+    "iconUrl": "",
+    "id": "<id 4>",
+    "isStreamerServer": false,
+    "memberCount": 3,
+    "name": "Casa",
+    "ownerId": "<ana>",
+    "tags": [],
+    "updatedAt": "<fecha>"
+   }
+  },
+  {
+   "step": "beto POST /invites/noexiste/use",
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "NOT_FOUND",
+     "message": "invite not found"
+    }
+   }
+  },
+  {
+   "step": "caro POST /invites/<código>/use",
+   "status": 200,
+   "body": {
+    "accentColor": "#445566",
+    "bannerUrl": "",
+    "category": "",
+    "createdAt": "<fecha>",
+    "description": "Otra",
+    "discoverable": false,
+    "features": [],
+    "iconUrl": "",
+    "id": "<id 4>",
+    "isStreamerServer": false,
+    "memberCount": 4,
+    "name": "Casa",
+    "ownerId": "<ana>",
+    "tags": [],
+    "updatedAt": "<fecha>"
+   }
+  },
+  {
+   "step": "ana GET /guilds/<id 4>/members?limit=50",
+   "status": 200,
+   "body": [
+    {
+     "displayName": "Ana",
+     "guildId": "<id 4>",
+     "id": "<id>",
+     "joinedAt": "<fecha>",
+     "muted": false,
+     "roleIds": [
+      "<id>"
+     ],
+     "userId": "<ana>",
+     "username": "ana_<run>"
+    },
+    {
+     "guildId": "<id 4>",
+     "id": "<id>",
+     "joinedAt": "<fecha>",
+     "muted": false,
+     "roleIds": [
+      "<id>"
+     ],
+     "userId": "<beto>",
+     "username": "beto_<run>"
+    },
+    {
+     "guildId": "<id 4>",
+     "id": "<id>",
+     "joinedAt": "<fecha>",
+     "muted": false,
+     "roleIds": [
+      "<id>"
+     ],
+     "userId": "<caro>",
+     "username": "caro_<run>"
+    }
+   ]
+  },
+  {
+   "step": "ana PUT /guilds/<id 4>/members/<beto>/roles/<id 8>",
+   "status": 204,
+   "body": null
+  },
+  {
+   "step": "ana DELETE /guilds/<id 4>/members/<beto>/roles/<id 8>",
+   "status": 204,
+   "body": null
+  },
+  {
+   "step": "ana PATCH /users/@me/presence",
+   "status": 204,
+   "body": null
+  },
+  {
+   "step": "ana PATCH /users/@me/presence",
+   "status": 400,
+   "body": {
+    "error": {
+     "code": "presence_error",
+     "message": "invalid status: bailando"
+    }
+   }
+  },
+  {
+   "step": "ana PATCH /users/@me/status",
+   "status": 204,
+   "body": null
+  },
+  {
+   "step": "ana POST /users/@me/heartbeat",
+   "status": 204,
+   "body": null
+  },
+  {
+   "step": "beto GET /users/<ana>/presence",
+   "status": 200,
+   "body": {
+    "lastSeen": "<fecha>",
+    "status": "dnd",
+    "userId": "<ana>"
+   }
+  },
+  {
+   "step": "beto POST /users/bulk-presence",
+   "status": 200,
+   "body": [
+    {
+     "lastSeen": "<fecha>",
+     "status": "dnd",
+     "userId": "<ana>"
+    },
+    {
+     "lastSeen": "<fecha>",
+     "status": "offline",
+     "userId": "<id>"
+    }
+   ]
+  },
+  {
+   "step": "beto GET /guilds/<id 4>/online",
+   "status": 200,
+   "body": [
+    {
+     "lastSeen": "<fecha>",
+     "status": "dnd",
+     "userId": "<ana>"
+    },
+    {
+     "lastSeen": "<fecha>",
+     "status": "online",
+     "userId": "<beto>"
+    }
+   ]
+  },
+  {
+   "step": "beto POST /guilds/live",
+   "status": 200,
+   "body": {
+    "guildIds": null
+   }
+  },
+  {
+   "step": "ana POST /channels/<id 6>/messages",
+   "status": 201,
+   "body": {
+    "authorId": "<ana>",
+    "channelId": "<id 6>",
+    "content": "Hola mundo",
+    "createdAt": "<fecha>",
+    "deleted": false,
+    "id": "<id 9>",
+    "mentionEveryone": false,
+    "pinned": false,
+    "type": "default"
+   }
+  },
+  {
+   "step": "beto POST /channels/<id 6>/messages",
+   "status": 201,
+   "body": {
+    "authorId": "<beto>",
+    "channelId": "<id 6>",
+    "content": "Buenas",
+    "createdAt": "<fecha>",
+    "deleted": false,
+    "id": "<id 10>",
+    "mentionEveryone": false,
+    "pinned": false,
+    "replyToId": "<id 9>",
+    "type": "default"
+   }
+  },
+  {
+   "step": "beto POST /channels/<id 6>/messages",
+   "status": 400,
+   "body": {
+    "error": {
+     "code": "BAD_REQUEST",
+     "message": "message content cannot be empty"
+    }
+   }
+  },
+  {
+   "step": "beto POST /channels/<id 6>/messages",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "TIER_LIMIT",
+     "message": "Message exceeds your tier limit of 2000 characters."
+    }
+   }
+  },
+  {
+   "step": "visitante POST /channels/<id 6>/messages",
+   "status": 401,
+   "body": {
+    "error": {
+     "code": "unauthorized",
+     "message": "missing authorization header"
+    }
+   }
+  },
+  {
+   "step": "beto GET /channels/<id 6>/messages?limit=50",
+   "status": 200,
+   "body": [
+    {
+     "authorId": "<beto>",
+     "channelId": "<id 6>",
+     "content": "Buenas",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "id": "<id 10>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "replyToId": "<id 9>",
+     "type": "default"
+    },
+    {
+     "authorId": "<ana>",
+     "channelId": "<id 6>",
+     "content": "Hola mundo",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "id": "<id 9>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "type": "default"
+    },
+    {
+     "authorId": "",
+     "bridgeAuthor": "caro_<run>",
+     "channelId": "<id 6>",
+     "content": "joined the server",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "id": "<id>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "type": "system"
+    },
+    {
+     "authorId": "",
+     "bridgeAuthor": "beto_<run>",
+     "channelId": "<id 6>",
+     "content": "joined the server",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "id": "<id>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "type": "system"
+    }
+   ]
+  },
+  {
+   "step": "beto GET /channels/<id>/messages",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "ACCESS_DENIED",
+     "message": "you don't have access to this channel"
+    }
+   }
+  },
+  {
+   "step": "ana PATCH /messages/<id 9>",
+   "status": 204,
+   "body": null
+  },
+  {
+   "step": "beto PATCH /messages/<id 9>",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN",
+     "message": "permission denied: only the author can edit this message"
+    }
+   }
+  },
+  {
+   "step": "ana GET /messages/<id 9>/edits",
+   "status": 200,
+   "body": [
+    {
+     "editedAt": "<fecha>",
+     "id": "<id>",
+     "messageId": "<id 9>",
+     "oldContent": "Hola mundo"
+    }
+   ]
+  },
+  {
+   "step": "beto PUT /messages/<id 9>/reactions/%F0%9F%91%8D/@me",
+   "status": 204,
+   "body": null
+  },
+  {
+   "step": "ana GET /messages/<id 9>/reactions",
+   "status": 200,
+   "body": [
+    {
+     "count": 1,
+     "emoji": "👍",
+     "users": [
+      "<beto>"
+     ]
+    }
+   ]
+  },
+  {
+   "step": "beto DELETE /messages/<id 9>/reactions/%F0%9F%91%8D/@me",
+   "status": 204,
+   "body": null
+  },
+  {
+   "step": "ana PUT /messages/<id 9>/pin",
+   "status": 204,
+   "body": null
+  },
+  {
+   "step": "beto PUT /messages/<id 10>/pin",
+   "status": 204,
+   "body": null
+  },
+  {
+   "step": "ana GET /channels/<id 6>/pins",
+   "status": 200,
+   "body": [
+    {
+     "authorId": "<beto>",
+     "channelId": "<id 6>",
+     "content": "Buenas",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "id": "<id 10>",
+     "mentionEveryone": false,
+     "pinned": true,
+     "pinnedBy": "<beto>",
+     "replyToId": "<id 9>",
+     "type": "default"
+    },
+    {
+     "authorId": "<ana>",
+     "channelId": "<id 6>",
+     "content": "Hola a todos",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "editedAt": "<fecha>",
+     "id": "<id 9>",
+     "mentionEveryone": false,
+     "pinned": true,
+     "pinnedBy": "<ana>",
+     "type": "default"
+    }
+   ]
+  },
+  {
+   "step": "ana DELETE /messages/<id 9>/pin",
+   "status": 204,
+   "body": null
+  },
+  {
+   "step": "beto POST /messages/<id 9>/thread",
+   "status": 201,
+   "body": {
+    "authorId": "<beto>",
+    "channelId": "<id 6>",
+    "content": "En el hilo",
+    "createdAt": "<fecha>",
+    "deleted": false,
+    "id": "<id 11>",
+    "mentionEveryone": false,
+    "pinned": false,
+    "threadId": "<id 9>",
+    "type": "default"
+   }
+  },
+  {
+   "step": "ana GET /messages/<id 9>/thread",
+   "status": 200,
+   "body": [
+    {
+     "authorId": "<beto>",
+     "channelId": "<id 6>",
+     "content": "En el hilo",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "id": "<id 11>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "threadId": "<id 9>",
+     "type": "default"
+    }
+   ]
+  },
+  {
+   "step": "ana GET /channels/<id 6>/search?q=todos&limit=10",
+   "status": 200,
+   "body": [
+    {
+     "authorId": "<ana>",
+     "channelId": "<id 6>",
+     "content": "Hola a todos",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "editedAt": "<fecha>",
+     "id": "<id 9>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "type": "default"
+    }
+   ]
+  },
+  {
+   "step": "beto GET /users/@me/unread",
+   "status": 200,
+   "body": [
+    {
+     "channelId": "<id 6>",
+     "lastMessageId": "<id 11>",
+     "lastReadId": "",
+     "mentionCount": 0,
+     "unreadCount": 7
+    }
+   ]
+  },
+  {
+   "step": "beto POST /channels/<id 6>/ack",
+   "status": 204,
+   "body": null
+  },
+  {
+   "step": "ana POST /channels/<id 6>/polls",
+   "status": 201,
+   "body": {
+    "allowMultiple": false,
+    "anonymous": false,
+    "channelId": "<id 6>",
+    "closed": false,
+    "createdAt": "<fecha>",
+    "id": "<id 12>",
+    "messageId": "<id>",
+    "options": [
+     {
+      "id": "<id>",
+      "position": 0,
+      "text": "Sí",
+      "votes": 0
+     },
+     {
+      "id": "<id>",
+      "position": 1,
+      "text": "No",
+      "votes": 0
+     }
+    ],
+    "question": "¿Sí?",
+    "totalVotes": 0
+   }
+  },
+  {
+   "step": "beto DELETE /messages/<id 10>",
+   "status": 204,
+   "body": null
+  },
+  {
+   "step": "beto DELETE /messages/<id 9>",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN",
+     "message": "missing permission to delete this message"
+    }
+   }
+  },
+  {
+   "step": "ana GET /channels/<id 6>/overrides",
+   "status": 200,
+   "body": []
+  },
+  {
+   "step": "ana PUT /channels/<id 6>/overrides",
+   "status": 200,
+   "body": {
+    "allow": 0,
+    "channelId": "<id 6>",
+    "deny": 0,
+    "id": "<id 13>",
+    "targetId": "<id 8>",
+    "targetType": "role"
+   }
+  },
+  {
+   "step": "beto PUT /channels/<id 6>/overrides",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "forbidden",
+     "message": "missing MANAGE_CHANNELS permission"
+    }
+   }
+  },
+  {
+   "step": "ana POST /guilds/<id 4>/automod",
+   "status": 201,
+   "body": {
+    "action": "block",
+    "config": {
+     "words": [
+      "feo"
+     ]
+    },
+    "createdAt": "<fecha>",
+    "enabled": true,
+    "guildId": "<id 4>",
+    "id": "<id 14>",
+    "type": "blocked_words",
+    "updatedAt": "<fecha>"
+   }
+  },
+  {
+   "step": "ana GET /guilds/<id 4>/automod",
+   "status": 200,
+   "body": [
+    {
+     "action": "block",
+     "config": {
+      "words": [
+       "feo"
+      ]
+     },
+     "createdAt": "<fecha>",
+     "enabled": true,
+     "guildId": "<id 4>",
+     "id": "<id 14>",
+     "type": "blocked_words",
+     "updatedAt": "<fecha>"
+    }
+   ]
+  },
+  {
+   "step": "beto POST /channels/<id 6>/messages",
+   "status": 500,
+   "body": {
+    "error": {
+     "code": "INTERNAL",
+     "message": "message blocked by automod: blocked word: feo"
+    }
+   }
+  },
+  {
+   "step": "ana POST /guilds/<id 4>/members/<caro>/warn",
+   "status": 204,
+   "body": null
+  },
+  {
+   "step": "ana POST /guilds/<id 4>/members/<caro>/timeout",
+   "status": 204,
+   "body": null
+  },
+  {
+   "step": "caro POST /channels/<id 6>/messages",
+   "status": 201,
+   "body": {
+    "authorId": "<caro>",
+    "channelId": "<id 6>",
+    "content": "silenciada",
+    "createdAt": "<fecha>",
+    "deleted": false,
+    "id": "<id 15>",
+    "mentionEveryone": false,
+    "pinned": false,
+    "type": "default"
+   }
+  },
+  {
+   "step": "beto POST /guilds/<id 4>/bans",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN",
+     "message": "missing permission"
+    }
+   }
+  },
+  {
+   "step": "ana POST /guilds/<id 4>/bans",
+   "status": 204,
+   "body": null
+  },
+  {
+   "step": "ana GET /guilds/<id 4>/bans",
+   "status": 200,
+   "body": [
+    {
+     "bannedBy": "<ana>",
+     "createdAt": "<fecha>",
+     "guildId": "<id 4>",
+     "reason": "Fuera",
+     "userId": "<caro>"
+    }
+   ]
+  },
+  {
+   "step": "caro POST /invites/<código>/use",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN",
+     "message": "user is banned from this guild"
+    }
+   }
+  },
+  {
+   "step": "ana DELETE /guilds/<id 4>/bans/<caro>",
+   "status": 204,
+   "body": null
+  },
+  {
+   "step": "ana GET /guilds/<id 4>/audit-log",
+   "status": 200,
+   "body": [
+    {
+     "action": "unban",
+     "createdAt": "<fecha>",
+     "guildId": "<id 4>",
+     "id": "<id>",
+     "moderatorId": "<ana>",
+     "targetId": "<caro>"
+    },
+    {
+     "action": "ban",
+     "createdAt": "<fecha>",
+     "guildId": "<id 4>",
+     "id": "<id>",
+     "moderatorId": "<ana>",
+     "reason": "Fuera",
+     "targetId": "<caro>"
+    },
+    {
+     "action": "timeout",
+     "createdAt": "<fecha>",
+     "durationSeconds": 60,
+     "guildId": "<id 4>",
+     "id": "<id>",
+     "moderatorId": "<ana>",
+     "reason": "Calma",
+     "targetId": "<caro>"
+    },
+    {
+     "action": "warn",
+     "createdAt": "<fecha>",
+     "guildId": "<id 4>",
+     "id": "<id>",
+     "moderatorId": "<ana>",
+     "reason": "Aviso",
+     "targetId": "<caro>"
+    }
+   ]
+  },
+  {
+   "step": "visitante GET /discover/categories",
+   "status": 200,
+   "body": []
+  },
+  {
+   "step": "visitante GET /discover/tags",
+   "status": 200,
+   "body": []
+  },
+  {
+   "step": "visitante GET /discover/vanity/no-existe",
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "NOT_FOUND",
+     "message": "server not found"
+    }
+   }
+  },
+  {
+   "step": "ana POST /guilds/<id 4>/events",
+   "status": 201,
+   "body": {
+    "createdAt": "<fecha>",
+    "creatorId": "<ana>",
+    "description": "",
+    "going": 0,
+    "guildId": "<id 4>",
+    "id": "<id 16>",
+    "interested": 0,
+    "location": "",
+    "name": "Noche de juegos",
+    "startTime": "<fecha>",
+    "status": "scheduled"
+   }
+  },
+  {
+   "step": "ana GET /guilds/<id 4>/events",
+   "status": 200,
+   "body": [
+    {
+     "createdAt": "<fecha>",
+     "creatorId": "<ana>",
+     "description": "",
+     "going": 0,
+     "guildId": "<id 4>",
+     "id": "<id 16>",
+     "interested": 0,
+     "location": "",
+     "name": "Noche de juegos",
+     "startTime": "<fecha>",
+     "status": "scheduled"
+    }
+   ]
+  },
+  {
+   "step": "ana POST /guilds/<id 4>/webhooks",
+   "status": 201,
+   "body": {
+    "channelId": "<id 6>",
+    "createdAt": "<fecha>",
+    "creatorId": "<ana>",
+    "enabled": true,
+    "guildId": "<id 4>",
+    "id": "<id 17>",
+    "name": "Gancho",
+    "token": "<token>",
+    "url": "<url>"
+   }
+  },
+  {
+   "step": "ana GET /guilds/<id 4>/webhooks",
+   "status": 200,
+   "body": [
+    {
+     "channelId": "<id 6>",
+     "createdAt": "<fecha>",
+     "creatorId": "<ana>",
+     "enabled": true,
+     "guildId": "<id 4>",
+     "id": "<id 17>",
+     "name": "Gancho",
+     "token": "<token>",
+     "url": "<url>"
+    }
+   ]
+  },
+  {
+   "step": "ana POST /guilds/<id 4>/sticker-packs",
+   "status": 201,
+   "body": {
+    "count": 0,
+    "createdAt": "<fecha>",
+    "createdBy": "<ana>",
+    "description": "",
+    "guildId": "<id 4>",
+    "id": "<id 18>",
+    "name": "Pack"
+   }
+  },
+  {
+   "step": "ana GET /guilds/<id 4>/sticker-packs",
+   "status": 200,
+   "body": [
+    {
+     "count": 0,
+     "createdAt": "<fecha>",
+     "createdBy": "<ana>",
+     "description": "",
+     "guildId": "<id 4>",
+     "id": "<id 18>",
+     "name": "Pack"
+    }
+   ]
+  },
+  {
+   "step": "ana GET /guilds/<id 4>/stickers",
+   "status": 200,
+   "body": []
+  },
+  {
+   "step": "ana POST /relationships",
+   "status": 201,
+   "body": {
+    "createdAt": "<fecha>",
+    "id": "<id 19>",
+    "isFavorite": false,
+    "note": "",
+    "targetId": "<beto>",
+    "type": "pending",
+    "updatedAt": "<fecha>",
+    "userId": "<ana>"
+   }
+  },
+  {
+   "step": "beto GET /relationships",
+   "status": 200,
+   "body": {
+    "relationships": [
+     {
+      "createdAt": "<fecha>",
+      "id": "<id 19>",
+      "isFavorite": false,
+      "note": "",
+      "targetId": "<beto>",
+      "type": "pending",
+      "updatedAt": "<fecha>",
+      "userId": "<ana>"
+     }
+    ],
+    "users": {
+     "<ana>": {
+      "id": "<ana>",
+      "username": "ana_<run>"
+     }
+    }
+   }
+  },
+  {
+   "step": "beto PATCH /relationships/<id 19>",
+   "status": 200,
+   "body": {
+    "createdAt": "<fecha>",
+    "id": "<id 20>",
+    "isFavorite": false,
+    "note": "",
+    "targetId": "<ana>",
+    "type": "friend",
+    "updatedAt": "<fecha>",
+    "userId": "<beto>"
+   }
+  },
+  {
+   "step": "ana GET /relationships?type=friend",
+   "status": 200,
+   "body": {
+    "relationships": [
+     {
+      "createdAt": "<fecha>",
+      "id": "<id 19>",
+      "isFavorite": false,
+      "note": "",
+      "targetId": "<beto>",
+      "type": "friend",
+      "updatedAt": "<fecha>",
+      "userId": "<ana>"
+     }
+    ],
+    "users": {
+     "<beto>": {
+      "id": "<beto>",
+      "username": "beto_<run>"
+     }
+    }
+   }
+  },
+  {
+   "step": "ana GET /relationships/mutual/<beto>",
+   "status": 200,
+   "body": []
+  },
+  {
+   "step": "ana GET /privacy",
+   "status": 200,
+   "body": {
+    "createdAt": "<fecha>",
+    "updatedAt": "<fecha>",
+    "userId": "<ana>",
+    "whoCanDm": "everyone",
+    "whoCanFriend": "everyone"
+   }
+  },
+  {
+   "step": "ana PUT /privacy",
+   "status": 200,
+   "body": {
+    "createdAt": "<fecha>",
+    "updatedAt": "<fecha>",
+    "userId": "<ana>",
+    "whoCanDm": "friends",
+    "whoCanFriend": "everyone"
+   }
+  },
+  {
+   "step": "ana POST /dm-channels",
+   "status": 200,
+   "body": {
+    "createdAt": "<fecha>",
+    "id": "<id 21>",
+    "participants": [
+     {
+      "channelId": "<id 21>",
+      "closed": false,
+      "isRequest": false,
+      "joinedAt": "<fecha>",
+      "pinned": false,
+      "userId": "<ana>"
+     },
+     {
+      "channelId": "<id 21>",
+      "closed": false,
+      "isRequest": false,
+      "joinedAt": "<fecha>",
+      "pinned": false,
+      "userId": "<beto>"
+     }
+    ],
+    "type": "dm",
+    "updatedAt": "<fecha>"
+   }
+  },
+  {
+   "step": "ana GET /dm-channels",
+   "status": 200,
+   "body": [
+    {
+     "createdAt": "<fecha>",
+     "id": "<id 21>",
+     "participants": [
+      {
+       "channelId": "<id 21>",
+       "closed": false,
+       "isRequest": false,
+       "joinedAt": "<fecha>",
+       "pinned": false,
+       "userId": "<ana>"
+      },
+      {
+       "channelId": "<id 21>",
+       "closed": false,
+       "isRequest": false,
+       "joinedAt": "<fecha>",
+       "pinned": false,
+       "userId": "<beto>"
+      }
+     ],
+     "type": "dm",
+     "updatedAt": "<fecha>"
+    }
+   ]
+  },
+  {
+   "step": "ana POST /dm-channels/<id 21>/messages",
+   "status": 201,
+   "body": {
+    "attachments": [],
+    "authorId": "<ana>",
+    "channelId": "<id 21>",
+    "content": "Oye",
+    "createdAt": "<fecha>",
+    "deleted": false,
+    "embeds": [],
+    "id": "<id 22>",
+    "mentionEveryone": false,
+    "pinned": false,
+    "type": "default"
+   }
+  },
+  {
+   "step": "caro GET /dm-channels/<id 21>/messages",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "forbidden",
+     "message": "not a participant"
+    }
+   }
+  },
+  {
+   "step": "beto GET /dm-unreads",
+   "status": 200,
+   "body": [
+    {
+     "channelId": "<id 21>",
+     "lastReadId": "",
+     "unreadCount": 1
+    }
+   ]
+  },
+  {
+   "step": "beto POST /dm-channels/<id 21>/ack",
+   "status": 204,
+   "body": null
+  },
+  {
+   "step": "beto POST /dm-channels/<id 21>/typing",
+   "status": 204,
+   "body": null
+  },
+  {
+   "step": "beto PUT /dm-messages/<id 22>/reactions/%E2%9D%A4%EF%B8%8F/@me",
+   "status": 204,
+   "body": null
+  },
+  {
+   "step": "ana GET /dm-messages/<id 22>/reactions",
+   "status": 200,
+   "body": []
+  },
+  {
+   "step": "ana PATCH /dm-messages/<id 22>",
+   "status": 200,
+   "body": {
+    "attachments": [],
+    "authorId": "<ana>",
+    "channelId": "<id 21>",
+    "content": "Oye tú",
+    "createdAt": "<fecha>",
+    "deleted": false,
+    "editedAt": "<fecha>",
+    "embeds": [],
+    "id": "<id 22>",
+    "mentionEveryone": false,
+    "pinned": false,
+    "type": "default"
+   }
+  },
+  {
+   "step": "ana GET /dm-channels/<id 21>/messages?limit=50",
+   "status": 200,
+   "body": [
+    {
+     "attachments": [],
+     "authorId": "<ana>",
+     "channelId": "<id 21>",
+     "content": "Oye tú",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "editedAt": "<fecha>",
+     "embeds": [],
+     "id": "<id 22>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "type": "default"
+    }
+   ]
+  },
+  {
+   "step": "ana GET /dm-channels/<id 21>/search?q=Oye&limit=25",
+   "status": 200,
+   "body": [
+    {
+     "attachments": [],
+     "authorId": "<ana>",
+     "channelId": "<id 21>",
+     "content": "Oye tú",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "editedAt": "<fecha>",
+     "embeds": [],
+     "id": "<id 22>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "type": "default"
+    }
+   ]
+  },
+  {
+   "step": "ana POST /dm-channels/<id 21>/scheduled",
+   "status": 201,
+   "body": {
+    "authorId": "<ana>",
+    "channelId": "<id 21>",
+    "content": "Luego",
+    "createdAt": "<fecha>",
+    "id": "<id 23>",
+    "sendAt": "<fecha>",
+    "sent": false
+   }
+  },
+  {
+   "step": "ana GET /dm-channels/<id 21>/scheduled",
+   "status": 200,
+   "body": [
+    {
+     "authorId": "<ana>",
+     "channelId": "<id 21>",
+     "content": "Luego",
+     "createdAt": "<fecha>",
+     "id": "<id 23>",
+     "sendAt": "<fecha>",
+     "sent": false
+    }
+   ]
+  },
+  {
+   "step": "ana POST /dm-reminders",
+   "status": 201,
+   "body": {
+    "channelId": "<id 21>",
+    "createdAt": "<fecha>",
+    "fired": false,
+    "id": "<id 24>",
+    "messageId": "<id 22>",
+    "remindAt": "<fecha>",
+    "userId": "<ana>"
+   }
+  },
+  {
+   "step": "ana GET /dm-reminders",
+   "status": 200,
+   "body": [
+    {
+     "channelId": "<id 21>",
+     "createdAt": "<fecha>",
+     "fired": false,
+     "id": "<id 24>",
+     "messageId": "<id 22>",
+     "remindAt": "<fecha>",
+     "userId": "<ana>"
+    }
+   ]
+  },
+  {
+   "step": "ana POST /friend-categories",
+   "status": 201,
+   "body": {
+    "color": "#abcdef",
+    "id": "<id 25>",
+    "members": [],
+    "name": "Cercanos",
+    "position": 0,
+    "userId": "<ana>"
+   }
+  },
+  {
+   "step": "ana PUT /friend-categories/<id 25>/members/<beto>",
+   "status": 204,
+   "body": null
+  },
+  {
+   "step": "ana GET /friend-categories",
+   "status": 200,
+   "body": [
+    {
+     "color": "#abcdef",
+     "id": "<id 25>",
+     "members": [
+      "<beto>"
+     ],
+     "name": "Cercanos",
+     "position": 0,
+     "userId": "<ana>"
+    }
+   ]
+  },
+  {
+   "step": "ana GET /dm-requests",
+   "status": 200,
+   "body": []
+  },
+  {
+   "step": "ana DELETE /dm-messages/<id 22>",
+   "status": 204,
+   "body": null
+  },
+  {
+   "step": "beto GET /notifications/unread-count",
+   "status": 200,
+   "body": {
+    "count": 0
+   }
+  },
+  {
+   "step": "beto GET /notifications/preferences/<id 4>",
+   "status": 200,
+   "body": {
+    "guildId": "<id 4>",
+    "level": "mentions",
+    "userId": "<beto>"
+   }
+  },
+  {
+   "step": "beto PUT /notifications/preferences/<id 4>",
+   "status": 200,
+   "body": {
+    "guildId": "<id 4>",
+    "level": "mentions",
+    "userId": "<beto>"
+   }
+  },
+  {
+   "step": "beto PUT /notifications/preferences/<id 4>",
+   "status": 200,
+   "body": {
+    "guildId": "<id 4>",
+    "level": "mentions",
+    "userId": "<beto>"
+   }
+  },
+  {
+   "step": "beto POST /notifications/read-all",
+   "status": 200,
+   "body": {
+    "status": "ok"
+   }
+  },
+  {
+   "step": "beto GET /notifications?unread=true",
+   "status": 200,
+   "body": []
+  },
+  {
+   "step": "ana POST /voice/join",
+   "status": 200,
+   "body": {
+    "participants": [
+     {
+      "channelId": "<id 7>",
+      "deafened": false,
+      "guildId": "<id 4>",
+      "muted": false,
+      "selfDeaf": false,
+      "selfMute": false,
+      "speaking": false,
+      "streaming": false,
+      "userId": "<ana>"
+     }
+    ],
+    "token": "<token>",
+    "url": "<url>"
+   }
+  },
+  {
+   "step": "ana GET /voice/state/@me",
+   "status": 200,
+   "body": {
+    "channelId": "<id 7>",
+    "deafened": false,
+    "guildId": "<id 4>",
+    "muted": false,
+    "selfDeaf": false,
+    "selfMute": false,
+    "speaking": false,
+    "streaming": false,
+    "userId": "<ana>"
+   }
+  },
+  {
+   "step": "ana PATCH /voice/state",
+   "status": 200,
+   "body": {
+    "channelId": "<id 7>",
+    "deafened": false,
+    "guildId": "<id 4>",
+    "muted": false,
+    "selfDeaf": false,
+    "selfMute": true,
+    "speaking": false,
+    "streaming": false,
+    "userId": "<ana>"
+   }
+  },
+  {
+   "step": "beto GET /voice/guild/<id 4>/states",
+   "status": 200,
+   "body": [
+    {
+     "channelId": "<id 7>",
+     "deafened": false,
+     "guildId": "<id 4>",
+     "muted": false,
+     "selfDeaf": false,
+     "selfMute": true,
+     "speaking": false,
+     "streaming": false,
+     "userId": "<ana>"
+    }
+   ]
+  },
+  {
+   "step": "ana POST /voice/leave",
+   "status": 200,
+   "body": {
+    "status": "ok"
+   }
+  },
+  {
+   "step": "beto DELETE /guilds/<id 4>/members/@me",
+   "status": 204,
+   "body": null
+  },
+  {
+   "step": "beto DELETE /guilds/<id 4>",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN",
+     "message": "only the owner can delete a guild"
+    }
+   }
+  },
+  {
+   "step": "ana DELETE /guilds/<id 4>",
+   "status": 204,
+   "body": null
+  },
+  {
+   "step": "visitante POST /internal/xp",
+   "status": 404,
+   "body": "404 page not found"
+  },
+  {
+   "step": "visitante GET /no-existe",
+   "status": 404,
+   "body": "404 page not found"
+  },
+  {
+   "step": "caro POST /auth/logout",
+   "status": 200,
+   "body": {
+    "data": {
+     "message": "logged out"
+    }
+   }
+  },
+  {
+   "step": "caro GET /users/@me",
+   "status": 401,
+   "body": {
+    "error": {
+     "code": "unauthorized",
+     "message": "token has been revoked"
+    }
+   }
+  }
+ ],
+ "events": {
+  "ana": [
+   {
+    "t": "DM_REACTION_ADD",
+    "d": {
+     "channelId": "<id 21>",
+     "emoji": "❤️",
+     "messageId": "<id 22>",
+     "userId": "<beto>"
+    }
+   },
+   {
+    "t": "DM_READ",
+    "d": {
+     "channelId": "<id 21>",
+     "messageId": "<id 22>",
+     "userId": "<beto>"
+    }
+   },
+   {
+    "t": "DM_TYPING_START",
+    "d": {
+     "channelId": "<id 21>",
+     "userId": "<beto>"
+    }
+   },
+   {
+    "t": "GUILD_BAN_REMOVE",
+    "d": {
+     "guildId": "<id 4>",
+     "userId": "<caro>"
+    }
+   },
+   {
+    "t": "GUILD_MEMBER_REMOVE",
+    "d": {
+     "banned": true,
+     "guildId": "<id 4>",
+     "userId": "<caro>"
+    }
+   },
+   {
+    "t": "MESSAGE_CREATE",
+    "d": {
+     "authorId": "",
+     "bridgeAuthor": "ana_<run>",
+     "channelId": "<id 6>",
+     "content": "pinned a message",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "id": "<id>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "type": "system"
+    }
+   },
+   {
+    "t": "MESSAGE_CREATE",
+    "d": {
+     "authorId": "",
+     "bridgeAuthor": "beto_<run>",
+     "channelId": "<id 6>",
+     "content": "pinned a message",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "id": "<id>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "type": "system"
+    }
+   },
+   {
+    "t": "MESSAGE_CREATE",
+    "d": {
+     "authorId": "<ana>",
+     "channelId": "<id 6>",
+     "content": "Hola mundo",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "id": "<id 9>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "type": "default"
+    }
+   },
+   {
+    "t": "MESSAGE_CREATE",
+    "d": {
+     "authorId": "<ana>",
+     "channelId": "<id 6>",
+     "content": "📊 ¿Sí?",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "id": "<id>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "type": "default"
+    }
+   },
+   {
+    "t": "MESSAGE_CREATE",
+    "d": {
+     "authorId": "<beto>",
+     "channelId": "<id 6>",
+     "content": "Buenas",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "id": "<id 10>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "replyToId": "<id 9>",
+     "type": "default"
+    }
+   },
+   {
+    "t": "MESSAGE_CREATE",
+    "d": {
+     "authorId": "<beto>",
+     "channelId": "<id 6>",
+     "content": "En el hilo",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "id": "<id 11>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "threadId": "<id 9>",
+     "type": "default"
+    }
+   },
+   {
+    "t": "MESSAGE_CREATE",
+    "d": {
+     "authorId": "<caro>",
+     "channelId": "<id 6>",
+     "content": "silenciada",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "id": "<id 15>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "type": "default"
+    }
+   },
+   {
+    "t": "MESSAGE_DELETE",
+    "d": {
+     "channelId": "<id 6>",
+     "id": "<id 10>"
+    }
+   },
+   {
+    "t": "MESSAGE_UPDATE",
+    "d": {
+     "authorId": "<ana>",
+     "channelId": "<id 6>",
+     "content": "Hola a todos",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "editedAt": "<fecha>",
+     "id": "<id 9>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "type": "default"
+    }
+   },
+   {
+    "t": "NOTIFICATION_CREATE",
+    "d": {
+     "authorId": "<beto>",
+     "channelId": "<id 6>",
+     "content": "Buenas",
+     "createdAt": "<fecha>",
+     "guildId": "<id 4>",
+     "id": "<id>",
+     "messageId": "<id 10>",
+     "read": false,
+     "type": "reply",
+     "userId": "<ana>"
+    }
+   },
+   {
+    "t": "PRESENCE_UPDATE",
+    "d": {
+     "status": "dnd",
+     "userId": "<ana>"
+    }
+   },
+   {
+    "t": "PRESENCE_UPDATE",
+    "d": {
+     "status": "online",
+     "userId": "<ana>"
+    }
+   },
+   {
+    "t": "PRESENCE_UPDATE",
+    "d": {
+     "status": "online",
+     "userId": "<beto>"
+    }
+   },
+   {
+    "t": "REACTION_ADD",
+    "d": {
+     "channelId": "<id 6>",
+     "emoji": "👍",
+     "messageId": "<id 9>",
+     "userId": "<beto>"
+    }
+   },
+   {
+    "t": "REACTION_REMOVE",
+    "d": {
+     "channelId": "<id 6>",
+     "emoji": "👍",
+     "messageId": "<id 9>",
+     "userId": "<beto>"
+    }
+   },
+   {
+    "t": "READY",
+    "d": {
+     "userId": "<ana>",
+     "username": "ana_<run>"
+    }
+   },
+   {
+    "t": "RELATIONSHIP_CREATE",
+    "d": {
+     "createdAt": "<fecha>",
+     "id": "<id 19>",
+     "isFavorite": false,
+     "note": "",
+     "targetId": "<beto>",
+     "type": "pending",
+     "updatedAt": "<fecha>",
+     "userId": "<ana>"
+    }
+   },
+   {
+    "t": "RELATIONSHIP_UPDATE",
+    "d": {
+     "createdAt": "<fecha>",
+     "id": "<id 19>",
+     "isFavorite": false,
+     "note": "",
+     "targetId": "<beto>",
+     "type": "friend",
+     "updatedAt": "<fecha>",
+     "userId": "<ana>"
+    }
+   },
+   {
+    "t": "VOICE_STATE_UPDATE",
+    "d": {
+     "channelId": "",
+     "deafened": false,
+     "guildId": "<id 4>",
+     "muted": false,
+     "selfDeaf": false,
+     "selfMute": false,
+     "speaking": false,
+     "streaming": false,
+     "userId": "<ana>"
+    }
+   },
+   {
+    "t": "VOICE_STATE_UPDATE",
+    "d": {
+     "channelId": "<id 7>",
+     "deafened": false,
+     "guildId": "<id 4>",
+     "muted": false,
+     "selfDeaf": false,
+     "selfMute": false,
+     "speaking": false,
+     "streaming": false,
+     "userId": "<ana>"
+    }
+   },
+   {
+    "t": "VOICE_STATE_UPDATE",
+    "d": {
+     "channelId": "<id 7>",
+     "deafened": false,
+     "guildId": "<id 4>",
+     "muted": false,
+     "selfDeaf": false,
+     "selfMute": true,
+     "speaking": false,
+     "streaming": false,
+     "userId": "<ana>"
+    }
+   }
+  ],
+  "beto": [
+   {
+    "t": "DM_MESSAGE_CREATE",
+    "d": {
+     "attachments": [],
+     "authorId": "<ana>",
+     "channelId": "<id 21>",
+     "content": "Oye",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "embeds": [],
+     "id": "<id 22>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "type": "default"
+    }
+   },
+   {
+    "t": "DM_MESSAGE_DELETE",
+    "d": {
+     "channelId": "<id 21>",
+     "id": "<id 22>"
+    }
+   },
+   {
+    "t": "DM_MESSAGE_UPDATE",
+    "d": {
+     "attachments": [],
+     "authorId": "<ana>",
+     "channelId": "<id 21>",
+     "content": "Oye tú",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "editedAt": "<fecha>",
+     "embeds": [],
+     "id": "<id 22>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "type": "default"
+    }
+   },
+   {
+    "t": "DM_REACTION_ADD",
+    "d": {
+     "channelId": "<id 21>",
+     "emoji": "❤️",
+     "messageId": "<id 22>",
+     "userId": "<beto>"
+    }
+   },
+   {
+    "t": "GUILD_BAN_REMOVE",
+    "d": {
+     "guildId": "<id 4>",
+     "userId": "<caro>"
+    }
+   },
+   {
+    "t": "GUILD_MEMBER_REMOVE",
+    "d": {
+     "banned": true,
+     "guildId": "<id 4>",
+     "userId": "<caro>"
+    }
+   },
+   {
+    "t": "MESSAGE_CREATE",
+    "d": {
+     "authorId": "",
+     "bridgeAuthor": "ana_<run>",
+     "channelId": "<id 6>",
+     "content": "pinned a message",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "id": "<id>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "type": "system"
+    }
+   },
+   {
+    "t": "MESSAGE_CREATE",
+    "d": {
+     "authorId": "",
+     "bridgeAuthor": "beto_<run>",
+     "channelId": "<id 6>",
+     "content": "pinned a message",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "id": "<id>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "type": "system"
+    }
+   },
+   {
+    "t": "MESSAGE_CREATE",
+    "d": {
+     "authorId": "<ana>",
+     "channelId": "<id 6>",
+     "content": "Hola mundo",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "id": "<id 9>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "type": "default"
+    }
+   },
+   {
+    "t": "MESSAGE_CREATE",
+    "d": {
+     "authorId": "<ana>",
+     "channelId": "<id 6>",
+     "content": "📊 ¿Sí?",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "id": "<id>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "type": "default"
+    }
+   },
+   {
+    "t": "MESSAGE_CREATE",
+    "d": {
+     "authorId": "<beto>",
+     "channelId": "<id 6>",
+     "content": "Buenas",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "id": "<id 10>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "replyToId": "<id 9>",
+     "type": "default"
+    }
+   },
+   {
+    "t": "MESSAGE_CREATE",
+    "d": {
+     "authorId": "<beto>",
+     "channelId": "<id 6>",
+     "content": "En el hilo",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "id": "<id 11>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "threadId": "<id 9>",
+     "type": "default"
+    }
+   },
+   {
+    "t": "MESSAGE_CREATE",
+    "d": {
+     "authorId": "<caro>",
+     "channelId": "<id 6>",
+     "content": "silenciada",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "id": "<id 15>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "type": "default"
+    }
+   },
+   {
+    "t": "MESSAGE_DELETE",
+    "d": {
+     "channelId": "<id 6>",
+     "id": "<id 10>"
+    }
+   },
+   {
+    "t": "MESSAGE_UPDATE",
+    "d": {
+     "authorId": "<ana>",
+     "channelId": "<id 6>",
+     "content": "Hola a todos",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "editedAt": "<fecha>",
+     "id": "<id 9>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "type": "default"
+    }
+   },
+   {
+    "t": "PRESENCE_UPDATE",
+    "d": {
+     "status": "dnd",
+     "userId": "<ana>"
+    }
+   },
+   {
+    "t": "PRESENCE_UPDATE",
+    "d": {
+     "status": "online",
+     "userId": "<beto>"
+    }
+   },
+   {
+    "t": "REACTION_ADD",
+    "d": {
+     "channelId": "<id 6>",
+     "emoji": "👍",
+     "messageId": "<id 9>",
+     "userId": "<beto>"
+    }
+   },
+   {
+    "t": "REACTION_REMOVE",
+    "d": {
+     "channelId": "<id 6>",
+     "emoji": "👍",
+     "messageId": "<id 9>",
+     "userId": "<beto>"
+    }
+   },
+   {
+    "t": "READY",
+    "d": {
+     "userId": "<beto>",
+     "username": "beto_<run>"
+    }
+   },
+   {
+    "t": "RELATIONSHIP_CREATE",
+    "d": {
+     "createdAt": "<fecha>",
+     "id": "<id 19>",
+     "isFavorite": false,
+     "note": "",
+     "targetId": "<beto>",
+     "type": "pending",
+     "updatedAt": "<fecha>",
+     "userId": "<ana>"
+    }
+   },
+   {
+    "t": "RELATIONSHIP_UPDATE",
+    "d": {
+     "createdAt": "<fecha>",
+     "id": "<id 20>",
+     "isFavorite": false,
+     "note": "",
+     "targetId": "<ana>",
+     "type": "friend",
+     "updatedAt": "<fecha>",
+     "userId": "<beto>"
+    }
+   },
+   {
+    "t": "VOICE_STATE_UPDATE",
+    "d": {
+     "channelId": "",
+     "deafened": false,
+     "guildId": "<id 4>",
+     "muted": false,
+     "selfDeaf": false,
+     "selfMute": false,
+     "speaking": false,
+     "streaming": false,
+     "userId": "<ana>"
+    }
+   },
+   {
+    "t": "VOICE_STATE_UPDATE",
+    "d": {
+     "channelId": "<id 7>",
+     "deafened": false,
+     "guildId": "<id 4>",
+     "muted": false,
+     "selfDeaf": false,
+     "selfMute": false,
+     "speaking": false,
+     "streaming": false,
+     "userId": "<ana>"
+    }
+   },
+   {
+    "t": "VOICE_STATE_UPDATE",
+    "d": {
+     "channelId": "<id 7>",
+     "deafened": false,
+     "guildId": "<id 4>",
+     "muted": false,
+     "selfDeaf": false,
+     "selfMute": true,
+     "speaking": false,
+     "streaming": false,
+     "userId": "<ana>"
+    }
+   }
+  ]
+ }
+}

@@ -184,7 +184,10 @@ func main() {
 	}()
 
 	// Start gRPC server on port+1 (e.g., 8082 HTTP → 9082 gRPC)
-	grpcAddr := ":9082"
+	grpcAddr := os.Getenv("NEXE_GUILDS_GRPC_ADDR")
+	if grpcAddr == "" {
+		grpcAddr = ":9082"
+	}
 	go func() {
 		lis, err := net.Listen("tcp", grpcAddr)
 		if err != nil {

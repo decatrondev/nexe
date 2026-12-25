@@ -71,7 +71,10 @@ func main() {
 	messageSvc := service.NewMessageService(messageRepo, reactionRepo, eventPublisher, cfg.GuildsURL)
 
 	// Connect to guilds gRPC (port 9082)
-	guildsGRPCAddr := "localhost:9082"
+	guildsGRPCAddr := os.Getenv("NEXE_GUILDS_GRPC_ADDR")
+	if guildsGRPCAddr == "" {
+		guildsGRPCAddr = "localhost:9082"
+	}
 	grpcConn, err := grpc.NewClient(guildsGRPCAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
 		slog.Warn("gRPC connection to guilds failed, falling back to HTTP", "error", err)
