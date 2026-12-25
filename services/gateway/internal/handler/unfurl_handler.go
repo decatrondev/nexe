@@ -15,6 +15,9 @@ var titleRegex = regexp.MustCompile(`<title[^>]*>([^<]*)</title>`)
 var descRegex = regexp.MustCompile(`<meta\s+name=["']description["']\s+content=["']([^"']*)["']`)
 var faviconRegex = regexp.MustCompile(`<link\s+[^>]*rel=["'](?:icon|shortcut icon)["'][^>]*href=["']([^"']*)["']`)
 
+// unfurlClient fetches links written by users: it must never reach this server.
+var unfurlClient = newPublicHTTPClient()
+
 type UnfurlResult struct {
 	URL         string `json:"url"`
 	Title       string `json:"title,omitempty"`
@@ -42,7 +45,7 @@ func HandleUnfurl(w http.ResponseWriter, r *http.Request) {
 	req.Header.Set("User-Agent", "NexeBot/1.0 (link preview)")
 	req.Header.Set("Accept", "text/html")
 
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := unfurlClient.Do(req)
 	if err != nil {
 		writeJSON(w, http.StatusOK, UnfurlResult{URL: url})
 		return
