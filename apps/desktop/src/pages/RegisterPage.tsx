@@ -2,6 +2,7 @@ import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuthStore } from "../stores/auth";
 import { api } from "../lib/api";
+import { errorText, tr } from "../i18n";
 
 type Step = "register" | "verify";
 
@@ -13,11 +14,11 @@ function getPasswordStrength(pw: string): { score: number; label: string; color:
   if (/\d/.test(pw)) score++;
   if (/[^A-Za-z0-9]/.test(pw)) score++;
 
-  if (score <= 1) return { score: 1, label: "Weak", color: "bg-red-500" };
-  if (score === 2) return { score: 2, label: "Fair", color: "bg-orange-500" };
-  if (score === 3) return { score: 3, label: "Good", color: "bg-yellow-500" };
-  if (score === 4) return { score: 4, label: "Strong", color: "bg-green-500" };
-  return { score: 5, label: "Very strong", color: "bg-emerald-400" };
+  if (score <= 1) return { score: 1, label: tr("Weak"), color: "bg-red-500" };
+  if (score === 2) return { score: 2, label: tr("Fair"), color: "bg-orange-500" };
+  if (score === 3) return { score: 3, label: tr("Good"), color: "bg-yellow-500" };
+  if (score === 4) return { score: 4, label: tr("Strong"), color: "bg-green-500" };
+  return { score: 5, label: tr("Very strong"), color: "bg-emerald-400" };
 }
 
 function PasswordStrength({ password }: { password: string }) {
@@ -32,7 +33,7 @@ function PasswordStrength({ password }: { password: string }) {
           />
         ))}
       </div>
-      <p className={`mt-1 text-[11px] ${score <= 2 ? "text-red-400" : "text-slate-500"}`}>{label}</p>
+      <p className={`mt-1 text-[0.6875rem] ${score <= 2 ? "text-red-400" : "text-slate-500"}`}>{label}</p>
     </div>
   );
 }
@@ -60,7 +61,7 @@ export default function RegisterPage() {
       setEmail(res.email);
       setStep("verify");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Registration failed");
+      setError(errorText(err, tr("Registration failed")));
     } finally {
       setLoading(false);
     }
@@ -74,7 +75,7 @@ export default function RegisterPage() {
       await verifyEmail(email, code);
       navigate("/login");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Verification failed");
+      setError(errorText(err, tr("Verification failed")));
     } finally {
       setLoading(false);
     }
@@ -90,8 +91,8 @@ export default function RegisterPage() {
           </h1>
           <p className="mt-2 text-sm text-slate-400">
             {step === "register"
-              ? "Create an account to get started."
-              : "Check your email for a verification code."}
+              ? tr("Create an account to get started.")
+              : tr("Check your email for a verification code.")}
           </p>
         </div>
 
@@ -106,7 +107,7 @@ export default function RegisterPage() {
           <form onSubmit={handleRegister} className="space-y-4">
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
-                Username
+                {tr("Username")}
               </label>
               <input
                 type="text"
@@ -114,13 +115,13 @@ export default function RegisterPage() {
                 onChange={(e) => setUsername(e.target.value)}
                 required
                 className="w-full rounded-lg border border-dark-700 bg-dark-900 px-4 py-2.5 text-sm text-slate-200 outline-none transition-colors placeholder:text-slate-500 focus:border-nexe-500"
-                placeholder="Choose a username"
+                placeholder={tr("Choose a username")}
               />
             </div>
 
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
-                Email
+                {tr("Email")}
               </label>
               <input
                 type="email"
@@ -134,7 +135,7 @@ export default function RegisterPage() {
 
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
-                Password
+                {tr("Password")}
               </label>
               <input
                 type="password"
@@ -143,7 +144,7 @@ export default function RegisterPage() {
                 required
                 minLength={8}
                 className="w-full rounded-lg border border-dark-700 bg-dark-900 px-4 py-2.5 text-sm text-slate-200 outline-none transition-colors placeholder:text-slate-500 focus:border-nexe-500"
-                placeholder="Create a password"
+                placeholder={tr("Create a password")}
               />
               {password.length > 0 && <PasswordStrength password={password} />}
             </div>
@@ -153,14 +154,14 @@ export default function RegisterPage() {
               disabled={loading}
               className="w-full rounded-lg bg-nexe-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-nexe-600 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? "Creating account..." : "Register"}
+              {loading ? tr("Creating account...") : tr("Register")}
             </button>
           </form>
         ) : (
           <form onSubmit={handleVerify} className="space-y-4">
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
-                Verification Code
+                {tr("Verification Code")}
               </label>
               <input
                 type="text"
@@ -169,10 +170,10 @@ export default function RegisterPage() {
                 required
                 maxLength={6}
                 className="w-full rounded-lg border border-dark-700 bg-dark-900 px-4 py-2.5 text-center text-lg tracking-[0.5em] text-slate-200 outline-none transition-colors placeholder:text-slate-500 placeholder:tracking-normal focus:border-nexe-500"
-                placeholder="Enter code"
+                placeholder={tr("Enter code")}
               />
               <p className="mt-2 text-xs text-slate-500">
-                Sent to {email}
+                {tr("Sent to {email}", { email })}
               </p>
             </div>
 
@@ -181,7 +182,7 @@ export default function RegisterPage() {
               disabled={loading}
               className="w-full rounded-lg bg-nexe-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-nexe-600 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? "Verifying..." : "Verify Email"}
+              {loading ? tr("Verifying...") : tr("Verify Email")}
             </button>
 
             <button
@@ -197,12 +198,12 @@ export default function RegisterPage() {
                     setResendCooldown((c) => { if (c <= 1) { clearInterval(interval); return 0; } return c - 1; });
                   }, 1000);
                 } catch (err) {
-                  setError(err instanceof Error ? err.message : "Failed to resend");
+                  setError(errorText(err, tr("Failed to resend")));
                 }
               }}
               className="w-full text-center text-sm text-nexe-400 transition-colors hover:text-nexe-300 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend verification code"}
+              {resendCooldown > 0 ? tr("Resend in {n}s", { n: resendCooldown }) : tr("Resend verification code")}
             </button>
 
             <button
@@ -210,19 +211,19 @@ export default function RegisterPage() {
               onClick={() => setStep("register")}
               className="w-full text-center text-sm text-slate-500 transition-colors hover:text-slate-300"
             >
-              Back to registration
+              {tr("Back to registration")}
             </button>
           </form>
         )}
 
         {/* Login link */}
         <p className="mt-6 text-center text-sm text-slate-400">
-          Already have an account?{" "}
+          {tr("Already have an account?")}{" "}
           <Link
             to="/login"
             className="font-medium text-nexe-400 transition-colors hover:text-nexe-300"
           >
-            Log In
+            {tr("Log In")}
           </Link>
         </p>
       </div>

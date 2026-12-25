@@ -1,4 +1,5 @@
 import type { Role } from "./api";
+import { locale, tr } from "../i18n";
 
 // ── Status ──
 
@@ -11,11 +12,11 @@ export const statusColors: Record<string, string> = {
 };
 
 export const statusLabels: Record<string, string> = {
-  online: "Online",
-  idle: "Idle",
-  dnd: "Do Not Disturb",
-  invisible: "Invisible",
-  offline: "Offline",
+  online: tr("Online"),
+  idle: tr("Idle"),
+  dnd: tr("Do Not Disturb"),
+  invisible: tr("Invisible"),
+  offline: tr("Offline"),
 };
 
 // ── Colors ──
@@ -59,25 +60,27 @@ export function formatTimestamp(iso: string): string {
     const diffMs = now.getTime() - date.getTime();
     const diffMin = Math.floor(diffMs / 60000);
 
-    if (diffMin < 1) return "Just now";
-    if (diffMin < 60) return `${diffMin}m ago`;
+    if (diffMin < 1) return tr("Just now");
+    if (diffMin < 60) return tr("{n}m ago", { n: diffMin });
 
+    const time = date.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
     const isToday = date.toDateString() === now.toDateString();
     if (isToday) {
-      return `Today at ${date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+      return tr("Today at {time}", { time });
     }
 
     const yesterday = new Date(now);
     yesterday.setDate(yesterday.getDate() - 1);
     if (date.toDateString() === yesterday.toDateString()) {
-      return `Yesterday at ${date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+      return tr("Yesterday at {time}", { time });
     }
 
-    return date.toLocaleDateString([], {
+    const day = date.toLocaleDateString(locale, {
       month: "short",
       day: "numeric",
       year: date.getFullYear() !== now.getFullYear() ? "numeric" : undefined,
-    }) + ` at ${date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+    });
+    return tr("{date} at {time}", { date: day, time });
   } catch {
     return "";
   }
@@ -85,7 +88,7 @@ export function formatTimestamp(iso: string): string {
 
 export function formatJoinDate(iso: string): string {
   const date = new Date(iso);
-  return date.toLocaleDateString([], {
+  return date.toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
     year: "numeric",

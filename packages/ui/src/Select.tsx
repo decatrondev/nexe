@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { uiLabels } from "./labels";
 
 // ── Types ──────────────────────────────────────────────
 
@@ -28,7 +29,7 @@ function Select({
   options,
   value,
   onChange,
-  placeholder = "Select...",
+  placeholder = uiLabels.select,
   label,
   disabled = false,
   className = "",

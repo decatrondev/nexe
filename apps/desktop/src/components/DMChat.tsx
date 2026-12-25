@@ -12,6 +12,7 @@ import EmotePicker from "./EmotePicker";
 import GifPicker from "./GifPicker";
 import ContextMenu, { MenuIcons, type ContextMenuSection } from "./ContextMenu";
 import PresenceDot from "./PresenceDot";
+import { errorText, tr, trn } from "../i18n";
 
 export default function DMChat() {
   const activeChannelId = useDMStore((s) => s.activeChannelId);
@@ -32,8 +33,8 @@ export default function DMChat() {
   const isGroup = channel?.type === "group_dm";
   const otherUser = channel?.participants?.find((p) => p.userId !== myId);
   const channelName = isGroup
-    ? (channel?.name || channel?.participants?.filter((p) => p.userId !== myId).map((p) => usernames[p.userId] || "User").join(", ") || "Group")
-    : (otherUser ? (usernames[otherUser.userId] || "Unknown") : "Unknown");
+    ? (channel?.name || channel?.participants?.filter((p) => p.userId !== myId).map((p) => usernames[p.userId] || "User").join(", ") || tr("Group"))
+    : (otherUser ? (usernames[otherUser.userId] || tr("Unknown")) : tr("Unknown"));
 
   const [input, setInput] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -161,7 +162,7 @@ export default function DMChat() {
         await api.addDMReaction(messageId, emoji);
       }
     } catch {
-      toast.error("Failed to toggle reaction");
+      toast.error(tr("Failed to toggle reaction"));
     }
   }
 
@@ -231,7 +232,7 @@ export default function DMChat() {
       await sendMessage(activeChannelId, content, replyTo?.id);
       setReplyTo(null);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to send");
+      toast.error(errorText(err, tr("Failed to send")));
     }
   }, [input, activeChannelId, sendMessage, replyTo, pendingFile, pendingPreview]);
 
@@ -243,7 +244,7 @@ export default function DMChat() {
       if (e.key === "Tab" || e.key === "Enter") {
         e.preventDefault();
         const s = mentionSuggestions[mentionIndex];
-        if (s) insertMention(s.userId, usernames[s.userId] || "User");
+        if (s) insertMention(s.userId, usernames[s.userId] || tr("User"));
         return;
       }
     }
@@ -264,7 +265,7 @@ export default function DMChat() {
     try {
       await editMessage(msgId, editContent.trim());
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to edit");
+      toast.error(errorText(err, tr("Failed to edit")));
     }
     setEditingId(null);
   }
@@ -273,7 +274,7 @@ export default function DMChat() {
     try {
       await deleteMessage(msgId);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to delete");
+      toast.error(errorText(err, tr("Failed to delete")));
     }
   }
 
@@ -287,7 +288,7 @@ export default function DMChat() {
         <span className="truncate font-semibold text-sm text-white" title={channelName}>{channelName}</span>
         {isGroup ? (
           <>
-            <span className="text-xs text-slate-500">{channel?.participants?.length ?? 0} members</span>
+            <span className="text-xs text-slate-500">{trn(channel?.participants?.length ?? 0, "{n} member", "{n} members")}</span>
             <div className="ml-auto flex items-center gap-1">
               <DMCallButtons channelId={activeChannelId} />
               <button
@@ -295,7 +296,7 @@ export default function DMChat() {
                 className={`flex h-7 w-7 items-center justify-center rounded transition-colors ${
                   showMembers ? "text-white bg-dark-700" : "text-slate-400 hover:text-slate-200"
                 }`}
-                title="Toggle member list"
+                title={tr("Toggle member list")}
               >
                 <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
                   <path d="M16.5 13c1.3 0 2.4.4 3.2 1.1A5.5 5.5 0 0 1 22 18.5V20h-4v-1.5a4 4 0 0 0-1.5-3.1zm-9 0C4.6 13 2 14.6 2 18.5V20h12v-1.5C14 14.6 11.4 13 7.5 13zM7.5 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm9-1a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
@@ -311,7 +312,7 @@ export default function DMChat() {
               className={`flex h-7 w-7 items-center justify-center rounded transition-colors ${
                 showMembers ? "text-white bg-dark-700" : "text-slate-400 hover:text-slate-200"
               }`}
-              title="Toggle user info"
+              title={tr("Toggle user info")}
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
                 <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
@@ -336,12 +337,12 @@ export default function DMChat() {
             </div>
             <p className="text-xl font-bold text-white">{channelName}</p>
             <p className="mt-2 max-w-sm text-center text-sm leading-relaxed text-slate-500">
-              This is the very beginning of your direct message history with <strong className="text-slate-300">{channelName}</strong>.
+              {tr("This is the very beginning of your direct message history with")}{" "}<strong className="text-slate-300">{channelName}</strong>.
             </p>
           </div>
         ) : (
           messages.map((msg, idx) => {
-            const authorName = usernames[msg.authorId] || "Unknown";
+            const authorName = usernames[msg.authorId] || tr("Unknown");
             const authorAvatar = avatarMap[msg.authorId];
             const color = userColor(msg.authorId);
             const isOwn = msg.authorId === myId;
@@ -359,7 +360,7 @@ export default function DMChat() {
               <div
                 key={msg.id}
                 id={`dm-msg-${msg.id}`}
-                className={`group relative flex gap-3 rounded-md px-2 transition-colors hover:bg-dark-800/40 ${isGrouped ? "py-0.5" : "py-2.5 mt-0.5"}`}
+                className={`chat-row group relative flex gap-3 rounded-md px-2 transition-colors hover:bg-dark-800/40 ${isGrouped ? "py-0.5" : "py-2.5 mt-0.5"}`}
                 onContextMenu={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -367,7 +368,7 @@ export default function DMChat() {
                 }}
               >
                 {/* Avatar or spacer */}
-                <div className="w-10 shrink-0">
+                <div className="chat-avatar w-10 shrink-0">
                   {!isGrouped && (
                     authorAvatar ? (
                       <img src={authorAvatar} alt={authorName} className="h-10 w-10 rounded-full object-cover" />
@@ -396,7 +397,7 @@ export default function DMChat() {
                         <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h10a5 5 0 015 5v4M3 10l6 6m-6-6l6-6" />
                       </svg>
                       <span className="font-medium" style={{ color: userColor(replyRef.authorId) }}>
-                        {usernames[replyRef.authorId] || "Unknown"}
+                        {usernames[replyRef.authorId] || tr("Unknown")}
                       </span>
                       <span className="truncate max-w-xs">{replyRef.content}</span>
                     </button>
@@ -412,7 +413,7 @@ export default function DMChat() {
                           setAuthorCtx({ x: e.clientX, y: e.clientY, userId: msg.authorId });
                         }}
                       >{authorName}</span>
-                      <span className="text-[11px] text-slate-500">{formatTimestamp(msg.createdAt)}</span>
+                      <span className="text-[0.6875rem] text-slate-500">{formatTimestamp(msg.createdAt)}</span>
                     </div>
                   )}
 
@@ -429,15 +430,15 @@ export default function DMChat() {
                         rows={1}
                         autoFocus
                       />
-                      <p className="mt-1 text-[11px] text-slate-500">
-                        Enter to save &middot; Escape to cancel
+                      <p className="mt-1 text-[0.6875rem] text-slate-500">
+                        {tr("Enter to save · Escape to cancel")}
                       </p>
                     </div>
                   ) : (
                     <div className="text-sm text-slate-300 break-words">
                       <MessageContent content={msg.content} usernames={usernames} currentUserId={myId} />
                       {msg.editedAt && (
-                        <span className="ml-1 text-[10px] text-slate-600">(edited)</span>
+                        <span className="ml-1 text-[0.625rem] text-slate-500">{tr("(edited)")}</span>
                       )}
                     </div>
                   )}
@@ -466,26 +467,26 @@ export default function DMChat() {
                 {/* Floating action toolbar (Discord style) */}
                 {editingId !== msg.id && (
                   <div className="absolute -top-3 right-2 hidden group-hover:flex items-center gap-0.5 rounded-lg border border-dark-600 bg-dark-800 px-1 py-0.5 shadow-xl shadow-black/20">
-                    <ActionBtn onClick={(e) => handleEmojiPickerClick(e, msg.id)} title="Add Reaction">
-                      <svg className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                    <ActionBtn onClick={(e) => handleEmojiPickerClick(e, msg.id)} title={tr("Add Reaction")}>
+                      <svg className="h-[1.125rem] w-[1.125rem]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                     </ActionBtn>
-                    <ActionBtn onClick={() => setReplyTo(msg)} title="Reply">
-                      <svg className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                    <ActionBtn onClick={() => setReplyTo(msg)} title={tr("Reply")}>
+                      <svg className="h-[1.125rem] w-[1.125rem]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h10a5 5 0 015 5v4M3 10l6 6m-6-6l6-6" />
                       </svg>
                     </ActionBtn>
                     {isOwn && (
-                      <ActionBtn onClick={() => { setEditingId(msg.id); setEditContent(msg.content); }} title="Edit">
-                        <svg className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                      <ActionBtn onClick={() => { setEditingId(msg.id); setEditContent(msg.content); }} title={tr("Edit")}>
+                        <svg className="h-[1.125rem] w-[1.125rem]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                         </svg>
                       </ActionBtn>
                     )}
                     {isOwn && (
-                      <ActionBtn onClick={() => handleDelete(msg.id)} title="Delete" danger>
-                        <svg className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                      <ActionBtn onClick={() => handleDelete(msg.id)} title={tr("Delete")} danger>
+                        <svg className="h-[1.125rem] w-[1.125rem]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                         </svg>
                       </ActionBtn>
@@ -509,7 +510,7 @@ export default function DMChat() {
               <span className="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce [animation-delay:300ms]" />
             </div>
             <span className="text-xs text-slate-500">
-              <strong className="text-slate-400">{usernames[typingState.userId] || "Someone"}</strong> is typing
+              <strong className="text-slate-400">{usernames[typingState.userId] || tr("Someone")}</strong>{" "}{tr("is typing")}
             </span>
           </div>
         </div>
@@ -518,9 +519,9 @@ export default function DMChat() {
       {/* Reply bar */}
       {replyTo && (
         <div className="mx-4 flex items-center gap-2 rounded-t-lg border border-b-0 border-dark-700 bg-dark-800/50 px-3 py-2 animate-slide-up">
-          <span className="text-xs text-slate-400">Replying to</span>
+          <span className="text-xs text-slate-400">{tr("Replying to")}</span>
           <span className="text-xs font-medium" style={{ color: userColor(replyTo.authorId) }}>
-            {usernames[replyTo.authorId] || "Unknown"}
+            {usernames[replyTo.authorId] || tr("Unknown")}
           </span>
           <span className="flex-1 truncate text-xs text-slate-500">{replyTo.content}</span>
           <button onClick={() => setReplyTo(null)} className="text-slate-500 hover:text-white">
@@ -537,7 +538,7 @@ export default function DMChat() {
         {mentionQuery !== null && mentionSuggestions.length > 0 && (
           <div className="mb-1 overflow-hidden rounded-lg border border-dark-700 bg-dark-800 shadow-xl animate-slide-up">
             {mentionSuggestions.map((p, i) => {
-              const name = usernames[p.userId] || "User";
+              const name = usernames[p.userId] || tr("User");
               return (
                 <button
                   key={p.userId}
@@ -620,7 +621,7 @@ export default function DMChat() {
                   type="button"
                   onClick={(e) => { e.stopPropagation(); setPlusMenuOpen((v) => !v); }}
                   className="mb-1.5 mr-1 rounded p-1.5 text-slate-400 transition-colors hover:bg-dark-700 hover:text-white"
-                  title="Actions"
+                  title={tr("Actions")}
                 >
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -636,7 +637,7 @@ export default function DMChat() {
                       <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
                       </svg>
-                      Upload File
+                      {tr("Upload File")}
                     </button>
                   </div>
                 )}
@@ -647,7 +648,7 @@ export default function DMChat() {
                 value={input}
                 onChange={(e) => handleInputChange(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder={`Message ${isGroup ? channelName : "@" + channelName}`}
+                placeholder={isGroup ? tr("Message {name}", { name: channelName }) : tr("Message @{name}", { name: channelName })}
                 className="flex-1 resize-none bg-transparent py-3 text-sm text-slate-200 outline-none! placeholder:truncate placeholder:text-slate-500 max-h-36"
                 rows={1}
                 maxLength={2000}
@@ -677,7 +678,7 @@ export default function DMChat() {
             </div>
           </div>
           {input.length > 1800 && (
-            <span className={`block mt-1 text-right text-[10px] font-medium ${input.length > 1950 ? "text-red-400" : "text-slate-500"}`}>
+            <span className={`block mt-1 text-right text-[0.625rem] font-medium ${input.length > 1950 ? "text-red-400" : "text-slate-500"}`}>
               {2000 - input.length}
             </span>
           )}
@@ -688,12 +689,12 @@ export default function DMChat() {
       {/* Group DM Member Sidebar */}
       {isGroup && showMembers && channel?.participants && (
         <div className="w-52 shrink-0 border-l border-dark-700 overflow-y-auto p-3">
-          <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-            Members — {channel.participants.length}
+          <h4 className="mb-2 text-[0.6875rem] font-semibold uppercase tracking-wide text-slate-500">
+            {tr("Members — {n}", { n: channel.participants.length })}
           </h4>
           <div className="space-y-0.5">
             {channel.participants.map((p) => {
-              const name = usernames[p.userId] || "User";
+              const name = usernames[p.userId] || tr("User");
               const avatar = avatarMap[p.userId];
               const status = presenceMap[p.userId] || "offline";
               const color = userColor(p.userId);
@@ -704,7 +705,7 @@ export default function DMChat() {
                     {avatar ? (
                       <img src={avatar} alt={name} className="h-7 w-7 rounded-full object-cover" />
                     ) : (
-                      <div className="flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-semibold text-white" style={{ backgroundColor: color }}>
+                      <div className="flex h-7 w-7 items-center justify-center rounded-full text-[0.625rem] font-semibold text-white" style={{ backgroundColor: color }}>
                         {name.charAt(0).toUpperCase()}
                       </div>
                     )}
@@ -712,7 +713,7 @@ export default function DMChat() {
                   </div>
                   <span className="flex-1 truncate text-xs text-slate-300">{name}</span>
                   {isOwner && (
-                    <span title="Owner">
+                    <span title={tr("Owner")}>
                       <svg viewBox="0 0 24 24" className="h-3 w-3 shrink-0 fill-yellow-500">
                         <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                       </svg>
@@ -742,22 +743,22 @@ export default function DMChat() {
             const sections: ContextMenuSection[] = [
               {
                 items: [
-                  { label: "Reply", icon: MenuIcons.reply, onClick: () => setReplyTo(msgCtx.msg) },
-                  { label: "Copy Text", icon: MenuIcons.copy, onClick: () => { navigator.clipboard.writeText(msgCtx.msg.content); toast.success("Copied"); } },
+                  { label: tr("Reply"), icon: MenuIcons.reply, onClick: () => setReplyTo(msgCtx.msg) },
+                  { label: tr("Copy Text"), icon: MenuIcons.copy, onClick: () => { navigator.clipboard.writeText(msgCtx.msg.content); toast.success(tr("Copied")); } },
                 ],
               },
             ];
             if (isOwn) {
               sections.push({
                 items: [
-                  { label: "Edit Message", icon: MenuIcons.edit, onClick: () => { setEditingId(msgCtx.msg.id); setEditContent(msgCtx.msg.content); } },
-                  { label: "Delete Message", icon: MenuIcons.delete, onClick: () => handleDelete(msgCtx.msg.id), danger: true },
+                  { label: tr("Edit Message"), icon: MenuIcons.edit, onClick: () => { setEditingId(msgCtx.msg.id); setEditContent(msgCtx.msg.content); } },
+                  { label: tr("Delete Message"), icon: MenuIcons.delete, onClick: () => handleDelete(msgCtx.msg.id), danger: true },
                 ],
               });
             }
             sections.push({
               items: [
-                { label: "Copy Message ID", icon: MenuIcons.id, onClick: () => { navigator.clipboard.writeText(msgCtx.msg.id); toast.success("Copied"); } },
+                { label: tr("Copy Message ID"), icon: MenuIcons.id, onClick: () => { navigator.clipboard.writeText(msgCtx.msg.id); toast.success(tr("Copied")); } },
               ],
             });
             return sections;
@@ -774,8 +775,8 @@ export default function DMChat() {
           sections={[
             {
               items: [
-                { label: "View Profile", icon: MenuIcons.profile, onClick: () => { window.dispatchEvent(new CustomEvent("nexe:open-profile", { detail: { userId: authorCtx.userId } })); } },
-                { label: "Copy User ID", icon: MenuIcons.id, onClick: () => { navigator.clipboard.writeText(authorCtx.userId); toast.success("Copied"); } },
+                { label: tr("View Profile"), icon: MenuIcons.profile, onClick: () => { window.dispatchEvent(new CustomEvent("nexe:open-profile", { detail: { userId: authorCtx.userId } })); } },
+                { label: tr("Copy User ID"), icon: MenuIcons.id, onClick: () => { navigator.clipboard.writeText(authorCtx.userId); toast.success(tr("Copied")); } },
               ],
             },
           ]}
@@ -844,7 +845,7 @@ function DMCallButtons({ channelId }: { channelId: string }) {
       <button
         onClick={disconnect}
         className="flex h-7 w-7 items-center justify-center rounded text-red-400 transition-colors hover:bg-red-500/15"
-        title="End Call"
+        title={tr("End Call")}
       >
         <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
           <path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.956.956 0 0 1-.29-.7c0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z" />
@@ -861,7 +862,7 @@ function DMCallButtons({ channelId }: { channelId: string }) {
       <button
         onClick={() => startDMCall(channelId, false)}
         className="flex h-7 w-7 items-center justify-center rounded text-slate-400 transition-colors hover:text-slate-200"
-        title="Start Voice Call"
+        title={tr("Start Voice Call")}
       >
         <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
           <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z" />
@@ -870,7 +871,7 @@ function DMCallButtons({ channelId }: { channelId: string }) {
       <button
         onClick={() => startDMCall(channelId, true)}
         className="flex h-7 w-7 items-center justify-center rounded text-slate-400 transition-colors hover:text-slate-200"
-        title="Start Video Call"
+        title={tr("Start Video Call")}
       >
         <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
           <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z" />

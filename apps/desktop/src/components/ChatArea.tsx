@@ -15,6 +15,7 @@ import GifPicker from "./GifPicker";
 import MessageContent from "./MessageContent";
 import MessageActions from "./MessageActions";
 import EditHistoryModal from "./EditHistoryModal";
+import { errorText, tr, trn } from "../i18n";
 
 const EMPTY_MSGS: Message[] = [];
 const EMPTY_ROLES: Role[] = [];
@@ -148,6 +149,7 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<Message[]>([]);
   const [searchLoading, setSearchLoading] = useState(false);
+  const [searchedFor, setSearchedFor] = useState("");
 
   const [showScrollBottom, setShowScrollBottom] = useState(false);
   const [mentionQuery, setMentionQuery] = useState<string | null>(null);
@@ -495,7 +497,7 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
         });
         api.sendToBridge(guild.id, guild.bridgeChannelId, bridgeContent, currentUser.displayName || currentUser.username).catch((err) => {
           if (err instanceof Error && err.message.includes("rate_limited")) {
-            toast.warning("Bridge rate limited — too many messages to Twitch");
+            toast.warning(tr("Bridge rate limited — too many messages to Twitch"));
           }
         });
       }
@@ -508,23 +510,23 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
       }
       messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Failed to send message";
+      const msg = err instanceof Error ? err.message : "";
       // Parse automod reasons into user-friendly messages
       let errorMsg: string;
       if (msg.includes("blocked word")) {
-        errorMsg = "Message blocked — contains a blocked word";
+        errorMsg = tr("Message blocked — contains a blocked word");
       } else if (msg.includes("links are not allowed")) {
-        errorMsg = "Message blocked — links are not allowed in this channel";
+        errorMsg = tr("Message blocked — links are not allowed in this channel");
       } else if (msg.includes("too many capital")) {
-        errorMsg = "Message blocked — too many capital letters";
+        errorMsg = tr("Message blocked — too many capital letters");
       } else if (msg.includes("too many messages")) {
-        errorMsg = "Slow down — you're sending messages too fast";
+        errorMsg = tr("Slow down — you're sending messages too fast");
       } else if (msg.includes("duplicate message")) {
-        errorMsg = "Message blocked — duplicate message detected";
+        errorMsg = tr("Message blocked — duplicate message detected");
       } else if (msg.includes("automod")) {
-        errorMsg = "Message blocked by automod";
+        errorMsg = tr("Message blocked by automod");
       } else {
-        errorMsg = "Failed to send message. Please try again.";
+        errorMsg = errorText(err, tr("Failed to send message. Please try again."));
       }
       setSendError(errorMsg);
       setTimeout(() => setSendError((prev) => prev === errorMsg ? null : prev), 5000);
@@ -745,6 +747,7 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
     } catch {
       setSearchResults([]);
     } finally {
+      setSearchedFor(searchQuery);
       setSearchLoading(false);
     }
   }
@@ -752,20 +755,20 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
   // Typing indicator text
   const typingNames = Array.from(typingUsers.values()).map((u) => u.username);
   const typingText = typingNames.length === 1
-    ? `${typingNames[0]} is typing...`
+    ? tr("{name} is typing...", { name: typingNames[0] })
     : typingNames.length === 2
-      ? `${typingNames[0]} and ${typingNames[1]} are typing...`
+      ? tr("{name} and {other} are typing...", { name: typingNames[0], other: typingNames[1] })
       : typingNames.length > 2
-        ? `${typingNames[0]} and ${typingNames.length - 1} others are typing...`
+        ? tr("{name} and {n} others are typing...", { name: typingNames[0], n: typingNames.length - 1 })
         : null;
 
   if (!activeChannelId) {
     return (
       <div className="flex min-w-0 flex-1 flex-col items-center justify-center bg-dark-850">
         <div className="text-center">
-          <div className="mb-4 text-6xl text-slate-700">#</div>
-          <h2 className="text-xl font-semibold text-slate-300">Select a channel</h2>
-          <p className="mt-2 text-sm text-slate-500">Pick a channel from the sidebar to start chatting</p>
+          <div className="mb-4 text-6xl text-slate-500">#</div>
+          <h2 className="text-xl font-semibold text-slate-300">{tr("Select a channel")}</h2>
+          <p className="mt-2 text-sm text-slate-500">{tr("Pick a channel from the sidebar to start chatting")}</p>
         </div>
       </div>
     );
@@ -790,7 +793,7 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
         {slowmodeSeconds > 0 && (
           <>
             <div className="mx-2 h-5 w-px bg-dark-700" />
-            <div className="flex items-center gap-1 text-xs text-slate-400" title={`Slowmode: ${slowmodeSeconds}s`}>
+            <div className="flex items-center gap-1 text-xs text-slate-400" title={tr("Slowmode: {n}s", { n: slowmodeSeconds })}>
               <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -804,7 +807,7 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
         <button
           onClick={toggleSearch}
           className={`rounded p-1.5 transition-colors ${searchOpen ? "bg-dark-700 text-white" : "text-slate-400 hover:text-slate-200"}`}
-          title="Search"
+          title={tr("Search")}
         >
           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -815,10 +818,10 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
         <button
           onClick={togglePinsPanel}
           className={`rounded p-1.5 transition-colors ${pinsOpen ? "bg-dark-700 text-white" : "text-slate-400 hover:text-slate-200"}`}
-          title="Pinned Messages"
+          title={tr("Pinned Messages")}
         >
-          <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a2 2 0 014 0v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
+          <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z" />
           </svg>
         </button>
 
@@ -827,7 +830,7 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
           <button
             onClick={onToggleMembers}
             className={`rounded p-1.5 transition-colors ${showMembers ? "bg-dark-700 text-white" : "text-slate-400 hover:text-slate-200"}`}
-            title="Member List"
+            title={tr("Member List")}
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
@@ -849,11 +852,11 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") handleSearch(); if (e.key === "Escape") toggleSearch(); }}
-              placeholder={`Search in #${channelName}`}
+              placeholder={tr("Search in #{name}", { name: channelName })}
               className="flex-1 bg-transparent text-sm text-slate-200 outline-none placeholder:text-slate-500"
             />
             {searchLoading && (
-              <span className="text-xs text-slate-500">Searching...</span>
+              <span className="text-xs text-slate-500">{tr("Searching...")}</span>
             )}
             <button onClick={toggleSearch} className="text-slate-500 hover:text-white">
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -866,10 +869,10 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
           {searchResults.length > 0 && (
             <div className="absolute left-0 right-0 top-full z-40 max-h-80 overflow-y-auto border-b border-dark-700 bg-dark-900 shadow-xl animate-slide-down">
               <div className="px-3 py-2 text-xs font-medium text-slate-500">
-                {searchResults.length} result{searchResults.length !== 1 ? "s" : ""}
+                {trn(searchResults.length, "{n} result", "{n} results")}
               </div>
               {searchResults.map((msg) => {
-                const authorName = msg.bridgeSource ? (msg.bridgeAuthor || "Unknown") : (usernames[msg.authorId] || "Unknown");
+                const authorName = msg.bridgeSource ? (msg.bridgeAuthor || tr("Unknown")) : (usernames[msg.authorId] || tr("Unknown"));
                 const color = msg.bridgeSource ? (msg.bridgeSource === "twitch" ? "#9146FF" : "#888") : (getRoleColor(msg.authorId, memberRolesMap, guildRoles) || userColor(msg.authorId));
                 return (
                   <div
@@ -902,9 +905,9 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
               })}
             </div>
           )}
-          {searchQuery && searchResults.length === 0 && !searchLoading && (
+          {searchQuery && searchedFor === searchQuery && searchResults.length === 0 && !searchLoading && (
             <div className="absolute left-0 right-0 top-full z-40 border-b border-dark-700 bg-dark-900 px-4 py-4 text-center shadow-xl animate-slide-down">
-              <p className="text-sm text-slate-500">No results found</p>
+              <p className="text-sm text-slate-500">{tr("No results found")}</p>
             </div>
           )}
         </div>
@@ -928,9 +931,9 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
 
             {messages.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center animate-fade-in">
-                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-dark-800 text-4xl text-slate-600">#</div>
-                <h3 className="text-lg font-semibold text-slate-200">Welcome to #{channelName}</h3>
-                <p className="mt-1 text-sm text-slate-500">This is the start of the channel. Say something!</p>
+                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-dark-800 text-4xl text-slate-500">#</div>
+                <h3 className="text-lg font-semibold text-slate-200">{tr("Welcome to #{name}", { name: channelName })}</h3>
+                <p className="mt-1 text-sm text-slate-500">{tr("This is the start of the channel. Say something!")}</p>
               </div>
             ) : (
               messages.map((msg, idx) => {
@@ -941,7 +944,7 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
                 const isGrouped = showUnreadDivider ? false : (isBridge
                   ? prevMsg?.type === "bridge" && prevMsg?.bridgeAuthorId === msg.bridgeAuthorId
                   : !isSystem && prevMsg?.authorId === msg.authorId && prevMsg?.type !== "bridge" && prevMsg?.type !== "system");
-                const authorName = isSystem ? (msg.bridgeAuthor || "System") : isBridge ? (msg.bridgeAuthor || "Unknown") : (usernames[msg.authorId] || "Unknown");
+                const authorName = isSystem ? (msg.bridgeAuthor || tr("System")) : isBridge ? (msg.bridgeAuthor || tr("Unknown")) : (usernames[msg.authorId] || tr("Unknown"));
                 const bridgeColor = msg.bridgeSource === "twitch" ? "#9146FF" : msg.bridgeSource === "kick" ? "#53FC18" : msg.bridgeSource === "youtube" ? "#FF0000" : undefined;
                 const color = isBridge ? (bridgeColor || "#9146FF") : (getRoleColor(msg.authorId, memberRolesMap, guildRoles) || userColor(msg.authorId));
                 const isEditing = editingId === msg.id;
@@ -951,8 +954,8 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
                 // System messages get a special compact rendering
                 if (isSystem) {
                   const systemIcon = msg.content.includes("pinned") ? (
-                    <svg className="h-4 w-4 shrink-0 text-amber-400/70" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a2 2 0 014 0v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
+                    <svg className="h-4 w-4 shrink-0 text-amber-400/70" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z" />
                     </svg>
                   ) : (
                     <svg className="h-4 w-4 shrink-0 text-emerald-400/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -965,7 +968,7 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
                       {showUnreadDivider && (
                         <div className="my-2 flex items-center gap-3 px-2 animate-fade-in">
                           <div className="h-px flex-1 bg-red-500/40" />
-                          <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-red-400">New Messages</span>
+                          <span className="shrink-0 text-[0.6875rem] font-semibold uppercase tracking-wide text-red-400">{tr("New Messages")}</span>
                           <div className="h-px flex-1 bg-red-500/40" />
                         </div>
                       )}
@@ -974,11 +977,11 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
                         className="flex items-center gap-2 px-4 py-1"
                       >
                         {systemIcon}
-                        <span className="text-[13px] text-slate-400">
+                        <span className="text-[0.8125rem] text-slate-400">
                           <span className="font-medium text-slate-300">{authorName}</span>
-                          {" "}{msg.content}
+                          {" "}{tr(msg.content)}
                         </span>
-                        <span className="shrink-0 whitespace-nowrap text-[11px] text-slate-500">{formatTimestamp(msg.createdAt)}</span>
+                        <span className="shrink-0 whitespace-nowrap text-[0.6875rem] text-slate-500">{formatTimestamp(msg.createdAt)}</span>
                       </div>
                     </React.Fragment>
                   );
@@ -989,17 +992,17 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
                     {showUnreadDivider && (
                       <div className="my-2 flex items-center gap-3 px-2 animate-fade-in">
                         <div className="h-px flex-1 bg-red-500/40" />
-                        <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-red-400">New Messages</span>
+                        <span className="shrink-0 text-[0.6875rem] font-semibold uppercase tracking-wide text-red-400">{tr("New Messages")}</span>
                         <div className="h-px flex-1 bg-red-500/40" />
                       </div>
                     )}
                   <div
                     id={`msg-${msg.id}`}
                     onContextMenu={(e) => handleContextMenu(e, msg)}
-                    className={`group relative flex gap-4 rounded-md px-2 py-0.5 transition-[background-color] duration-100 hover:bg-dark-800/40 ${!isGrouped ? "mt-3" : ""}`}
+                    className={`chat-row group relative flex gap-4 rounded-md px-2 py-0.5 transition-[background-color] duration-100 hover:bg-dark-800/40 ${!isGrouped ? "mt-3" : ""}`}
                   >
                     {/* Avatar column */}
-                    <div className="w-10 shrink-0">
+                    <div className="chat-avatar w-10 shrink-0">
                       {!isGrouped && (() => {
                         const avatarUrl = isBridge ? undefined : avatarMap[msg.authorId];
                         return avatarUrl ? (
@@ -1030,7 +1033,7 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
                             <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h10a5 5 0 015 5v4M3 10l6 6m-6-6l6-6" />
                           </svg>
                           <span style={{ color: replyRef.bridgeSource ? (replyRef.bridgeSource === "twitch" ? "#9146FF" : "#888") : (getRoleColor(replyRef.authorId, memberRolesMap, guildRoles) || userColor(replyRef.authorId)) }} className="font-medium">
-                            {replyRef.bridgeSource ? (replyRef.bridgeAuthor || "Unknown") : (usernames[replyRef.authorId] || "Unknown")}
+                            {replyRef.bridgeSource ? (replyRef.bridgeAuthor || tr("Unknown")) : (usernames[replyRef.authorId] || tr("Unknown"))}
                           </span>
                           <span className="truncate max-w-xs">{replyRef.content}</span>
                         </button>
@@ -1041,7 +1044,7 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
                           {isBridge ? (
                             <span className="flex items-center gap-1.5">
                               <span
-                                className="rounded px-1 py-px text-[9px] font-bold uppercase text-white"
+                                className="rounded px-1 py-px text-[0.5625rem] font-bold uppercase text-white"
                                 style={{ backgroundColor: bridgeColor }}
                               >
                                 {msg.bridgeSource}
@@ -1064,9 +1067,9 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
                           {msg.editedAt && (
                             <button
                               onClick={() => setEditHistoryMsg({ id: msg.id, content: msg.content })}
-                              className="text-xs text-slate-600 transition-colors hover:text-slate-400 hover:underline cursor-pointer"
-                              title={`Edited ${formatTimestamp(msg.editedAt)} — click to view history`}
-                            >(edited)</button>
+                              className="text-xs text-slate-500 transition-colors hover:text-slate-400 hover:underline cursor-pointer"
+                              title={tr("Edited {when} — click to view history", { when: formatTimestamp(msg.editedAt) })}
+                            >{tr("(edited)")}</button>
                           )}
                         </div>
                       )}
@@ -1091,16 +1094,16 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
                             rows={1}
                           />
                           <p className="mt-1 text-xs text-slate-500">
-                            Enter to save &middot; Escape to cancel
+                            {tr("Enter to save · Escape to cancel")}
                           </p>
                         </div>
                       ) : (
                         <>
                           <div className="flex items-start gap-1">
                             {msg.pinned && (
-                              <span className="mt-0.5 shrink-0 text-xs text-amber-500/60" title="Pinned">
-                                <svg className="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20">
-                                  <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a2 2 0 014 0v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
+                              <span className="mt-0.5 shrink-0 text-xs text-amber-500/60" title={tr("Pinned")}>
+                                <svg className="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24">
+                                  <path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z" />
                                 </svg>
                               </span>
                             )}
@@ -1138,7 +1141,7 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
                           <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                             <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                           </svg>
-                          <span>{msg.thread.replyCount} {msg.thread.replyCount === 1 ? "reply" : "replies"}</span>
+                          <span>{trn(msg.thread.replyCount, "{n} reply", "{n} replies")}</span>
                           {msg.thread.lastReplyAt && (
                             <span className="text-slate-500">· {formatTimestamp(msg.thread.lastReplyAt)}</span>
                           )}
@@ -1172,12 +1175,12 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
             <button
               onClick={() => messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })}
               className="absolute bottom-4 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-nexe-600 px-4 py-1.5 text-xs font-medium text-white shadow-lg shadow-nexe-600/20 transition-all hover:bg-nexe-500 hover:shadow-nexe-500/30 animate-slide-up"
-              title="Jump to latest"
+              title={tr("Jump to latest")}
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
                 <path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
               </svg>
-              New messages
+              {tr("New messages")}
             </button>
           )}
 
@@ -1198,9 +1201,9 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
           {/* Reply bar */}
           {replyTo && (
             <div className="mx-4 flex items-center gap-2 rounded-t-lg border border-b-0 border-dark-700 bg-dark-800/50 px-3 py-2 animate-slide-up">
-              <span className="text-xs text-slate-400">Replying to</span>
+              <span className="text-xs text-slate-400">{tr("Replying to")}</span>
               <span className="text-xs font-medium" style={{ color: getRoleColor(replyTo.authorId, memberRolesMap, guildRoles) || userColor(replyTo.authorId) }}>
-                {usernames[replyTo.authorId] || "Unknown"}
+                {usernames[replyTo.authorId] || tr("Unknown")}
               </span>
               <span className="flex-1 truncate text-xs text-slate-500">{replyTo.content}</span>
               <button onClick={() => setReplyTo(null)} className="text-slate-500 hover:text-white">
@@ -1217,7 +1220,7 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
             {mentionQuery !== null && mentionSuggestions.length > 0 && (
               <div className="mb-1 overflow-hidden rounded-lg border border-dark-700 bg-dark-800 shadow-xl animate-slide-up">
                 {mentionSuggestions.map((m, i) => {
-                  const name = usernames[m.userId] || "Unknown";
+                  const name = usernames[m.userId] || tr("Unknown");
                   const roleColor = getRoleColor(m.userId, memberRolesMap, guildRoles);
                   return (
                     <button
@@ -1326,7 +1329,7 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
                     type="button"
                     onClick={(e) => { e.stopPropagation(); setPlusMenuOpen((v) => !v); }}
                     className="mb-1.5 mr-1 rounded p-1.5 text-slate-400 transition-colors hover:bg-dark-700 hover:text-white"
-                    title="Actions"
+                    title={tr("Actions")}
                   >
                     <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -1342,13 +1345,13 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
                         <svg className="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 01-6.364-6.364l10.94-10.94A3 3 0 1119.5 7.372L8.552 18.32m.009-.01l-.01.01m5.699-9.941l-7.81 7.81a1.5 1.5 0 002.112 2.13" />
                         </svg>
-                        Upload File
+                        {tr("Upload File")}
                       </button>
                       <div className="flex items-center gap-2.5 px-3 py-2 text-sm text-slate-500">
                         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3-3c-1.354 0-2.694-.055-4.02-.163a2.115 2.115 0 01-.825-.242m9.345-8.334a2.126 2.126 0 00-.476-.095 48.64 48.64 0 00-8.048 0c-1.131.094-1.976 1.057-1.976 2.192v4.286c0 .837.46 1.58 1.155 1.951m9.345-8.334V6.637c0-1.621-1.152-3.026-2.76-3.235A48.455 48.455 0 0011.25 3c-2.115 0-4.198.137-6.24.402-1.608.209-2.76 1.614-2.76 3.235v6.226c0 1.621 1.152 3.026 2.76 3.235.577.075 1.157.14 1.74.194V21l4.155-4.155" />
                         </svg>
-                        Threads (right-click message)
+                        {tr("Threads (right-click message)")}
                       </div>
                     </div>
                   )}
@@ -1379,13 +1382,13 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
                       } else if (e.key === "Tab") {
                         e.preventDefault();
                         const s = mentionSuggestions[mentionIndex];
-                        if (s) insertMention(s.userId, usernames[s.userId] || "Unknown");
+                        if (s) insertMention(s.userId, usernames[s.userId] || tr("Unknown"));
                       } else if (e.key === "Escape") {
                         setMentionQuery(null);
                       }
                     }
                   }}
-                  placeholder={slowmodeRemaining > 0 ? `Slowmode: ${slowmodeRemaining}s remaining` : `Message #${channelName}`}
+                  placeholder={slowmodeRemaining > 0 ? tr("Slowmode: {n}s remaining", { n: slowmodeRemaining }) : tr("Message #{name}", { name: channelName })}
                   className="w-full resize-none bg-transparent py-3 text-sm leading-5 text-slate-200 outline-none! placeholder:truncate placeholder:text-slate-500"
                   rows={1}
                   disabled={sending || slowmodeRemaining > 0}
@@ -1422,7 +1425,7 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
                     }
                   }}
                   className="mb-1.5 ml-1 rounded p-1.5 text-slate-400 transition-colors hover:bg-dark-700 hover:text-white"
-                  title="Emoji"
+                  title={tr("Emoji")}
                 >
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -1451,7 +1454,7 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
         {pinsOpen && (
           <div className="flex w-72 shrink-0 flex-col border-l border-dark-900 bg-dark-800/50">
             <div className="flex h-10 items-center justify-between border-b border-dark-900 px-3">
-              <span className="text-sm font-semibold text-white">Pinned Messages</span>
+              <span className="text-sm font-semibold text-white">{tr("Pinned Messages")}</span>
               <button onClick={() => setPinsOpen(false)} className="text-slate-400 hover:text-white">
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -1461,24 +1464,24 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
             <div className="flex-1 overflow-y-auto p-2">
               {pinsLoading ? (
                 <div className="flex items-center justify-center py-8">
-                  <span className="text-xs text-slate-500">Loading pins...</span>
+                  <span className="text-xs text-slate-500">{tr("Loading pins...")}</span>
                 </div>
               ) : pinnedMessages.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-8 text-center">
-                  <svg className="mb-2 h-8 w-8 text-slate-600" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a2 2 0 014 0v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
+                  <svg className="mb-2 h-8 w-8 text-slate-500" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z" />
                   </svg>
-                  <p className="text-xs text-slate-500">No pinned messages</p>
+                  <p className="text-xs text-slate-500">{tr("No pinned messages")}</p>
                 </div>
               ) : (
                 pinnedMessages.map((msg) => {
-                  const authorName = msg.bridgeSource ? (msg.bridgeAuthor || "Unknown") : (usernames[msg.authorId] || "Unknown");
+                  const authorName = msg.bridgeSource ? (msg.bridgeAuthor || tr("Unknown")) : (usernames[msg.authorId] || tr("Unknown"));
                   const color = msg.bridgeSource ? (msg.bridgeSource === "twitch" ? "#9146FF" : "#888") : (getRoleColor(msg.authorId, memberRolesMap, guildRoles) || userColor(msg.authorId));
                   return (
                     <div key={msg.id} className="mb-2 rounded-lg border border-dark-700 bg-dark-800 p-3 transition-colors hover:bg-dark-700/50 hover:border-dark-600">
                       <div className="flex items-baseline gap-2">
                         <span className="text-xs font-semibold" style={{ color }}>{authorName}</span>
-                        <span className="text-xs text-slate-600">{formatTimestamp(msg.createdAt)}</span>
+                        <span className="text-xs text-slate-500">{formatTimestamp(msg.createdAt)}</span>
                       </div>
                       <p className="mt-1 text-sm text-slate-300 break-words line-clamp-4">{msg.content}</p>
                       <div className="mt-2 flex items-center gap-3">
@@ -1487,7 +1490,7 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
                             onClick={() => handleUnpinMessage(msg.id)}
                             className="text-xs text-slate-500 hover:text-red-400 transition-colors"
                           >
-                            Unpin
+                            {tr("Unpin")}
                           </button>
                         )}
                         <button
@@ -1503,7 +1506,7 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
                           }}
                           className="text-xs text-nexe-400 hover:text-nexe-300 transition-colors"
                         >
-                          Jump to message
+                          {tr("Jump to message")}
                         </button>
                       </div>
                     </div>
@@ -1519,25 +1522,25 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
       {ctxMenu && (() => {
         const ctxMsg = messages.find((m) => m.id === ctxMenu.messageId);
         const items: ContextMenuItem[] = [
-          { label: "Add Reaction", onClick: () => {
+          { label: tr("Add Reaction"), onClick: () => {
             setEmojiPicker({ messageId: ctxMenu.messageId, x: ctxMenu.x + 180, y: ctxMenu.y });
           }},
-          { label: "Reply", onClick: () => { if (ctxMsg) startReply(ctxMsg); } },
-          { label: "Create Thread", onClick: () => { openThread(ctxMenu.messageId); } },
-          ...(ctxMenu.isOwn ? [{ label: "Edit Message", onClick: () => { if (ctxMsg) startEdit(ctxMsg); } }] : []),
-          { label: "Copy Text", onClick: () => { if (ctxMsg) { copyToClipboard(ctxMsg.content); toast.success("Text copied"); } } },
-          { label: "Copy ID", onClick: () => { copyToClipboard(ctxMenu.messageId); toast.success("ID copied"); } },
+          { label: tr("Reply"), onClick: () => { if (ctxMsg) startReply(ctxMsg); } },
+          { label: tr("Create Thread"), onClick: () => { openThread(ctxMenu.messageId); } },
+          ...(ctxMenu.isOwn ? [{ label: tr("Edit Message"), onClick: () => { if (ctxMsg) startEdit(ctxMsg); } }] : []),
+          { label: tr("Copy Text"), onClick: () => { if (ctxMsg) { copyToClipboard(ctxMsg.content); toast.success(tr("Text copied")); } } },
+          { label: tr("Copy ID"), onClick: () => { copyToClipboard(ctxMenu.messageId); toast.success(tr("ID copied")); } },
           ...(canManageMessages ? [
             ctxMsg?.pinned
-              ? { label: "Unpin Message", onClick: () => handleUnpinMessage(ctxMenu.messageId), color: "text-amber-400", hoverBg: "hover:bg-amber-500/10", separator: true }
-              : { label: "Pin Message", onClick: () => handlePinMessage(ctxMenu.messageId), color: "text-amber-400", hoverBg: "hover:bg-amber-500/10", separator: true },
+              ? { label: tr("Unpin Message"), onClick: () => handleUnpinMessage(ctxMenu.messageId), color: "text-amber-400", hoverBg: "hover:bg-amber-500/10", separator: true }
+              : { label: tr("Pin Message"), onClick: () => handlePinMessage(ctxMenu.messageId), color: "text-amber-400", hoverBg: "hover:bg-amber-500/10", separator: true },
           ] : []),
           ...((ctxMenu.isOwn || canManageMessages) ? [
-            { label: "Delete Message", onClick: () => { setDeleteConfirm(ctxMenu.messageId); }, color: "text-red-400", hoverBg: "hover:bg-red-500/10", separator: true },
+            { label: tr("Delete Message"), onClick: () => { setDeleteConfirm(ctxMenu.messageId); }, color: "text-red-400", hoverBg: "hover:bg-red-500/10", separator: true },
           ] : []),
           ...(!ctxMenu.isOwn && activeGuildId && activeGuild?.ownerId !== ctxMenu.authorId ? [
-            ...(canKick ? [{ label: "Kick User", onClick: async () => {
-              if (window.confirm("Kick this user from the server?")) {
+            ...(canKick ? [{ label: tr("Kick User"), onClick: async () => {
+              if (window.confirm(tr("Kick this user from the server?"))) {
                 try {
                   await api.kickMember(activeGuildId, ctxMenu.authorId);
                   const members = await api.getMembers(activeGuildId, 100);
@@ -1545,8 +1548,8 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
                 } catch (err) { console.error("Kick failed:", err); }
               }
             }, color: "text-orange-400", hoverBg: "hover:bg-orange-500/10", separator: !canManageMessages && !ctxMenu.isOwn }] : []),
-            ...(canBan ? [{ label: "Ban User", onClick: async () => {
-              const reason = window.prompt("Ban reason (optional):");
+            ...(canBan ? [{ label: tr("Ban User"), onClick: async () => {
+              const reason = window.prompt(tr("Ban reason (optional):"));
               if (reason !== null) {
                 try {
                   await api.banMember(activeGuildId, ctxMenu.authorId, reason || undefined);
@@ -1555,8 +1558,8 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
                 } catch (err) { console.error("Ban failed:", err); }
               }
             }, color: "text-red-400", hoverBg: "hover:bg-red-500/10" }] : []),
-            ...(canTimeout ? [{ label: "Timeout User", onClick: async () => {
-              if (window.confirm("Timeout this user for 5 minutes?")) {
+            ...(canTimeout ? [{ label: tr("Timeout User"), onClick: async () => {
+              if (window.confirm(tr("Timeout this user for 5 minutes?"))) {
                 try { await api.timeoutMember(activeGuildId, ctxMenu.authorId, 300); }
                 catch (err) { console.error("Timeout failed:", err); }
               }
@@ -1571,11 +1574,11 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
         <UserContextMenu
           x={userCtxMenu.x} y={userCtxMenu.y}
           onClose={() => setUserCtxMenu(null)}
-          header={usernames[userCtxMenu.userId] || "Unknown"}
+          header={usernames[userCtxMenu.userId] || tr("Unknown")}
           sections={[{ items: [
-            { label: "View Profile", icon: MenuIcons.profile, onClick: () => { setFullProfileUserId(userCtxMenu.userId); } },
-            { label: "Message", icon: MenuIcons.message, onClick: () => { window.dispatchEvent(new CustomEvent("nexe:open-dm", { detail: { userId: userCtxMenu.userId } })); } },
-            { label: "Copy User ID", icon: MenuIcons.id, onClick: () => { navigator.clipboard.writeText(userCtxMenu.userId); } },
+            { label: tr("View Profile"), icon: MenuIcons.profile, onClick: () => { setFullProfileUserId(userCtxMenu.userId); } },
+            { label: tr("Message"), icon: MenuIcons.message, onClick: () => { window.dispatchEvent(new CustomEvent("nexe:open-dm", { detail: { userId: userCtxMenu.userId } })); } },
+            { label: tr("Copy User ID"), icon: MenuIcons.id, onClick: () => { navigator.clipboard.writeText(userCtxMenu.userId); } },
           ] }]}
         />
       )}
@@ -1584,20 +1587,20 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
       {deleteConfirm && (
         <div className="fixed inset-0 z-modal flex items-center justify-center bg-black/60 animate-modal-backdrop" onClick={() => setDeleteConfirm(null)}>
           <div className="w-full max-w-sm rounded-xl bg-dark-800 p-6 shadow-2xl animate-modal-content" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-lg font-semibold text-white">Delete Message</h3>
-            <p className="mt-2 text-sm text-slate-400">Are you sure you want to delete this message? This cannot be undone.</p>
+            <h3 className="text-lg font-semibold text-white">{tr("Delete Message")}</h3>
+            <p className="mt-2 text-sm text-slate-400">{tr("Are you sure you want to delete this message? This cannot be undone.")}</p>
             <div className="mt-4 flex justify-end gap-3">
               <button
                 onClick={() => setDeleteConfirm(null)}
                 className="rounded-lg px-4 py-2 text-sm text-slate-300 hover:bg-dark-700"
               >
-                Cancel
+                {tr("Cancel")}
               </button>
               <button
                 onClick={() => handleDelete(deleteConfirm)}
                 className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
               >
-                Delete
+                {tr("Delete")}
               </button>
             </div>
           </div>

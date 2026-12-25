@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../lib/api";
+import { errorText, tr } from "../i18n";
 
 type Step = "email" | "reset";
 
@@ -21,7 +22,7 @@ export default function ForgotPasswordPage() {
       await api.forgotPassword(email);
       setStep("reset");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to send code");
+      setError(errorText(err, tr("Failed to send code")));
     } finally {
       setLoading(false);
     }
@@ -35,7 +36,7 @@ export default function ForgotPasswordPage() {
       await api.resetPassword(email, code, newPassword);
       navigate("/login");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Reset failed");
+      setError(errorText(err, tr("Reset failed")));
     } finally {
       setLoading(false);
     }
@@ -49,7 +50,7 @@ export default function ForgotPasswordPage() {
             <span className="text-nexe-500">Nexe</span>
           </h1>
           <p className="mt-2 text-sm text-slate-400">
-            {step === "email" ? "Enter your email to reset your password." : "Check your email for a reset code."}
+            {step === "email" ? tr("Enter your email to reset your password.") : tr("Check your email for a reset code.")}
           </p>
         </div>
 
@@ -63,7 +64,7 @@ export default function ForgotPasswordPage() {
           <form onSubmit={handleSendCode} className="space-y-4">
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
-                Email
+                {tr("Email")}
               </label>
               <input
                 type="email"
@@ -79,14 +80,14 @@ export default function ForgotPasswordPage() {
               disabled={loading}
               className="w-full rounded-lg bg-nexe-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-nexe-600 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? "Sending..." : "Send Reset Code"}
+              {loading ? tr("Sending...") : tr("Send Reset Code")}
             </button>
           </form>
         ) : (
           <form onSubmit={handleReset} className="space-y-4">
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
-                Reset Code
+                {tr("Reset Code")}
               </label>
               <input
                 type="text"
@@ -95,13 +96,13 @@ export default function ForgotPasswordPage() {
                 required
                 maxLength={6}
                 className="w-full rounded-lg border border-dark-700 bg-dark-900 px-4 py-2.5 text-center text-lg tracking-[0.5em] text-slate-200 outline-none transition-colors placeholder:text-slate-500 placeholder:tracking-normal focus:border-nexe-500"
-                placeholder="Enter code"
+                placeholder={tr("Enter code")}
               />
-              <p className="mt-2 text-xs text-slate-500">Sent to {email}</p>
+              <p className="mt-2 text-xs text-slate-500">{tr("Sent to {email}", { email })}</p>
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
-                New Password
+                {tr("New Password")}
               </label>
               <input
                 type="password"
@@ -109,7 +110,7 @@ export default function ForgotPasswordPage() {
                 onChange={(e) => setNewPassword(e.target.value)}
                 required
                 className="w-full rounded-lg border border-dark-700 bg-dark-900 px-4 py-2.5 text-sm text-slate-200 outline-none transition-colors placeholder:text-slate-500 focus:border-nexe-500"
-                placeholder="Min 8 chars, 1 uppercase, 1 number"
+                placeholder={tr("Min 8 chars, 1 uppercase, 1 number")}
               />
             </div>
             <button
@@ -117,14 +118,14 @@ export default function ForgotPasswordPage() {
               disabled={loading}
               className="w-full rounded-lg bg-nexe-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-nexe-600 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? "Resetting..." : "Reset Password"}
+              {loading ? tr("Resetting...") : tr("Reset Password")}
             </button>
           </form>
         )}
 
         <p className="mt-6 text-center text-sm text-slate-400">
           <Link to="/login" className="font-medium text-nexe-400 transition-colors hover:text-nexe-300">
-            Back to Login
+            {tr("Back to Login")}
           </Link>
         </p>
       </div>

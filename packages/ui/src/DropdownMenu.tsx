@@ -119,7 +119,7 @@ function DropdownMenu({ trigger, items, align = "left", side = "bottom", classNa
                   disabled={item.disabled}
                   className={`flex w-full items-center gap-2 px-3 py-1.5 text-sm transition-colors ${
                     item.disabled
-                      ? "cursor-not-allowed text-slate-600"
+                      ? "cursor-not-allowed text-slate-500"
                       : `${item.color ?? "text-slate-300"} hover:bg-dark-800`
                   }`}
                 >

@@ -3,6 +3,7 @@ import { useGuildStore } from "../stores/guild";
 import { useAuthStore } from "../stores/auth";
 import { FREE_TIER_LIMITS } from "../lib/limits";
 import { Modal, ModalTitle, ModalDescription, ModalFooter, Button, Input, TextArea, Alert, Toggle } from "@nexe/ui";
+import { errorText, tr } from "../i18n";
 
 interface CreateGuildModalProps {
   onClose: () => void;
@@ -30,7 +31,7 @@ export default function CreateGuildModal({ onClose }: CreateGuildModalProps) {
       await createGuild(name.trim(), description.trim(), isStreamerServer);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create server");
+      setError(errorText(err, tr("Failed to create server")));
     } finally {
       setLoading(false);
     }
@@ -38,14 +39,14 @@ export default function CreateGuildModal({ onClose }: CreateGuildModalProps) {
 
   return (
     <Modal open onClose={onClose}>
-      <ModalTitle>Create a Server</ModalTitle>
+      <ModalTitle>{tr("Create a Server")}</ModalTitle>
       <ModalDescription>
-        {ownedCount}/{FREE_TIER_LIMITS.MAX_SERVERS_OWNED} servers
+        {tr("{n}/{max} servers", { n: ownedCount, max: FREE_TIER_LIMITS.MAX_SERVERS_OWNED })}
       </ModalDescription>
 
       {atLimit && (
         <Alert variant="warning" className="mb-4">
-          You've reached the maximum of {FREE_TIER_LIMITS.MAX_SERVERS_OWNED} servers
+          {tr("You've reached the maximum of {n} servers", { n: FREE_TIER_LIMITS.MAX_SERVERS_OWNED })}
         </Alert>
       )}
 
@@ -55,32 +56,32 @@ export default function CreateGuildModal({ onClose }: CreateGuildModalProps) {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input
-          label="Server Name"
+          label={tr("Server Name")}
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
-          placeholder="My Awesome Server"
+          placeholder={tr("My Awesome Server")}
           autoFocus
         />
 
         <TextArea
-          label="Description"
+          label={tr("Description")}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           rows={3}
-          placeholder="What is this server about?"
+          placeholder={tr("What is this server about?")}
         />
 
         <Toggle
           checked={isStreamerServer}
           onChange={setIsStreamerServer}
-          label="Streamer Server"
+          label={tr("Streamer Server")}
         />
 
         <ModalFooter>
           <Button variant="secondary" type="button" onClick={onClose} fullWidth>
-            Cancel
+            {tr("Cancel")}
           </Button>
           <Button
             type="submit"
@@ -88,7 +89,7 @@ export default function CreateGuildModal({ onClose }: CreateGuildModalProps) {
             disabled={!name.trim() || atLimit}
             fullWidth
           >
-            Create
+            {tr("Create")}
           </Button>
         </ModalFooter>
       </form>

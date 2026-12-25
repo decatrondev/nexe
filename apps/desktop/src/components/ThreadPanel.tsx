@@ -4,6 +4,7 @@ import { type Message } from "../lib/api";
 import { userColor, formatTimestamp, getRoleColor } from "../lib/utils";
 import MessageContent from "./MessageContent";
 import { SkeletonMessage } from "@nexe/ui";
+import { tr } from "../i18n";
 
 interface Props {
   parentMessageId: string;
@@ -62,7 +63,7 @@ export default function ThreadPanel({ parentMessageId, onClose }: Props) {
   }
 
   function renderMessage(msg: Message, i: number) {
-    const authorName = usernames[msg.authorId] || "User";
+    const authorName = usernames[msg.authorId] || tr("User");
     const roleColor = getRoleColor(msg.authorId, memberRoles, roles);
     const color = roleColor || userColor(msg.authorId);
     // Group with previous message if same author within 5 min
@@ -72,8 +73,8 @@ export default function ThreadPanel({ parentMessageId, onClose }: Props) {
 
     if (grouped) {
       return (
-        <div key={msg.id} className="group flex gap-3 px-4 py-0.5 hover:bg-dark-800/30">
-          <div className="w-9 shrink-0" />
+        <div key={msg.id} className="chat-row group flex gap-3 px-4 py-0.5 hover:bg-dark-800/30">
+          <div className="chat-avatar w-9 shrink-0" />
           <div className="min-w-0 flex-1">
             <MessageContent content={msg.content} />
           </div>
@@ -82,12 +83,12 @@ export default function ThreadPanel({ parentMessageId, onClose }: Props) {
     }
 
     return (
-      <div key={msg.id} className="group flex gap-3 px-4 pt-2 pb-0.5 hover:bg-dark-800/30">
+      <div key={msg.id} className="chat-row group flex gap-3 px-4 pt-2 pb-0.5 hover:bg-dark-800/30">
         {avatarMap[msg.authorId] ? (
-          <img src={avatarMap[msg.authorId]} alt={authorName} className="h-9 w-9 shrink-0 rounded-full object-cover" />
+          <img src={avatarMap[msg.authorId]} alt={authorName} className="chat-avatar h-9 w-9 shrink-0 rounded-full object-cover" />
         ) : (
           <div
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
+            className="chat-avatar flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
             style={{ backgroundColor: color }}
           >
             {authorName.charAt(0).toUpperCase()}
@@ -96,7 +97,7 @@ export default function ThreadPanel({ parentMessageId, onClose }: Props) {
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-2">
             <span className="text-sm font-semibold" style={{ color }}>{authorName}</span>
-            <span className="text-[10px] text-slate-500">{formatTimestamp(msg.createdAt)}</span>
+            <span className="text-[0.625rem] text-slate-500">{formatTimestamp(msg.createdAt)}</span>
           </div>
           <MessageContent content={msg.content} />
         </div>
@@ -104,7 +105,7 @@ export default function ThreadPanel({ parentMessageId, onClose }: Props) {
     );
   }
 
-  const parentAuthor = parentMessage ? (usernames[parentMessage.authorId] || "User") : "User";
+  const parentAuthor = parentMessage ? (usernames[parentMessage.authorId] || tr("User")) : tr("User");
   const loading = threadMessages.length === 0 && !parentMessage;
 
   return (
@@ -112,9 +113,9 @@ export default function ThreadPanel({ parentMessageId, onClose }: Props) {
       {/* Header */}
       <div className="flex shrink-0 items-center justify-between border-b border-dark-700 px-4 py-3">
         <div className="min-w-0 flex-1">
-          <h3 className="text-sm font-semibold text-white">Thread</h3>
+          <h3 className="text-sm font-semibold text-white">{tr("Thread")}</h3>
           <p className="truncate text-xs text-slate-500">
-            {parentMessage ? `Started by ${parentAuthor}` : "Loading..."}
+            {parentMessage ? tr("Started by {name}", { name: parentAuthor }) : tr("Loading...")}
           </p>
         </div>
         <button
@@ -132,7 +133,7 @@ export default function ThreadPanel({ parentMessageId, onClose }: Props) {
         <div className="shrink-0 border-b border-dark-700 bg-dark-800/50 px-4 py-3">
           <div className="flex items-baseline gap-2">
             <span className="text-xs font-semibold text-slate-300">{parentAuthor}</span>
-            <span className="text-[10px] text-slate-500">{formatTimestamp(parentMessage.createdAt)}</span>
+            <span className="text-[0.625rem] text-slate-500">{formatTimestamp(parentMessage.createdAt)}</span>
           </div>
           <p className="mt-0.5 line-clamp-3 text-xs text-slate-400">{parentMessage.content}</p>
         </div>
@@ -147,7 +148,7 @@ export default function ThreadPanel({ parentMessageId, onClose }: Props) {
           </div>
         ) : threadMessages.length === 0 ? (
           <div className="flex h-full items-center justify-center">
-            <p className="text-sm text-slate-500">No replies yet. Start the conversation!</p>
+            <p className="text-sm text-slate-500">{tr("No replies yet. Start the conversation!")}</p>
           </div>
         ) : (
           threadMessages.map((msg, i) => renderMessage(msg, i))
@@ -161,7 +162,7 @@ export default function ThreadPanel({ parentMessageId, onClose }: Props) {
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Reply in thread..."
+            placeholder={tr("Reply in thread...")}
             className="flex-1 bg-transparent text-sm text-slate-200 outline-none placeholder:text-slate-500"
             disabled={sending}
           />

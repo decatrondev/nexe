@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../lib/api";
 import { useAuthStore } from "../stores/auth";
+import { errorText, tr } from "../i18n";
 
 type Step = "loading" | "register" | "verify" | "error";
 
@@ -60,7 +61,7 @@ export default function TwitchCallbackPage() {
     const refreshToken = params.get("refreshToken");
 
     if (!accessToken) {
-      setError("No access token received from Twitch login.");
+      setError(tr("No access token received from Twitch login."));
       setStep("error");
       return;
     }
@@ -85,7 +86,7 @@ export default function TwitchCallbackPage() {
         navigate("/", { replace: true });
       })
       .catch((err) => {
-        setError(err instanceof Error ? err.message : "Failed to fetch user info");
+        setError(errorText(err, tr("Failed to fetch user info. Please try again.")));
         setStep("error");
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -108,7 +109,7 @@ export default function TwitchCallbackPage() {
       );
       setStep("verify");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Registration failed");
+      setError(errorText(err, tr("Registration failed")));
     } finally {
       setRegLoading(false);
     }
@@ -126,7 +127,7 @@ export default function TwitchCallbackPage() {
       await login(email.trim(), password);
       navigate("/", { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Verification failed");
+      setError(errorText(err, tr("Verification failed")));
     } finally {
       setRegLoading(false);
     }
@@ -142,7 +143,7 @@ export default function TwitchCallbackPage() {
         setResendCooldown((c) => { if (c <= 1) { clearInterval(interval); return 0; } return c - 1; });
       }, 1000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to resend");
+      setError(errorText(err, tr("Failed to resend")));
     }
   }
 
@@ -156,7 +157,7 @@ export default function TwitchCallbackPage() {
               <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z" />
             </svg>
           </div>
-          <p className="text-sm text-slate-400">Logging in with Twitch...</p>
+          <p className="text-sm text-slate-400">{tr("Logging in with Twitch...")}</p>
           <div className="h-1 w-32 overflow-hidden rounded-full bg-dark-800">
             <div className="h-full w-1/2 animate-pulse rounded-full bg-[#9146FF]" />
           </div>
@@ -171,7 +172,7 @@ export default function TwitchCallbackPage() {
       <div className="flex min-h-screen items-center justify-center bg-dark-900">
         <div className="w-full max-w-md rounded-2xl bg-dark-850 p-8 shadow-2xl">
           <div className="mb-6 text-center">
-            <h1 className="text-2xl font-bold text-slate-100">Login Failed</h1>
+            <h1 className="text-2xl font-bold text-slate-100">{tr("Login Failed")}</h1>
           </div>
           <div className="mb-6 rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
             {error}
@@ -180,7 +181,7 @@ export default function TwitchCallbackPage() {
             onClick={() => navigate("/login", { replace: true })}
             className="w-full rounded-lg bg-nexe-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-nexe-600"
           >
-            Back to Login
+            {tr("Back to Login")}
           </button>
         </div>
       </div>
@@ -193,9 +194,9 @@ export default function TwitchCallbackPage() {
       <div className="flex min-h-screen items-center justify-center bg-dark-900">
         <div className="w-full max-w-md rounded-2xl bg-dark-850 p-8 shadow-2xl">
           <div className="mb-6 text-center">
-            <h1 className="text-2xl font-bold text-slate-100">Verify your email</h1>
+            <h1 className="text-2xl font-bold text-slate-100">{tr("Verify your email")}</h1>
             <p className="mt-2 text-sm text-slate-400">
-              We sent a verification code to <span className="text-slate-200">{email}</span>
+              {tr("We sent a verification code to")} <span className="text-slate-200">{email}</span>
             </p>
           </div>
 
@@ -208,7 +209,7 @@ export default function TwitchCallbackPage() {
           <form onSubmit={handleVerify} className="space-y-4">
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
-                Verification Code
+                {tr("Verification Code")}
               </label>
               <input
                 type="text"
@@ -217,7 +218,7 @@ export default function TwitchCallbackPage() {
                 required
                 maxLength={6}
                 className="w-full rounded-lg border border-dark-700 bg-dark-900 px-4 py-2.5 text-center text-lg tracking-[0.5em] text-slate-200 outline-none transition-colors placeholder:text-slate-500 placeholder:tracking-normal focus:border-nexe-500"
-                placeholder="Enter code"
+                placeholder={tr("Enter code")}
                 autoFocus
               />
             </div>
@@ -227,7 +228,7 @@ export default function TwitchCallbackPage() {
               disabled={regLoading || !code}
               className="w-full rounded-lg bg-nexe-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-nexe-600 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {regLoading ? "Verifying..." : "Verify & Continue"}
+              {regLoading ? tr("Verifying...") : tr("Verify & Continue")}
             </button>
 
             <button
@@ -236,7 +237,7 @@ export default function TwitchCallbackPage() {
               disabled={resendCooldown > 0}
               className="w-full text-center text-sm text-nexe-400 transition-colors hover:text-nexe-300 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend verification code"}
+              {resendCooldown > 0 ? tr("Resend in {n}s", { n: resendCooldown }) : tr("Resend verification code")}
             </button>
           </form>
         </div>
@@ -251,10 +252,10 @@ export default function TwitchCallbackPage() {
         {/* Header */}
         <div className="mb-6 text-center">
           <h1 className="text-2xl font-bold text-slate-100">
-            Welcome to <span className="text-nexe-500">Nexe</span>
+            {tr("Welcome to")}{" "}<span className="text-nexe-500">Nexe</span>
           </h1>
           <p className="mt-2 text-sm text-slate-400">
-            Complete your account to continue with Twitch.
+            {tr("Complete your account to continue with Twitch.")}
           </p>
         </div>
 
@@ -267,7 +268,7 @@ export default function TwitchCallbackPage() {
             <p className="text-sm font-medium text-white">
               {twitchDisplayName || twitchLogin}
             </p>
-            <p className="text-xs text-slate-400">Twitch account will be linked</p>
+            <p className="text-xs text-slate-400">{tr("Twitch account will be linked")}</p>
           </div>
         </div>
 
@@ -282,7 +283,7 @@ export default function TwitchCallbackPage() {
         <form onSubmit={handleRegister} className="space-y-4">
           <div>
             <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
-              Username
+              {tr("Username")}
             </label>
             <input
               type="text"
@@ -290,13 +291,13 @@ export default function TwitchCallbackPage() {
               onChange={(e) => setUsername(e.target.value)}
               required
               className="w-full rounded-lg border border-dark-700 bg-dark-900 px-4 py-2.5 text-sm text-slate-200 outline-none transition-colors placeholder:text-slate-500 focus:border-nexe-500"
-              placeholder="Choose a username"
+              placeholder={tr("Choose a username")}
             />
           </div>
 
           <div>
             <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
-              Email
+              {tr("Email")}
             </label>
             <input
               type="email"
@@ -310,7 +311,7 @@ export default function TwitchCallbackPage() {
 
           <div>
             <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
-              Password
+              {tr("Password")}
             </label>
             <input
               type="password"
@@ -318,7 +319,7 @@ export default function TwitchCallbackPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
               className="w-full rounded-lg border border-dark-700 bg-dark-900 px-4 py-2.5 text-sm text-slate-200 outline-none transition-colors placeholder:text-slate-500 focus:border-nexe-500"
-              placeholder="Create a password"
+              placeholder={tr("Create a password")}
             />
           </div>
 
@@ -327,17 +328,17 @@ export default function TwitchCallbackPage() {
             disabled={regLoading}
             className="w-full rounded-lg bg-nexe-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-nexe-600 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {regLoading ? "Creating account..." : "Create Account"}
+            {regLoading ? tr("Creating account...") : tr("Create Account")}
           </button>
         </form>
 
         <p className="mt-6 text-center text-sm text-slate-400">
-          Already have an account?{" "}
+          {tr("Already have an account?")}{" "}
           <a
             href="/login"
             className="font-medium text-nexe-400 transition-colors hover:text-nexe-300"
           >
-            Log In
+            {tr("Log In")}
           </a>
         </p>
       </div>

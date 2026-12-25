@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from "react";
 import { useGuildStore } from "../stores/guild";
 import { Modal, ModalTitle, ModalFooter, Button, Input, Alert } from "@nexe/ui";
+import { errorText, tr } from "../i18n";
 
 interface CreateChannelModalProps {
   defaultCategoryId?: string;
@@ -10,16 +11,16 @@ interface CreateChannelModalProps {
 const channelTypes = [
   {
     value: "text",
-    label: "Text",
-    description: "Send messages, images, and links",
+    label: tr("Text"),
+    description: tr("Send messages, images, and links"),
     icon: (
       <span className="text-2xl leading-none text-slate-400">#</span>
     ),
   },
   {
     value: "voice",
-    label: "Voice",
-    description: "Talk with voice and video",
+    label: tr("Voice"),
+    description: tr("Talk with voice and video"),
     icon: (
       <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current text-slate-400">
         <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-3.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
@@ -28,8 +29,8 @@ const channelTypes = [
   },
   {
     value: "announcements",
-    label: "Announcements",
-    description: "Important updates from admins",
+    label: tr("Announcements"),
+    description: tr("Important updates from admins"),
     icon: (
       <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current text-slate-400">
         <path d="M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1l5 3V6L5 9H4zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z" />
@@ -38,8 +39,8 @@ const channelTypes = [
   },
   {
     value: "rules",
-    label: "Rules",
-    description: "Server rules and guidelines",
+    label: tr("Rules"),
+    description: tr("Server rules and guidelines"),
     icon: (
       <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current text-slate-400">
         <path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zM6 20V4h7v5h5v11H6zm2-6h8v2H8v-2zm0-4h8v2H8v-2zm0 8h5v2H8v-2z" />
@@ -76,7 +77,7 @@ export default function CreateChannelModal({
       onClose();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Failed to create channel",
+        errorText(err, tr("Failed to create channel")),
       );
     } finally {
       setLoading(false);
@@ -85,7 +86,7 @@ export default function CreateChannelModal({
 
   return (
     <Modal open onClose={onClose}>
-      <ModalTitle>Create Channel</ModalTitle>
+      <ModalTitle>{tr("Create Channel")}</ModalTitle>
 
       {error && (
         <Alert variant="error" className="mb-4">{error}</Alert>
@@ -95,7 +96,7 @@ export default function CreateChannelModal({
         {/* Channel Type */}
         <div>
           <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-400">
-            Channel Type
+            {tr("Channel Type")}
           </label>
           <div className="space-y-1.5">
             {channelTypes.map((ct) => (
@@ -132,7 +133,7 @@ export default function CreateChannelModal({
 
         {/* Channel Name */}
         <Input
-          label="Channel Name"
+          label={tr("Channel Name")}
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -145,14 +146,14 @@ export default function CreateChannelModal({
         {categories.length > 0 && (
           <div>
             <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400">
-              Category
+              {tr("Category")}
             </label>
             <select
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
               className="w-full rounded-lg border border-dark-600 bg-dark-700 px-3 py-2 text-sm text-slate-200 outline-none transition-colors focus:border-nexe-500"
             >
-              <option value="">No category</option>
+              <option value="">{tr("No category")}</option>
               {categories
                 .sort((a, b) => a.position - b.position)
                 .map((c) => (
@@ -164,10 +165,10 @@ export default function CreateChannelModal({
 
         <ModalFooter>
           <Button variant="secondary" type="button" onClick={onClose} fullWidth>
-            Cancel
+            {tr("Cancel")}
           </Button>
           <Button type="submit" loading={loading} disabled={!name.trim()} fullWidth>
-            Create Channel
+            {tr("Create Channel")}
           </Button>
         </ModalFooter>
       </form>

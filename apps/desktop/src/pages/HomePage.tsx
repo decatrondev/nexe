@@ -15,6 +15,7 @@ import DMSidebar from "../components/DMSidebar";
 import DMChat from "../components/DMChat";
 import DMRequestsPage from "../components/DMRequestsPage";
 import ActiveNowPanel from "../components/ActiveNowPanel";
+import { uiScale } from "../lib/appearance";
 import DiscoveryPage from "../components/DiscoveryPage";
 import { useGuildStore } from "../stores/guild";
 import { useAuthStore } from "../stores/auth";
@@ -24,6 +25,7 @@ import { useDMStore } from "../stores/dm";
 import { nexeWS } from "../lib/websocket";
 import { API_URL } from "../lib/config";
 import { api, type Message, type VoiceState, type AppNotification, type Relationship, type DMChannel, type DMMessage } from "../lib/api";
+import { tr } from "../i18n";
 
 function hexToRgb(hex: string): string {
   const h = hex.replace("#", "");
@@ -79,17 +81,16 @@ function WelcomeScreen({ onCreateServer }: { onCreateServer: () => void }) {
     <div className="flex min-w-0 flex-1 flex-col items-center justify-center bg-dark-850">
       <div className="text-center max-w-md">
         <h1 className="text-3xl font-bold text-slate-100">
-          Welcome to <span className="text-nexe-500">Nexe</span>
+          {tr("Welcome to")}{" "}<span className="text-nexe-500">Nexe</span>
         </h1>
         <p className="mt-4 text-sm text-slate-400 leading-relaxed">
-          You don&apos;t have any servers yet. Create your first server to start
-          chatting with friends and communities.
+          {tr("You don't have any servers yet. Create your first server to start chatting with friends and communities.")}
         </p>
         <button
           onClick={onCreateServer}
           className="mt-6 rounded-lg bg-nexe-500 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-nexe-600"
         >
-          Create Your First Server
+          {tr("Create Your First Server")}
         </button>
       </div>
     </div>
@@ -180,7 +181,7 @@ export default function HomePage() {
 
   const handleChannelResize = useCallback((delta: number) => {
     setChannelWidth((w) => {
-      const next = Math.max(180, Math.min(400, w + delta));
+      const next = Math.max(180, Math.min(400, w + delta / uiScale()));
       localStorage.setItem("nexe:channelWidth", String(next));
       return next;
     });
@@ -188,7 +189,7 @@ export default function HomePage() {
 
   const handleMemberResize = useCallback((delta: number) => {
     setMemberWidth((w) => {
-      const next = Math.max(180, Math.min(400, w + delta));
+      const next = Math.max(180, Math.min(400, w + delta / uiScale()));
       localStorage.setItem("nexe:memberWidth", String(next));
       return next;
     });
@@ -509,9 +510,9 @@ export default function HomePage() {
           const rels = useRelationshipStore.getState().relationships;
           const isFriend = rels.some((r) => r.type === "friend" && (r.userId === d.userId || r.targetId === d.userId));
           if (isFriend) {
-            const friendName = useGuildStore.getState().usernames[d.userId] || "A friend";
+            const friendName = useGuildStore.getState().usernames[d.userId] || tr("A friend");
             try {
-              new Notification(`${friendName} is now online`, { silent: true });
+              new Notification(tr("{name} is now online", { name: friendName }), { silent: true });
             } catch { /* permission not granted */ }
           }
         }
@@ -528,10 +529,10 @@ export default function HomePage() {
 
             // Desktop notification for stream going live
             if (Notification.permission === "granted" && localStorage.getItem("nexe:notif:streamLive") === "true") {
-              const streamerName = s.usernames[d.userId] || "Someone";
+              const streamerName = s.usernames[d.userId] || tr("Someone");
               const guildName = s.guilds.find((g) => g.id === d.guildId)?.name || "";
-              new Notification(`${streamerName} is now live!`, {
-                body: d.title ? `${d.title}${d.game ? ` — ${d.game}` : ""}` : `Streaming${guildName ? ` in ${guildName}` : ""}`,
+              new Notification(tr("{name} is now live!", { name: streamerName }), {
+                body: d.title ? `${d.title}${d.game ? ` — ${d.game}` : ""}` : guildName ? tr("Streaming in {guild}", { guild: guildName }) : tr("Streaming"),
                 tag: `stream-live-${d.userId}`,
               });
             }
@@ -604,7 +605,7 @@ export default function HomePage() {
         // Desktop notification for DMs (when not viewing the channel)
         const dmState = useDMStore.getState();
         if (dmMsg.channelId !== dmState.activeChannelId) {
-          const authorName = useGuildStore.getState().usernames[dmMsg.authorId] || "Someone";
+          const authorName = useGuildStore.getState().usernames[dmMsg.authorId] || tr("Someone");
           try {
             new Notification(`${authorName}`, {
               body: dmMsg.content.length > 100 ? dmMsg.content.slice(0, 100) + "..." : dmMsg.content,
@@ -768,13 +769,13 @@ export default function HomePage() {
         </>
       ) : (
         <>
-          <div className="flex h-full shrink-0" style={{ width: channelWidth }}>
+          <div className="flex h-full shrink-0" style={{ width: `${channelWidth / 16}rem` }}>
             <ChannelList />
             <ResizeHandle side="left" onResize={handleChannelResize} />
           </div>
           <VoiceViewOrChat showMembers={showMembers} onToggleMembers={toggleMembers} />
           {showMembers && !isInVoiceView && (
-            <div className="flex h-full shrink-0" style={{ width: memberWidth }}>
+            <div className="flex h-full shrink-0" style={{ width: `${memberWidth / 16}rem` }}>
               <ResizeHandle side="right" onResize={handleMemberResize} />
               <MemberList />
             </div>

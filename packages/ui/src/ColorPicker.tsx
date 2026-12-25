@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { uiLabels } from "./labels";
 
 // ── Default preset colors (Discord-inspired) ───────────
 
@@ -67,7 +68,7 @@ function ColorPicker({
                 : "border-slate-500 text-slate-400 hover:border-slate-400"
             }`}
             style={!presets.includes(value) ? { backgroundColor: value } : undefined}
-            title="Custom color"
+            title={uiLabels.customColor}
           >
             {presets.includes(value) && (
               <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">

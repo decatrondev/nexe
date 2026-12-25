@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { tr } from "../i18n";
 
 /** Height of the bar in px; index.css reserves the same space on Linux. */
 export const TITLE_BAR_HEIGHT = 32;
@@ -72,15 +73,15 @@ export default function TitleBar() {
         <img src="/favicon.png" alt="" className="pointer-events-none h-4 w-4" draggable={false} />
         <span className="pointer-events-none text-xs font-medium text-slate-300">Nexe</span>
       </div>
-      <Button label="Minimize" onClick={() => void win.minimize()}>
+      <Button label={tr("Minimize")} onClick={() => void win.minimize()}>
         <path d="M5 11h14v2H5z" />
       </Button>
-      <Button label={maximized ? "Restore" : "Maximize"} onClick={() => void win.toggleMaximize()}>
+      <Button label={maximized ? tr("Restore") : tr("Maximize")} onClick={() => void win.toggleMaximize()}>
         {maximized
           ? <path d="M8 4h12v12h-3v-2h1V6H10v1H8V4zm-4 4h12v12H4V8zm2 2v8h8v-8H6z" />
           : <path d="M5 5h14v14H5V5zm2 2v10h10V7H7z" />}
       </Button>
-      <Button label="Close" danger onClick={() => void win.close()}>
+      <Button label={tr("Close")} danger onClick={() => void win.close()}>
         <path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6 6.4 5z" />
       </Button>
     </div>

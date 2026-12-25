@@ -4,7 +4,7 @@
 //   infra/scripts/lab.sh start
 //   (cd apps/desktop && VITE_NEXE_API_URL=http://127.0.0.1:13037 VITE_NEXE_WS_URL=ws://127.0.0.1:18090/ws \
 //      npx vite build --outDir ../../target/lab/app --emptyOutDir)
-//   node tests/ui/shots.mjs [carpeta]
+//   node tests/ui/shots.mjs [carpeta]        SIZES=hd,4k LANGS=es,en ONLY=ajustes limitan qué se captura
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
@@ -70,81 +70,179 @@ for (const [name, state] of cast) {
   if (state === "live")
     redis("HSET", `nexe:presence:${p.id}`, "streamingLive", "true", "streamTitle", "Noche de juegos con la comunidad, ¡pasen!", "streamGame", "The Legend of Zelda: Tears of the Kingdom", "streamViewers", "1234", "streamStartedAt", new Date(Date.now() - 5e6).toISOString());
   if (["caro", "fede"].includes(name)) await call(me, "PUT", `/guilds/${guild.id}/members/${p.id}/roles/${role.id}`);
-  if (name === "ana") await call(p, "POST", `/channels/${text.id}/messages`, { content: "¡Hola a todos! ¿Listos para el directo de hoy?" });
+  if (name === "ana") await call(p, "POST", `/channels/${text.id}/messages`, { content: "¡Hola a todos! ¿Listos para el directo de hoy? Este mensaje es largo a propósito, para ver cómo se reparte el texto en varias líneas cuando la ventana es estrecha y si algo se sale de su sitio." });
 }
 
-await call(me, "POST", "/dm-channels", { targetId: friends.ana });
+const dm = await call(me, "POST", "/dm-channels", { targetId: friends.ana });
+await call(me, "POST", `/dm-channels/${dm.id}/messages`, { content: "¿Vienes al directo?" });
+const mine = await call(me, "POST", `/channels/${text.id}/messages`, { content: "**Empezamos** a las 20:00 en https://example.com :LUL:" });
+await call(me, "PUT", `/messages/${mine.id}/reactions/${encodeURIComponent("🎉")}`).catch(() => {});
+const asks = await person("julia");
+await call(asks, "POST", "/relationships", { targetUsername: me.username, type: "pending" });
+const banned = await person("spammer");
+await call(banned, "POST", `/invites/${invite.code}/use`);
+await call(me, "POST", `/guilds/${guild.id}/bans`, { targetId: banned.id, reason: "Publicidad repetida" });
 
 // --- Capturas ---
+const es = JSON.parse(readFileSync(join(root, "apps/desktop/src/i18n/es.json"), "utf8"));
 const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".wasm": "application/wasm", ".json": "application/json" };
 const sizes = { minimo: [940, 560], hd: [1280, 720], fhd: [1920, 1080], "2k": [2560, 1440], "4k": [3840, 2160] };
-const only = process.env.SIZES?.split(",");
+const pick = (env, all) => (env ? all.filter((x) => env.split(",").includes(x)) : all);
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ["--no-sandbox", "--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessRespectPreflightResults,BlockInsecurePrivateNetworkRequests"] });
-const problems = [];
-async function open([width, height], tag) {
-  const ctx = await browser.newContext({ viewport: { width, height }, permissions: [] });
+const problems = new Set();
+
+async function open([width, height], lang, tag, session) {
+  const ctx = await browser.newContext({ viewport: { width, height }, permissions: [], locale: lang === "es" ? "es-PE" : "en-US" });
   await ctx.route(`${ORIGIN}/**`, (r) => {
     let file = join(app, new URL(r.request().url()).pathname);
     if (!extname(file) || !existsSync(file)) file = join(app, "index.html");
     return r.fulfill({ body: readFileSync(file), contentType: mime[extname(file)] ?? "application/octet-stream" });
   });
-  await ctx.addInitScript((s) => {
+  await ctx.addInitScript(([s, l]) => {
+    localStorage.setItem("nexe:lang", l);
+    if (!s) return;
     localStorage.setItem("token", s.accessToken);
     localStorage.setItem("refreshToken", s.refreshToken);
     localStorage.setItem("user", JSON.stringify(s.user));
-  }, me.session);
+  }, [session, lang]);
   const page = await ctx.newPage();
-  page.on("pageerror", (e) => problems.push(`${tag}: ${e.message}`));
-  page.on("requestfailed", (r) => problems.push(`${tag}: falló ${r.method()} ${r.url().split("?")[0]} ${r.failure()?.errorText}`));
-  page.on("response", (r) => r.status() >= 400 && r.url().startsWith(API) && problems.push(`${tag}: ${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`));
-  await page.goto(ORIGIN);
+  page.setDefaultTimeout(6000);
+  page.on("pageerror", (e) => problems.add(`${tag}: ${e.message}`));
+  page.on("requestfailed", (r) => r.url().startsWith(API) && r.failure()?.errorText !== "net::ERR_ABORTED" && problems.add(`${tag}: falló ${r.method()} ${new URL(r.url()).pathname} ${r.failure()?.errorText}`));
+  page.on("response", (r) => r.status() >= 400 && r.url().startsWith(API) && problems.add(`${tag}: ${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`));
   return page;
 }
-for (const [tag, size] of Object.entries(sizes)) {
-  if (only && !only.includes(tag)) continue;
-  const page = await open(size, tag);
-  const shot = async (n) => { await page.waitForTimeout(350); await page.screenshot({ path: join(out, `${tag}-${n}.png`) }); };
-  const step = async (n, f) => { try { await f(); await shot(n); } catch (e) { problems.push(`${tag} ${n}: ${e.message.split("\n")[0]}`); await shot(`${n}-fallo`); } };
-  page.setDefaultTimeout(4000);
-  await page.waitForTimeout(1500);
+
+/** Lo que se ve mal sin que nadie lo mire: texto cortado, controles fuera de la ventana, botones partidos. */
+const inspect = () => {
+  const bad = [];
+  const top = [...document.querySelectorAll(".fixed.inset-0, .z-modal")].filter((e) => e.offsetParent !== null || getComputedStyle(e).position === "fixed").pop() ?? document.body;
+  if (document.documentElement.scrollWidth > innerWidth + 1) bad.push("desplazamiento horizontal de la página");
+  for (const e of top.querySelectorAll("*")) {
+    const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    const button = e.tagName === "BUTTON";
+    if (!own && !button) continue;
+    const st = getComputedStyle(e), r = e.getBoundingClientRect();
+    if (!r.width || !r.height || st.visibility === "hidden" || st.opacity === "0") continue;
+    const text = e.innerText?.trim().replace(/\s+/g, " ").slice(0, 45);
+    if (!text) continue;
+    if (e.scrollWidth > e.clientWidth + 1 && st.overflowX !== "visible" && st.textOverflow !== "ellipsis" && st.overflowX !== "auto" && e.clientWidth) bad.push(`texto cortado: «${text}»`);
+    const clipped = e.closest(".truncate") ; if (!clipped && (r.right > innerWidth + 1 || r.left < -1)) bad.push(`fuera de la ventana: «${text}»`);
+    if (button && r.height > 0) {
+      const range = document.createRange(); range.selectNodeContents(e);
+      const tall = parseFloat(st.lineHeight) || parseFloat(st.fontSize) * 1.5;
+      const solo = e.children.length === 0;
+      if (solo && range.getBoundingClientRect().height > tall * 1.6) bad.push(`botón en varias líneas: «${text}»`);
+    }
+  }
+  return [...new Set(bad)];
+};
+
+async function scenes(size, lang, tag) {
+  const t = (k) => (lang === "es" ? es[k] ?? k : k);
+  let page;
+  const shot = async (n) => {
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: join(out, `${tag}-${n}.png`) });
+    for (const b of await page.evaluate(inspect)) problems.add(`${tag} ${n}: ${b}`);
+  };
+  const step = async (n, f) => {
+    if (process.env.ONLY && !n.startsWith(process.env.ONLY) && !/^(servidor|inicio)$/.test(n)) return;
+    try { await f(); await shot(n); } catch (e) { problems.add(`${tag} ${n}: ${e.message.split("\n")[0]}`); await shot(`${n}-fallo`); }
+  };
+  const title = (k) => page.getByTitle(t(k), { exact: true }).or(page.getByLabel(t(k), { exact: true })).first();
+  const button = (k) => page.getByRole("button", { name: t(k), exact: true });
+  const esc = async () => { await page.keyboard.press("Escape"); await page.waitForTimeout(150); };
+
+  // Sin sesión
+  page = await open(size, lang, tag, null);
+  await step("acceso", () => page.goto(`${ORIGIN}/login`));
+  await step("registro", () => page.goto(`${ORIGIN}/register`));
+  await step("recuperar", () => page.goto(`${ORIGIN}/forgot-password`));
+  await page.context().close();
+
+  // Con sesión
+  page = await open(size, lang, tag, me.session);
+  await page.goto(ORIGIN);
+  await page.waitForTimeout(1300);
   await shot("inicio");
-  await step("servidor", async () => { await page.getByText("C", { exact: true }).first().click(); await page.waitForTimeout(900); });
-  await step("menu-estado", () => page.getByTitle("Change status").click());
-  await step("menu-duracion", () => page.getByRole("button", { name: "Do Not Disturb", exact: true }).click());
-  await step("invisible", async () => {
-    await page.getByRole("button", { name: "Clear after" }).click();
-    await page.getByRole("button", { name: "Invisible", exact: true }).click();
-    await page.getByRole("button", { name: "1 hour", exact: true }).click();
-    await page.waitForTimeout(700);
-  });
+  await step("amigos-todos", () => button("All").first().click());
+  await step("amigos-pendientes", () => page.getByRole("button", { name: new RegExp(`^${t("Pending")}`) }).first().click());
+  await step("amigos-bloqueados", () => page.getByRole("button", { name: new RegExp(`^${t("Blocked")}`) }).first().click());
+  await step("amigos-agregar", () => button("Add Friend").first().click());
+  await step("grupo-nuevo", () => title("Create Group DM").click());
+  await esc(); await page.mouse.click(size[0] - 5, size[1] - 5);
+  await step("directo", async () => { await page.getByText(`ana_${run}`).first().click(); await page.waitForTimeout(500); });
+  await step("explorar", async () => { await title("Explore Public Servers").click(); await page.waitForTimeout(600); });
+  await step("crear-servidor", () => title("Create a server").click());
+  await esc(); await button("Cancel").click({ timeout: 500 }).catch(() => {});
+  await step("entrar-servidor", () => title("Join a server").click());
+  await esc(); await button("Cancel").click({ timeout: 500 }).catch(() => {});
+  await step("servidor", async () => { await page.getByLabel("Comunidad de prueba").first().click(); await page.waitForTimeout(900); });
+  await step("mensaje-menu", () => page.getByText("¡Hola a todos!").first().click({ button: "right" }));
+  await esc(); await page.mouse.click(size[0] / 2, 5);
+  await step("emojis", () => title("Emoji").click());
+  await esc(); await page.mouse.click(size[0] / 2, 5);
+  await step("fijados", () => title("Pinned Messages").click());
+  await title("Pinned Messages").click({ timeout: 500 }).catch(() => {});
+  await step("buscar", async () => { await title("Search").click(); await page.keyboard.type("directo"); await page.keyboard.press("Enter"); await page.waitForTimeout(700); });
+  await esc(); await title("Search").click({ timeout: 500 }).catch(() => {});
+  await step("notificaciones", () => title("Notifications").click());
+  await esc();
+  await step("invitar", async () => { await title("Invite people").click(); await page.waitForTimeout(300); });
+  await esc(); await button("Close").click({ timeout: 500 }).catch(() => {});
+  await step("crear-canal", () => title("Create channel").click());
+  await esc(); await button("Cancel").click({ timeout: 500 }).catch(() => {});
+  await step("menu-estado", () => title("Change status").click());
+  await step("menu-duracion", () => button("Do Not Disturb").click());
+  await esc(); await page.mouse.click(size[0] / 2, 5);
   await step("perfil-corto", () => page.getByTitle(`fede_${run}`).click());
-  await step("perfil-completo", () => page.getByRole("button", { name: "View Full Profile" }).click());
-  await step("perfil-desconectado", async () => {
-    await page.keyboard.press("Escape");
-    await page.mouse.click(size[0] / 2, 5);
-    await page.getByTitle(`elena_${run}`).click();
-  });
-  const cut = await page.evaluate(() => { const r = document.querySelector(".shadow-popover")?.getBoundingClientRect(); return !r || r.bottom > innerHeight || r.right > innerWidth; });
-  if (cut) problems.push(`${tag}: la tarjeta de perfil se corta`);
+  const cut = await page.evaluate(() => { const r = document.querySelector(".shadow-popover")?.getBoundingClientRect(); return r && (r.bottom > innerHeight || r.right > innerWidth); });
+  if (cut) problems.add(`${tag}: la tarjeta de perfil se corta`);
+  await step("perfil-completo", () => button("View Full Profile").click());
+  await esc(); await page.mouse.click(size[0] / 2, 5);
   // Las filas de la lista de miembros no deben encimarse al cambiar de grupo.
   const overlaps = await page.evaluate(() => {
     const rows = [...document.querySelectorAll('div.absolute[style*="translateY"]')].map((e) => ({ top: e.getBoundingClientRect().top, bottom: e.getBoundingClientRect().top + e.firstElementChild.getBoundingClientRect().height, text: e.innerText.split("\n")[0] })).sort((a, b) => a.top - b.top);
     return rows.flatMap((r, i) => (rows[i + 1] && r.bottom > rows[i + 1].top + 1 ? [`${r.text} / ${rows[i + 1].text}`] : []));
   });
-  if (overlaps.length) problems.push(`${tag}: filas encimadas: ${overlaps.join(", ")}`);
-  await call(me, "PATCH", "/users/@me/presence", { status: "online" });
-  await step("directo", async () => {
-    await page.keyboard.press("Escape");
-    await page.mouse.click(size[0] / 2, 5);
-    await page.getByText("Comunidad de prueba").first().waitFor();
-    await page.locator("button").first().click();
-    await page.getByText(`ana_${run}`).first().click();
-    await page.waitForTimeout(500);
-    await page.keyboard.type("Hola");
+  if (overlaps.length) problems.add(`${tag}: filas encimadas: ${overlaps.join(", ")}`);
+
+  await step("ajustes-cuenta", () => title("User Settings").click());
+  for (const [n, k] of [["perfil", "Profiles"], ["seguridad", "Security"], ["privacidad", "Privacy"], ["datos", "Data & Privacy"], ["avisos", "Notifications"], ["voz", "Voice & Video"], ["apariencia", "Appearance"]])
+    await step(`ajustes-${n}`, async () => {
+      await button(k).last().click();
+      await page.waitForTimeout(250);
+      await shot(`ajustes-${n}-1`);
+      await page.evaluate(() => { const box = [...document.querySelectorAll(".fixed .overflow-y-auto, .fixed [class*=overflow-y]")].sort((a, b) => b.clientHeight * b.clientWidth - a.clientHeight * a.clientWidth)[0]; box?.scrollTo(0, 1e6); });
+    });
+  await esc(); await title("Close (Esc)").click({ timeout: 500 }).catch(() => {});
+  // Cada ajuste de Apariencia tiene que cambiar el chat de verdad.
+  const look = (values) => page.evaluate((v) => {
+    for (const [k, x] of Object.entries(v)) localStorage.setItem(`nexe:${k}`, x);
+    dispatchEvent(new CustomEvent("nexe:appearance-change"));
+    const q = (s) => document.querySelector(s), shown = (s) => !!q(s) && getComputedStyle(q(s)).display !== "none";
+    const base = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
+    return { letra: Math.round(parseFloat(getComputedStyle(q(".chat-text")).fontSize) / base), avatares: shown(".chat-avatar"), enlaces: shown(".link-preview"), alto: q(".chat-row").getBoundingClientRect().height };
+  }, values);
+  await step("apariencia-compacta", async () => {
+    const before = await look({});
+    const after = await look({ chatFontSize: "20", showAvatars: "false", showLinkPreviews: "false" });
+    const tight = await look({ chatFontSize: "14", compactMode: "true", showAvatars: "true" });
+    if (before.letra !== 14 || after.letra !== 20) problems.add(`${tag}: el tamaño del texto no se aplica (${before.letra} → ${after.letra})`);
+    if (!before.avatares || after.avatares) problems.add(`${tag}: «Mostrar avatares» no se aplica`);
+    if (!before.enlaces || after.enlaces) problems.add(`${tag}: «Vista previa de enlaces» no se aplica`);
+    if (tight.alto >= before.alto) problems.add(`${tag}: el modo compacto no se aplica`);
   });
-  const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
-  if (wide) problems.push(`${tag}: hay desplazamiento horizontal`);
+  await look({ chatFontSize: "14", compactMode: "false", showAvatars: "true", showLinkPreviews: "true" }).catch(() => {});
+  await step("servidor-general", () => title("Server settings").click());
+  for (const [n, k] of [["canales", "Channels"], ["roles", "Roles"], ["baneos", "Bans"], ["registro", "Audit Log"], ["automod", "Automod"], ["twitch", "Twitch"], ["peligro", "Danger Zone"]])
+    await step(`servidor-${n}`, async () => { await button(k).last().click(); await page.waitForTimeout(350); });
+  await step("servidor-confirmar", () => button("Delete Server").last().click());
   await page.context().close();
 }
+
+const jobs = pick(process.env.SIZES, Object.keys(sizes)).flatMap((s) => pick(process.env.LANGS, ["es", "en"]).map((l) => [s, l]));
+await Promise.all(jobs.map(([s, l]) => scenes(sizes[s], l, `${s}-${l}`)));
 await browser.close();
-console.log(problems.length ? `avisos:\n${[...new Set(problems)].join("\n")}` : "sin errores");
+console.log(problems.size ? `avisos:\n${[...problems].join("\n")}` : "sin errores");

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, useMemo } from "react";
 import { api } from "../lib/api";
 import { useGuildStore } from "../stores/guild";
 import { useAuthStore } from "../stores/auth";
+import { uiScale } from "../lib/appearance";
+import { tr } from "../i18n";
 
 interface EmotePickerProps {
   x: number;
@@ -84,16 +86,16 @@ export async function loadGuildEmotes(guildId: string, guildName?: string) {
     ];
 
     const secs: EmoteSection[] = [
-      { id: "recent", label: "Recently Used", icon: "🕐", emotes: getRecent() },
+      { id: "recent", label: tr("Recently Used"), icon: "🕐", emotes: getRecent() },
     ];
     const name = guildName || "Channel";
     if (data.twitch?.length) secs.push({ id: "twitch", label: `${name} — Twitch`, icon: "📺", emotes: allEmotes.filter((e) => e.source === "twitch") });
     if (data.seventv?.length) secs.push({ id: "seventv", label: `${name} — 7TV`, icon: "7️⃣", emotes: allEmotes.filter((e) => e.source === "seventv") });
     if (data.bttv?.length) secs.push({ id: "bttv", label: `${name} — BTTV`, icon: "🅱️", emotes: allEmotes.filter((e) => e.source === "bttv") });
     if (data.ffz?.length) secs.push({ id: "ffz", label: `${name} — FFZ`, icon: "😎", emotes: allEmotes.filter((e) => e.source === "ffz") });
-    if (data.twitchGlobal?.length) secs.push({ id: "twitch_global", label: "Twitch Global", icon: "🌐", emotes: allEmotes.filter((e) => e.source === "twitch_global") });
-    if (data.seventvGlobal?.length) secs.push({ id: "seventv_global", label: "7TV Global", icon: "7️⃣", emotes: allEmotes.filter((e) => e.source === "seventv_global") });
-    if (data.bttvGlobal?.length) secs.push({ id: "bttv_global", label: "BTTV Global", icon: "🅱️", emotes: allEmotes.filter((e) => e.source === "bttv_global") });
+    if (data.twitchGlobal?.length) secs.push({ id: "twitch_global", label: tr("Twitch Global"), icon: "🌐", emotes: allEmotes.filter((e) => e.source === "twitch_global") });
+    if (data.seventvGlobal?.length) secs.push({ id: "seventv_global", label: tr("7TV Global"), icon: "7️⃣", emotes: allEmotes.filter((e) => e.source === "seventv_global") });
+    if (data.bttvGlobal?.length) secs.push({ id: "bttv_global", label: tr("BTTV Global"), icon: "🅱️", emotes: allEmotes.filter((e) => e.source === "bttv_global") });
     secs.push({ id: "emoji", label: "Emoji", icon: "😀", emotes: UNICODE_EMOJIS.map((e) => ({ name: e, url: "", source: "emoji" })) });
 
     emoteCache.set(guildId, { data: secs, ts: Date.now() });
@@ -121,7 +123,7 @@ export default function EmotePicker({ x, y, onSelect, onClose }: EmotePickerProp
   // Position
   const [pos, setPos] = useState({ left: x, top: y });
   useEffect(() => {
-    const W = 380, H = 440;
+    const W = 380 * uiScale(), H = 440 * uiScale();
     let left = x, top = y - H;
     if (left + W > window.innerWidth) left = window.innerWidth - W - 8;
     if (top < 8) top = y + 24;
@@ -141,7 +143,7 @@ export default function EmotePicker({ x, y, onSelect, onClose }: EmotePickerProp
   // Build sections from ALL guilds' cached emotes
   useEffect(() => {
     const secs: EmoteSection[] = [
-      { id: "recent", label: "Recently Used", icon: "🕐", emotes: getRecent() },
+      { id: "recent", label: tr("Recently Used"), icon: "🕐", emotes: getRecent() },
     ];
 
     const isPremium = userTier === "nexe" || userTier === "nexe_plus";
@@ -240,8 +242,8 @@ export default function EmotePicker({ x, y, onSelect, onClose }: EmotePickerProp
   return (
     <div
       ref={pickerRef}
-      className="fixed z-modal flex w-[380px] flex-col overflow-hidden rounded-xl border border-dark-700 bg-dark-900 shadow-2xl animate-scale-in"
-      style={{ left: pos.left, top: pos.top, height: 440 }}
+      className="fixed z-modal flex w-[23.75rem] flex-col overflow-hidden rounded-xl border border-dark-700 bg-dark-900 shadow-2xl animate-scale-in"
+      style={{ left: pos.left, top: pos.top, height: "27.5rem" }}
     >
       {/* Search */}
       <div className="shrink-0 border-b border-dark-700 px-3 py-2">
@@ -253,7 +255,7 @@ export default function EmotePicker({ x, y, onSelect, onClose }: EmotePickerProp
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search emotes..."
+            placeholder={tr("Search emotes...")}
             className="flex-1 bg-transparent text-sm text-slate-200 outline-none placeholder:text-slate-500"
             autoFocus
           />
@@ -274,13 +276,13 @@ export default function EmotePicker({ x, y, onSelect, onClose }: EmotePickerProp
             <div className="h-6 w-6 animate-spin rounded-full border-2 border-nexe-500 border-t-transparent" />
           </div>
         ) : filtered.length === 0 ? (
-          <p className="py-8 text-center text-sm text-slate-500">No emotes found</p>
+          <p className="py-8 text-center text-sm text-slate-500">{tr("No emotes found")}</p>
         ) : (
-          filtered.map((section) => (
+          filtered.filter((s) => s.emotes.length > 0).map((section) => (
             <div key={section.id} id={`emote-section-${section.id}`} className="mb-2">
-              <p className="sticky top-0 z-10 bg-dark-900 px-1 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              <p className="sticky top-0 z-10 bg-dark-900 px-1 py-1.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-slate-500">
                 {section.icon} {section.label}
-                <span className="ml-1 text-slate-600">({section.emotes.length})</span>
+                <span className="ml-1 text-slate-500">({section.emotes.length})</span>
               </p>
               <div className="grid grid-cols-8 gap-0.5">
                 {section.emotes.map((emote, i) => (

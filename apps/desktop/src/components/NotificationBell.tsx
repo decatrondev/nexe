@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, type AppNotification } from "../lib/api";
 import { useGuildStore } from "../stores/guild";
+import { tr } from "../i18n";
 
 export default function NotificationBell() {
   const [unreadCount, setUnreadCount] = useState(0);
@@ -40,11 +41,16 @@ export default function NotificationBell() {
         api.getProfile(notif.authorId).then((p) => {
           if (p) {
             useGuildStore.setState((s) => ({
-              usernames: { ...s.usernames, [notif.authorId!]: p.displayName || p.username || "User" },
+              usernames: { ...s.usernames, [notif.authorId!]: p.displayName || p.username || tr("User") },
             }));
           }
         }).catch(() => {});
       }
+
+      const quiet =
+        (notif.type === "reply" && localStorage.getItem("nexe:notif:replies") === "false") ||
+        (["mention", "role_mention", "everyone"].includes(notif.type) && localStorage.getItem("nexe:notif:mentions") === "false");
+      if (quiet) return;
 
       // Play notification sound (if enabled — off by default)
       if (localStorage.getItem("nexe:notif:sound") === "true") {
@@ -54,9 +60,9 @@ export default function NotificationBell() {
 
       // Desktop notification (if enabled — off by default)
       if (Notification.permission === "granted" && localStorage.getItem("nexe:notif:desktop") === "true") {
-        const authorName = usernames[notif.authorId || ""] || "Someone";
-        const guildName = guilds.find((g) => g.id === notif.guildId)?.name || "Server";
-        new Notification(`${authorName} in ${guildName}`, {
+        const authorName = usernames[notif.authorId || ""] || tr("Someone");
+        const guildName = guilds.find((g) => g.id === notif.guildId)?.name || tr("Server");
+        new Notification(tr("{name} in {guild}", { name: authorName, guild: guildName }), {
           body: notif.content,
           tag: notif.id,
         });
@@ -98,7 +104,7 @@ export default function NotificationBell() {
           api.getProfile(id).then((p) => {
             if (p) {
               useGuildStore.setState((s) => ({
-                usernames: { ...s.usernames, [id]: p.displayName || p.username || "User" },
+                usernames: { ...s.usernames, [id]: p.displayName || p.username || tr("User") },
               }));
             }
           }).catch(() => {});
@@ -158,13 +164,13 @@ export default function NotificationBell() {
       <button
         onClick={togglePanel}
         className="relative flex h-7 w-7 items-center justify-center rounded text-slate-400 transition-colors hover:text-slate-200"
-        title="Notifications"
+        title={tr("Notifications")}
       >
         <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
           <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
         </svg>
         {unreadCount > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-red-500 px-0.5 text-[9px] font-bold text-white">
+          <span className="absolute -right-1 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-red-500 px-0.5 text-[0.5625rem] font-bold text-white">
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         )}
@@ -187,9 +193,9 @@ export default function NotificationBell() {
                 <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current text-nexe-400">
                   <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
                 </svg>
-                <h3 className="text-sm font-semibold text-slate-100">Notifications</h3>
+                <h3 className="text-sm font-semibold text-slate-100">{tr("Notifications")}</h3>
                 {unreadCount > 0 && (
-                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500/20 px-1.5 text-[11px] font-semibold text-red-400">
+                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500/20 px-1.5 text-[0.6875rem] font-semibold text-red-400">
                     {unreadCount}
                   </span>
                 )}
@@ -200,7 +206,7 @@ export default function NotificationBell() {
                     onClick={markAllRead}
                     className="rounded-md px-2.5 py-1 text-xs font-medium text-nexe-400 transition-colors hover:bg-nexe-500/10 hover:text-nexe-300"
                   >
-                    Mark all read
+                    {tr("Mark all read")}
                   </button>
                 )}
                 <button
@@ -225,8 +231,8 @@ export default function NotificationBell() {
                   <svg viewBox="0 0 24 24" className="mb-3 h-10 w-10 fill-current text-dark-600">
                     <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
                   </svg>
-                  <p className="text-sm text-slate-500">No notifications yet</p>
-                  <p className="mt-1 text-xs text-slate-600">Mentions and replies will show up here</p>
+                  <p className="text-sm text-slate-500">{tr("No notifications yet")}</p>
+                  <p className="mt-1 text-xs text-slate-500">{tr("Mentions and replies will show up here")}</p>
                 </div>
               ) : (
                 notifications.map((notif) => (
@@ -251,9 +257,9 @@ export default function NotificationBell() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-medium text-slate-200">
-                          {usernames[notif.authorId || ""] || notif.authorId?.slice(0, 8) || "Someone"}
+                          {usernames[notif.authorId || ""] || notif.authorId?.slice(0, 8) || tr("Someone")}
                         </span>
-                        <span className="text-[11px] text-slate-600">
+                        <span className="text-[0.6875rem] text-slate-500">
                           {timeAgo(notif.createdAt)}
                         </span>
                         {!notif.read && (
@@ -261,8 +267,8 @@ export default function NotificationBell() {
                         )}
                       </div>
                       <p className="mt-0.5 text-sm leading-snug text-slate-400 line-clamp-2">{notif.content}</p>
-                      <p className="mt-1 text-[11px] text-slate-600">
-                        {guilds.find((g) => g.id === notif.guildId)?.name || "Server"}
+                      <p className="mt-1 text-[0.6875rem] text-slate-500">
+                        {guilds.find((g) => g.id === notif.guildId)?.name || tr("Server")}
                       </p>
                     </div>
                   </button>

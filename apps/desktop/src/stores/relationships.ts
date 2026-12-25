@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { api, type Relationship } from "../lib/api";
 import { useGuildStore } from "./guild";
 import { useAuthStore } from "./auth";
+import { tr } from "../i18n";
 
 interface RelationshipState {
   relationships: Relationship[];
@@ -127,7 +128,7 @@ export const useRelationshipStore = create<RelationshipState>((set, get) => ({
       if (!profile) return;
       const gs = useGuildStore.getState();
       useGuildStore.setState({
-        usernames: { ...gs.usernames, [userId]: profile.displayName || profile.username || "User" },
+        usernames: { ...gs.usernames, [userId]: profile.displayName || profile.username || tr("User") },
         avatarMap: profile.avatarUrl ? { ...gs.avatarMap, [userId]: profile.avatarUrl } : gs.avatarMap,
       });
     }).catch(() => {});

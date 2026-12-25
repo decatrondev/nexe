@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Modal, ModalTitle, ModalDescription, ModalFooter } from "./Modal";
 import { Button } from "./Button";
+import { uiLabels } from "./labels";
 
 // ── Types ──────────────────────────────────────────────
 
@@ -28,8 +29,8 @@ function ConfirmDialog({
   onConfirm,
   title,
   description,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
+  confirmLabel = uiLabels.confirm,
+  cancelLabel = uiLabels.cancel,
   variant = "danger",
   confirmText,
 }: ConfirmDialogProps) {
@@ -58,14 +59,14 @@ function ConfirmDialog({
   }
 
   return (
-    <Modal open={open} onClose={handleClose} maxWidth="420px">
+    <Modal open={open} onClose={handleClose} maxWidth="max-w-md">
       <ModalTitle>{title}</ModalTitle>
       {description && <ModalDescription>{description}</ModalDescription>}
 
       {needsTyping && (
         <div className="mt-3">
           <p className="mb-2 text-sm text-slate-400">
-            Type <span className="font-mono font-semibold text-white">{confirmText}</span> to confirm:
+            {uiLabels.type} <span className="font-mono font-semibold text-white">{confirmText}</span> {uiLabels.toConfirm}
           </p>
           <input
             type="text"

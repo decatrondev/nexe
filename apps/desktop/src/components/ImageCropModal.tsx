@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import Cropper from "react-easy-crop";
 import type { Area } from "react-easy-crop";
 import { Modal, ModalTitle, ModalFooter, Button } from "@nexe/ui";
+import { tr } from "../i18n";
 
 interface ImageCropModalProps {
   imageSrc: string;
@@ -82,9 +83,9 @@ export default function ImageCropModal({ imageSrc, type, onConfirm, onClose }: I
 
   return (
     <Modal open onClose={onClose} maxWidth={isAvatar ? "max-w-md" : "max-w-2xl"}>
-      <ModalTitle>{isAvatar ? "Crop Avatar" : "Crop Banner"}</ModalTitle>
+      <ModalTitle>{isAvatar ? tr("Crop Avatar") : tr("Crop Banner")}</ModalTitle>
       <p className="mb-3 text-sm text-slate-400">
-        {isAvatar ? "Drag to reposition. Scroll to zoom." : "Drag to reposition. Scroll to zoom."}
+        {isAvatar ? tr("Drag to reposition. Scroll to zoom.") : tr("Drag to reposition. Scroll to zoom.")}
       </p>
 
       <div
@@ -127,9 +128,9 @@ export default function ImageCropModal({ imageSrc, type, onConfirm, onClose }: I
       </div>
 
       <ModalFooter>
-        <Button variant="secondary" onClick={onClose} fullWidth>Cancel</Button>
+        <Button variant="secondary" onClick={onClose} fullWidth>{tr("Cancel")}</Button>
         <Button onClick={handleSave} loading={saving} fullWidth>
-          {isAvatar ? "Save Avatar" : "Save Banner"}
+          {isAvatar ? tr("Save Avatar") : tr("Save Banner")}
         </Button>
       </ModalFooter>
     </Modal>

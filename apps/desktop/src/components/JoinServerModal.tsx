@@ -4,6 +4,7 @@ import { useGuildStore } from "../stores/guild";
 import { nexeWS } from "../lib/websocket";
 import { useAuthStore } from "../stores/auth";
 import { Modal, ModalTitle, ModalFooter, Button, Input, Alert } from "@nexe/ui";
+import { errorText, tr } from "../i18n";
 
 interface JoinServerModalProps {
   onClose: () => void;
@@ -55,7 +56,7 @@ export default function JoinServerModal({ onClose, initialCode }: JoinServerModa
 
       onClose();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Failed to join server";
+      const msg = err instanceof Error ? err.message : "";
       // If already a member, navigate to that server
       if (msg.toLowerCase().includes("already") || msg.toLowerCase().includes("member")) {
         const currentGuilds = useGuildStore.getState().guilds;
@@ -64,7 +65,7 @@ export default function JoinServerModal({ onClose, initialCode }: JoinServerModa
           return;
         }
       }
-      setError(msg);
+      setError(errorText(err, tr("Failed to join server")));
     } finally {
       setLoading(false);
     }
@@ -79,12 +80,12 @@ export default function JoinServerModal({ onClose, initialCode }: JoinServerModa
 
   return (
     <Modal open onClose={onClose}>
-      <ModalTitle>Join a Server</ModalTitle>
+      <ModalTitle>{tr("Join a Server")}</ModalTitle>
 
       {loading && (
         <div className="mb-4 flex items-center gap-2 text-sm text-slate-400">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-nexe-500 border-t-transparent" />
-          Joining server...
+          {tr("Joining server...")}
         </div>
       )}
 
@@ -95,21 +96,21 @@ export default function JoinServerModal({ onClose, initialCode }: JoinServerModa
       {!initialCode && (
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
-            label="Invite Code or Link"
+            label={tr("Invite Code or Link")}
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             required
-            placeholder="ABCD1234 or https://nexe.decatron.net/invite/..."
+            placeholder={tr("ABCD1234 or https://nexe.decatron.net/invite/...")}
             autoFocus
           />
 
           <ModalFooter>
             <Button variant="secondary" type="button" onClick={onClose} fullWidth>
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button type="submit" loading={loading} disabled={!input.trim()} fullWidth>
-              Join Server
+              {tr("Join Server")}
             </Button>
           </ModalFooter>
         </form>

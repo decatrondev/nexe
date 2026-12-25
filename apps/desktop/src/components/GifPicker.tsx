@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { api, type GiphyGif } from "../lib/api";
+import { tr } from "../i18n";
 
 
 interface GifPickerProps {
@@ -104,7 +105,7 @@ export default function GifPicker({ x, y, onSelect, onClose }: GifPickerProps) {
   };
 
   return (
-    <div ref={ref} style={style} className="w-[420px] rounded-xl border border-dark-700 bg-dark-900 shadow-2xl shadow-black/40 animate-scale-in">
+    <div ref={ref} style={style} className="w-[26.25rem] rounded-xl border border-dark-700 bg-dark-900 shadow-2xl shadow-black/40 animate-scale-in">
       {/* Header */}
       <div className="flex items-center gap-2 border-b border-dark-800 px-3 py-2.5">
         <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-nexe-400" fill="currentColor">
@@ -114,7 +115,7 @@ export default function GifPicker({ x, y, onSelect, onClose }: GifPickerProps) {
           ref={searchRef}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search GIFs..."
+          placeholder={tr("Search GIFs...")}
           className="flex-1 bg-transparent text-sm text-white outline-none placeholder:text-slate-500"
         />
         {search && (
@@ -130,7 +131,7 @@ export default function GifPicker({ x, y, onSelect, onClose }: GifPickerProps) {
       <div
         ref={gridRef}
         onScroll={handleScroll}
-        className="grid max-h-[340px] grid-cols-3 gap-1 overflow-y-auto p-1"
+        className="grid max-h-[21.25rem] grid-cols-3 gap-1 overflow-y-auto p-1"
       >
         {gifs.map((gif) => {
           const preview = gif.images.fixed_height_small || gif.images.fixed_height;
@@ -146,7 +147,7 @@ export default function GifPicker({ x, y, onSelect, onClose }: GifPickerProps) {
                 src={preview.url}
                 alt={gif.title}
                 loading="lazy"
-                className="h-[100px] w-full object-cover"
+                className="h-[6.25rem] w-full object-cover"
               />
               <div className="pointer-events-none absolute inset-0 rounded-lg ring-2 ring-transparent group-hover:ring-nexe-500 transition-all" />
             </button>
@@ -156,7 +157,7 @@ export default function GifPicker({ x, y, onSelect, onClose }: GifPickerProps) {
         {loading && (
           <>
             {[...Array(6)].map((_, i) => (
-              <div key={i} className="h-[100px] animate-pulse rounded-lg bg-dark-800" />
+              <div key={i} className="h-[6.25rem] animate-pulse rounded-lg bg-dark-800" />
             ))}
           </>
         )}
@@ -164,10 +165,10 @@ export default function GifPicker({ x, y, onSelect, onClose }: GifPickerProps) {
 
       {/* Footer */}
       <div className="flex items-center justify-between border-t border-dark-800 px-3 py-1.5">
-        <span className="text-[10px] text-slate-600">
-          {search ? `Results for "${search}"` : "Trending"}
+        <span className="text-[0.625rem] text-slate-500">
+          {search ? tr("Results for \"{search}\"", { search }) : tr("Trending")}
         </span>
-        <span className="text-[10px] text-slate-600">Powered by GIPHY</span>
+        <span className="text-[0.625rem] text-slate-500">{tr("Powered by GIPHY")}</span>
       </div>
     </div>
   );

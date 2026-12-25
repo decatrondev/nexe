@@ -32,7 +32,7 @@ function Badge({
     if (count <= 0) return null;
     return (
       <span
-        className={`inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-bold ${variantStyles.danger} ${animated ? "animate-scale-in" : ""} ${className}`}
+        className={`inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[0.5625rem] font-bold ${variantStyles.danger} ${animated ? "animate-scale-in" : ""} ${className}`}
       >
         {count > 99 ? "99+" : count}
       </span>
@@ -41,7 +41,7 @@ function Badge({
 
   return (
     <span
-      className={`inline-flex items-center rounded px-1.5 py-px text-[10px] font-bold uppercase ${variantStyles[variant]} ${animated ? "animate-scale-in" : ""} ${className}`}
+      className={`inline-flex items-center rounded px-1.5 py-px text-[0.625rem] font-bold uppercase ${variantStyles[variant]} ${animated ? "animate-scale-in" : ""} ${className}`}
     >
       {children}
     </span>

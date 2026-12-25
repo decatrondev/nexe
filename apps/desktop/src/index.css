@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Los componentes compartidos viven fuera de la app: sin esto sus clases no se generan. */
+@source "../../../packages/ui/src";
 
 @theme {
   --color-nexe-50: #eef2ff;
@@ -165,16 +167,23 @@ body {
 *:focus-visible {
   outline: 2px solid var(--color-nexe-500);
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
 button:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
 select:focus-visible {
   outline: 2px solid var(--color-nexe-500);
   outline-offset: 1px;
 }
+
+/* En los campos el foco sigue su propio borde; con el contorno general salían dos marcos. */
+input:not([type="range"], [type="radio"], [type="checkbox"]):focus-visible,
+textarea:focus-visible {
+  outline: 1px solid var(--color-nexe-500);
+  outline-offset: -1px;
+}
+
+input.bg-transparent:focus-visible,
+textarea.bg-transparent:focus-visible { outline: none; }
 
 /* Remove default focus outline for mouse users */
 :focus:not(:focus-visible) {
@@ -274,6 +283,19 @@ button:active:not(:disabled) {
 
 /* Linux draws its own title bar (components/TitleBar.tsx): push the page down and make the
    full-height screens a bar shorter so nothing slides under it. */
-html.has-titlebar body { padding-top: 32px; box-sizing: border-box; }
-html.has-titlebar .h-screen { height: calc(100vh - 32px); }
-html.has-titlebar .min-h-screen { min-height: calc(100vh - 32px); }
+html.has-titlebar body { padding-top: 2rem; box-sizing: border-box; }
+html.has-titlebar .h-screen { height: calc(100vh - 2rem); }
+html.has-titlebar .min-h-screen { min-height: calc(100vh - 2rem); }
+
+/* ── Pantallas muy anchas: crece toda la interfaz, no solo el espacio vacío ── */
+
+@media (min-width: 2400px) { html { font-size: 19px; } }
+@media (min-width: 3200px) { html { font-size: 27px; } }
+
+/* ── Preferencias de Apariencia (lib/appearance.ts) ── */
+
+.chat-text { font-size: var(--chat-font, 0.875rem); }
+html[data-no-avatars] .chat-avatar,
+html[data-no-previews] .link-preview { display: none; }
+html[data-compact] .chat-row { margin-top: 0; padding-top: 1px; padding-bottom: 1px; }
+html[data-compact] .chat-row p { line-height: 1.35; }

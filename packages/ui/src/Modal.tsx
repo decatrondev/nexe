@@ -54,15 +54,15 @@ function Modal({
 }
 
 function ModalTitle({ children }: { children: ReactNode }) {
-  return <h2 className="mb-1 text-xl font-bold text-slate-100">{children}</h2>;
+  return <h2 className="mb-4 text-xl font-bold text-slate-100">{children}</h2>;
 }
 
 function ModalDescription({ children }: { children: ReactNode }) {
-  return <p className="mb-4 text-sm text-slate-400">{children}</p>;
+  return <p className="-mt-3 mb-4 text-sm text-slate-400">{children}</p>;
 }
 
 function ModalFooter({ children }: { children: ReactNode }) {
-  return <div className="flex gap-3 pt-2">{children}</div>;
+  return <div className="mt-2 flex justify-end gap-3 pt-2">{children}</div>;
 }
 
 export { Modal, ModalTitle, ModalDescription, ModalFooter, type ModalProps };

@@ -6,6 +6,8 @@ import { hasPermission, computePermissions, Permissions } from "../lib/permissio
 import { Skeleton } from "@nexe/ui";
 import { userColor, formatJoinDate as formatDate } from "../lib/utils";
 import PresenceDot from "./PresenceDot";
+import { locale, tr } from "../i18n";
+import { uiScale } from "../lib/appearance";
 
 // Extended profile type — backend may include twitch fields
 interface UserProfileWithTwitch extends UserProfile {
@@ -27,8 +29,8 @@ function formatUptime(startedAt: string): string {
 const TIMEOUT_OPTIONS = [
   { label: "1 min", value: 60 },
   { label: "5 min", value: 300 },
-  { label: "1 hour", value: 3600 },
-  { label: "1 day", value: 86400 },
+  { label: tr("1 hour"), value: 3600 },
+  { label: tr("1 day"), value: 86400 },
 ];
 
 interface Props {
@@ -223,7 +225,7 @@ export default function MiniProfilePopover({ userId, x, y, streamStatus, onClose
     return () => observer.disconnect();
   }, []);
 
-  const W = 300, H = height, M = 12;
+  const W = 300 * uiScale(), H = height, M = 12;
   let left = x + 8, top = y - 40;
   if (typeof window !== "undefined") {
     if (left + W + M > window.innerWidth) left = x - W - 8;
@@ -233,7 +235,7 @@ export default function MiniProfilePopover({ userId, x, y, streamStatus, onClose
   }
 
   const accent = profile?.accentColor || color;
-  const displayName = profile?.displayName || profile?.username || "User";
+  const displayName = profile?.displayName || profile?.username || tr("User");
   const username = profile?.username || "unknown";
   const level = profile?.level ?? 1;
 
@@ -245,7 +247,7 @@ export default function MiniProfilePopover({ userId, x, y, streamStatus, onClose
     >
       {/* Banner */}
       {profile?.bannerUrl ? (
-        <img src={profile.bannerUrl} alt="Banner" className="h-16 w-full object-cover" />
+        <img src={profile.bannerUrl} alt={tr("Banner")} className="h-16 w-full object-cover" />
       ) : (
         <div className="h-16" style={{ backgroundColor: accent }} />
       )}
@@ -287,14 +289,14 @@ export default function MiniProfilePopover({ userId, x, y, streamStatus, onClose
               <div className="flex items-center gap-1.5">
                 <h3 className="text-base font-bold text-white">{displayName}</h3>
                 {profile.userId && (profile as UserProfileWithTwitch).twitchId && (
-                  <span title="Twitch linked">
+                  <span title={tr("Twitch linked")}>
                     <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 fill-[#9146FF]">
                       <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z" />
                     </svg>
                   </span>
                 )}
               </div>
-              <p className="text-[13px] text-slate-400">@{username}</p>
+              <p className="text-[0.8125rem] text-slate-400">@{username}</p>
             </div>
 
             {/* Separator */}
@@ -303,40 +305,40 @@ export default function MiniProfilePopover({ userId, x, y, streamStatus, onClose
             {/* About me */}
             {profile.bio && (
               <div className="mb-3">
-                <p className="mb-1 text-[11px] font-bold uppercase text-slate-400">About Me</p>
-                <p className="text-[13px] leading-relaxed text-slate-300 line-clamp-3">{profile.bio}</p>
+                <p className="mb-1 text-[0.6875rem] font-bold uppercase text-slate-400">{tr("About Me")}</p>
+                <p className="text-[0.8125rem] leading-relaxed text-slate-300 line-clamp-3">{profile.bio}</p>
               </div>
             )}
 
             {/* Member since */}
             <div className="mb-3">
-              <p className="mb-1 text-[11px] font-bold uppercase text-slate-400">Member Since</p>
-              <p className="text-[13px] text-slate-300">{formatDate(profile.createdAt)}</p>
+              <p className="mb-1 text-[0.6875rem] font-bold uppercase text-slate-400">{tr("Member Since")}</p>
+              <p className="text-[0.8125rem] text-slate-300">{formatDate(profile.createdAt)}</p>
             </div>
 
             {/* Level */}
             <div className="mb-3 flex items-center gap-2">
               <div
-                className="flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold text-white"
+                className="flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[0.6875rem] font-semibold text-white"
                 style={{ backgroundColor: accent + "33", color: accent }}
               >
                 <svg className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
                   <path d="M10 1l2.39 6.26H19l-5.3 3.98L15.69 18 10 14.27 4.31 18l1.99-6.76L1 7.26h6.61z" />
                 </svg>
-                Level {level}
+                {tr("Level {n}", { n: level })}
               </div>
             </div>
 
             {/* Badges */}
             {badges.length > 0 && (
               <div className="mb-3">
-                <p className="mb-1 text-[11px] font-bold uppercase text-slate-400">Badges</p>
+                <p className="mb-1 text-[0.6875rem] font-bold uppercase text-slate-400">{tr("Badges")}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {badges.map((badge) => (
                     <span
                       key={badge.id}
                       title={badge.description || badge.name}
-                      className="flex items-center gap-1 rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-300"
+                      className="flex items-center gap-1 rounded-full bg-slate-800 px-2 py-0.5 text-[0.6875rem] font-medium text-slate-300"
                     >
                       <BadgeIcon iconUrl={badge.iconUrl} />
                       {badge.name}
@@ -349,7 +351,7 @@ export default function MiniProfilePopover({ userId, x, y, streamStatus, onClose
             {/* Stream Preview */}
             {streamStatus?.live && (
               <div className="mb-3">
-                <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase text-red-400"><span className="h-2 w-2 rounded-full bg-red-500" />Live</p>
+                <p className="mb-1.5 flex items-center gap-1.5 text-[0.6875rem] font-bold uppercase text-red-400"><span className="h-2 w-2 rounded-full bg-red-500" />{tr("Live")}</p>
                 <a
                   href={`https://twitch.tv/${(profile as UserProfileWithTwitch)?.twitchLogin || ""}`}
                   target="_blank"
@@ -359,18 +361,18 @@ export default function MiniProfilePopover({ userId, x, y, streamStatus, onClose
                   {streamStatus.thumbnail && (
                     <img
                       src={streamStatus.thumbnail.replace("{width}", "440").replace("{height}", "248")}
-                      alt="Stream"
+                      alt={tr("Stream")}
                       className="w-full object-cover"
                     />
                   )}
                   <div className="bg-dark-800 px-2.5 py-2">
-                    <p className="truncate text-[12px] font-medium text-slate-200">{streamStatus.title}</p>
-                    <div className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-400">
+                    <p className="truncate text-[0.75rem] font-medium text-slate-200">{streamStatus.title}</p>
+                    <div className="mt-0.5 flex items-center gap-2 text-[0.6875rem] text-slate-400">
                       <span className="min-w-0 truncate" title={streamStatus.game}>{streamStatus.game}</span>
                       {streamStatus.viewers !== undefined && (
                         <>
                           <span>·</span>
-                          <span className="shrink-0">{streamStatus.viewers.toLocaleString()} viewers</span>
+                          <span className="shrink-0">{tr("{n} viewers", { n: streamStatus.viewers.toLocaleString(locale) })}</span>
                         </>
                       )}
                       {streamStatus.startedAt && (
@@ -395,9 +397,9 @@ export default function MiniProfilePopover({ userId, x, y, streamStatus, onClose
                   await useDMStore.getState().openDM(userId);
                   onClose();
                 }}
-                className="mt-1 w-full rounded-md bg-dark-600 py-2 text-[13px] font-semibold text-slate-200 transition-colors hover:bg-dark-500"
+                className="mt-1 w-full rounded-md bg-dark-600 py-2 text-[0.8125rem] font-semibold text-slate-200 transition-colors hover:bg-dark-500"
               >
-                Message
+                {tr("Message")}
               </button>
             )}
 
@@ -405,9 +407,9 @@ export default function MiniProfilePopover({ userId, x, y, streamStatus, onClose
             {onViewFull && (
               <button
                 onClick={onViewFull}
-                className="mt-1 w-full rounded-md bg-nexe-600 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-nexe-500"
+                className="mt-1 w-full rounded-md bg-nexe-600 py-2 text-[0.8125rem] font-semibold text-white transition-colors hover:bg-nexe-500"
               >
-                View Full Profile
+                {tr("View Full Profile")}
               </button>
             )}
 
@@ -417,13 +419,13 @@ export default function MiniProfilePopover({ userId, x, y, streamStatus, onClose
                 <div className="mt-3 h-px bg-slate-700/50" />
                 <div className="mt-2" onMouseDown={(e) => e.stopPropagation()}>
                   <div className="flex items-center justify-between mb-1.5">
-                    <p className="text-[11px] font-bold uppercase text-slate-400">Roles</p>
+                    <p className="text-[0.6875rem] font-bold uppercase text-slate-400">{tr("Roles")}</p>
                     {allAssignableRoles.length > 0 && (
                       <button
                         onClick={(e) => { e.stopPropagation(); setShowRolePanel((v) => !v); setRoleSearch(""); }}
-                        className="text-[11px] font-medium text-nexe-400 hover:text-nexe-300 transition-colors"
+                        className="text-[0.6875rem] font-medium text-nexe-400 hover:text-nexe-300 transition-colors"
                       >
-                        {showRolePanel ? "Done" : "Manage"}
+                        {showRolePanel ? tr("Done") : tr("Manage")}
                       </button>
                     )}
                   </div>
@@ -434,7 +436,7 @@ export default function MiniProfilePopover({ userId, x, y, streamStatus, onClose
                       {targetRoles.map((role) => (
                         <span
                           key={role.id}
-                          className="rounded-full px-2 py-0.5 text-[11px] font-medium"
+                          className="rounded-full px-2 py-0.5 text-[0.6875rem] font-medium"
                           style={{
                             backgroundColor: (role.color || "#99AAB5") + "22",
                             color: role.color || "#99AAB5",
@@ -446,7 +448,7 @@ export default function MiniProfilePopover({ userId, x, y, streamStatus, onClose
                     </div>
                   )}
                   {targetRoles.length === 0 && !showRolePanel && (
-                    <p className="text-[11px] text-slate-600">No roles</p>
+                    <p className="text-[0.6875rem] text-slate-500">{tr("No roles")}</p>
                   )}
 
                   {/* Toggle chips panel */}
@@ -458,8 +460,8 @@ export default function MiniProfilePopover({ userId, x, y, streamStatus, onClose
                           type="text"
                           value={roleSearch}
                           onChange={(e) => setRoleSearch(e.target.value)}
-                          placeholder="Search roles..."
-                          className="mb-2 w-full rounded-md border border-dark-700 bg-dark-800 px-2.5 py-1.5 text-[12px] text-slate-200 outline-none placeholder:text-slate-600 focus:border-nexe-500"
+                          placeholder={tr("Search roles...")}
+                          className="mb-2 w-full rounded-md border border-dark-700 bg-dark-800 px-2.5 py-1.5 text-[0.75rem] text-slate-200 outline-none placeholder:text-slate-600 focus:border-nexe-500"
                           autoFocus
                         />
                       )}
@@ -467,7 +469,7 @@ export default function MiniProfilePopover({ userId, x, y, streamStatus, onClose
                       {/* Role chips grid */}
                       <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto">
                         {filteredRoles.length === 0 ? (
-                          <p className="text-[11px] text-slate-600 py-1">No roles found</p>
+                          <p className="text-[0.6875rem] text-slate-500 py-1">{tr("No roles found")}</p>
                         ) : (
                           filteredRoles.map((role) => {
                             const isAssigned = targetRoleIds.includes(role.id);
@@ -478,7 +480,7 @@ export default function MiniProfilePopover({ userId, x, y, streamStatus, onClose
                                 key={role.id}
                                 onClick={(e) => { e.stopPropagation(); handleToggleRole(role.id); }}
                                 disabled={isToggling}
-                                className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition-all disabled:opacity-50"
+                                className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.6875rem] font-medium transition-all disabled:opacity-50"
                                 style={isAssigned ? {
                                   backgroundColor: c + "33",
                                   color: c,
@@ -522,45 +524,45 @@ export default function MiniProfilePopover({ userId, x, y, streamStatus, onClose
                     {(canKick || canBan) && (
                       <button
                         onClick={() => setModAction("warn")}
-                        className="flex-1 rounded-md py-1.5 text-[12px] font-medium text-amber-400 transition-colors hover:bg-amber-500/10"
+                        className="flex-1 rounded-md py-1.5 text-[0.75rem] font-medium text-amber-400 transition-colors hover:bg-amber-500/10"
                       >
-                        Warn
+                        {tr("Warn")}
                       </button>
                     )}
                     {canKick && (
                       <button
                         onClick={() => setModAction("kick")}
-                        className="flex-1 rounded-md py-1.5 text-[12px] font-medium text-orange-400 transition-colors hover:bg-orange-500/10"
+                        className="flex-1 rounded-md py-1.5 text-[0.75rem] font-medium text-orange-400 transition-colors hover:bg-orange-500/10"
                       >
-                        Kick
+                        {tr("Kick")}
                       </button>
                     )}
                     {canBan && (
                       <button
                         onClick={() => setModAction("ban")}
-                        className="flex-1 rounded-md py-1.5 text-[12px] font-medium text-red-400 transition-colors hover:bg-red-500/10"
+                        className="flex-1 rounded-md py-1.5 text-[0.75rem] font-medium text-red-400 transition-colors hover:bg-red-500/10"
                       >
-                        Ban
+                        {tr("Ban")}
                       </button>
                     )}
                     {canTimeout && (
                       <button
                         onClick={() => setModAction("timeout")}
-                        className="flex-1 rounded-md py-1.5 text-[12px] font-medium text-yellow-400 transition-colors hover:bg-yellow-500/10"
+                        className="flex-1 rounded-md py-1.5 text-[0.75rem] font-medium text-yellow-400 transition-colors hover:bg-yellow-500/10"
                       >
-                        Timeout
+                        {tr("Timeout")}
                       </button>
                     )}
                   </div>
                 ) : modAction === "warn" ? (
                   <div className="mt-2">
-                    <p className="text-[12px] text-slate-400">Warn this user:</p>
+                    <p className="text-[0.75rem] text-slate-400">{tr("Warn this user:")}</p>
                     <input
                       type="text"
                       value={warnReason}
                       onChange={(e) => setWarnReason(e.target.value)}
-                      placeholder="Reason for warning"
-                      className="mt-1.5 w-full rounded bg-dark-800 px-2 py-1 text-[12px] text-slate-200 outline-none ring-1 ring-slate-700 focus:ring-amber-500/50"
+                      placeholder={tr("Reason for warning")}
+                      className="mt-1.5 w-full rounded bg-dark-800 px-2 py-1 text-[0.75rem] text-slate-200 outline-none ring-1 ring-slate-700 focus:ring-amber-500/50"
                       autoFocus
                       onKeyDown={(e) => { if (e.key === "Enter") handleWarn(); }}
                     />
@@ -568,72 +570,72 @@ export default function MiniProfilePopover({ userId, x, y, streamStatus, onClose
                       <button
                         onClick={handleWarn}
                         disabled={modLoading || !warnReason.trim()}
-                        className="flex-1 rounded-md bg-amber-600 py-1.5 text-[12px] font-medium text-white transition-colors hover:bg-amber-700 disabled:opacity-50"
+                        className="flex-1 rounded-md bg-amber-600 py-1.5 text-[0.75rem] font-medium text-white transition-colors hover:bg-amber-700 disabled:opacity-50"
                       >
-                        {modLoading ? "..." : "Warn"}
+                        {modLoading ? "..." : tr("Warn")}
                       </button>
                       <button
                         onClick={() => { setModAction(null); setWarnReason(""); }}
-                        className="flex-1 rounded-md py-1.5 text-[12px] font-medium text-slate-400 transition-colors hover:bg-slate-700/50"
+                        className="flex-1 rounded-md py-1.5 text-[0.75rem] font-medium text-slate-400 transition-colors hover:bg-slate-700/50"
                       >
-                        Cancel
+                        {tr("Cancel")}
                       </button>
                     </div>
                   </div>
                 ) : modAction === "kick" ? (
                   <div className="mt-2">
-                    <p className="text-[12px] text-slate-400">Kick this user from the server?</p>
+                    <p className="text-[0.75rem] text-slate-400">{tr("Kick this user from the server?")}</p>
                     <div className="mt-2 flex gap-2">
                       <button
                         onClick={handleKick}
                         disabled={modLoading}
-                        className="flex-1 rounded-md bg-orange-600 py-1.5 text-[12px] font-medium text-white transition-colors hover:bg-orange-700 disabled:opacity-50"
+                        className="flex-1 rounded-md bg-orange-600 py-1.5 text-[0.75rem] font-medium text-white transition-colors hover:bg-orange-700 disabled:opacity-50"
                       >
-                        {modLoading ? "..." : "Yes, Kick"}
+                        {modLoading ? "..." : tr("Yes, Kick")}
                       </button>
                       <button
                         onClick={() => setModAction(null)}
-                        className="flex-1 rounded-md py-1.5 text-[12px] font-medium text-slate-400 transition-colors hover:bg-slate-700/50"
+                        className="flex-1 rounded-md py-1.5 text-[0.75rem] font-medium text-slate-400 transition-colors hover:bg-slate-700/50"
                       >
-                        Cancel
+                        {tr("Cancel")}
                       </button>
                     </div>
                   </div>
                 ) : modAction === "ban" ? (
                   <div className="mt-2">
-                    <p className="text-[12px] text-slate-400">Ban this user from the server?</p>
+                    <p className="text-[0.75rem] text-slate-400">{tr("Ban this user from the server?")}</p>
                     <input
                       type="text"
                       value={banReason}
                       onChange={(e) => setBanReason(e.target.value)}
-                      placeholder="Reason (optional)"
-                      className="mt-1.5 w-full rounded bg-dark-800 px-2 py-1 text-[12px] text-slate-200 outline-none ring-1 ring-slate-700 focus:ring-red-500/50"
+                      placeholder={tr("Reason (optional)")}
+                      className="mt-1.5 w-full rounded bg-dark-800 px-2 py-1 text-[0.75rem] text-slate-200 outline-none ring-1 ring-slate-700 focus:ring-red-500/50"
                     />
                     <div className="mt-2 flex gap-2">
                       <button
                         onClick={handleBan}
                         disabled={modLoading}
-                        className="flex-1 rounded-md bg-red-600 py-1.5 text-[12px] font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-50"
+                        className="flex-1 rounded-md bg-red-600 py-1.5 text-[0.75rem] font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-50"
                       >
-                        {modLoading ? "..." : "Yes, Ban"}
+                        {modLoading ? "..." : tr("Yes, Ban")}
                       </button>
                       <button
                         onClick={() => { setModAction(null); setBanReason(""); }}
-                        className="flex-1 rounded-md py-1.5 text-[12px] font-medium text-slate-400 transition-colors hover:bg-slate-700/50"
+                        className="flex-1 rounded-md py-1.5 text-[0.75rem] font-medium text-slate-400 transition-colors hover:bg-slate-700/50"
                       >
-                        Cancel
+                        {tr("Cancel")}
                       </button>
                     </div>
                   </div>
                 ) : (
                   <div className="mt-2">
-                    <p className="text-[12px] text-slate-400">Timeout duration:</p>
+                    <p className="text-[0.75rem] text-slate-400">{tr("Timeout duration:")}</p>
                     <div className="mt-1.5 grid grid-cols-2 gap-1">
                       {TIMEOUT_OPTIONS.map((opt) => (
                         <button
                           key={opt.value}
                           onClick={() => setTimeoutDuration(opt.value)}
-                          className={`rounded px-2 py-1 text-[11px] font-medium transition-colors ${
+                          className={`rounded px-2 py-1 text-[0.6875rem] font-medium transition-colors ${
                             timeoutDuration === opt.value
                               ? "bg-yellow-500/20 text-yellow-400 ring-1 ring-yellow-500/40"
                               : "text-slate-400 hover:bg-slate-700/50"
@@ -647,15 +649,15 @@ export default function MiniProfilePopover({ userId, x, y, streamStatus, onClose
                       <button
                         onClick={handleTimeout}
                         disabled={modLoading}
-                        className="flex-1 rounded-md bg-yellow-600 py-1.5 text-[12px] font-medium text-white transition-colors hover:bg-yellow-700 disabled:opacity-50"
+                        className="flex-1 rounded-md bg-yellow-600 py-1.5 text-[0.75rem] font-medium text-white transition-colors hover:bg-yellow-700 disabled:opacity-50"
                       >
-                        {modLoading ? "..." : "Timeout"}
+                        {modLoading ? "..." : tr("Timeout")}
                       </button>
                       <button
                         onClick={() => setModAction(null)}
-                        className="flex-1 rounded-md py-1.5 text-[12px] font-medium text-slate-400 transition-colors hover:bg-slate-700/50"
+                        className="flex-1 rounded-md py-1.5 text-[0.75rem] font-medium text-slate-400 transition-colors hover:bg-slate-700/50"
                       >
-                        Cancel
+                        {tr("Cancel")}
                       </button>
                     </div>
                   </div>
@@ -664,7 +666,7 @@ export default function MiniProfilePopover({ userId, x, y, streamStatus, onClose
             )}
           </>
         ) : (
-          <p className="text-sm text-red-400">Failed to load profile</p>
+          <p className="text-sm text-red-400">{tr("Failed to load profile")}</p>
         )}
       </div>
     </div>

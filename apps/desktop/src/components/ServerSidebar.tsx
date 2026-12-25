@@ -7,6 +7,7 @@ import { Tooltip, toast } from "@nexe/ui";
 import CreateGuildModal from "./CreateGuildModal";
 import JoinServerModal from "./JoinServerModal";
 import ContextMenu, { MenuIcons, type ContextMenuSection } from "./ContextMenu";
+import { tr } from "../i18n";
 
 function SidebarIcon({
   isActive,
@@ -51,7 +52,7 @@ function SidebarIcon({
           className={`flex h-12 w-12 items-center justify-center transition-all duration-200 ${
             isActive
               ? (activeBg ? "rounded-xl text-white" : activeClass)
-              : disabled ? "rounded-2xl bg-dark-800 text-slate-600 cursor-not-allowed" : inactiveClass
+              : disabled ? "rounded-2xl bg-dark-800 text-slate-500 cursor-not-allowed" : inactiveClass
           }`}
           style={isActive && activeBg ? { backgroundColor: activeBg } : undefined}
           onMouseEnter={() => setHovered(true)}
@@ -59,12 +60,13 @@ function SidebarIcon({
           onClick={() => !disabled && onClick()}
           onContextMenu={onContextMenu}
           disabled={disabled}
+          aria-label={title}
         >
           {children}
         </button>
       </Tooltip>
       {badge !== undefined && badge > 0 && !isActive && (
-        <span className="absolute -bottom-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white animate-scale-in">
+        <span className="absolute -bottom-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[0.5625rem] font-bold text-white animate-scale-in">
           {badge > 99 ? "99+" : badge}
         </span>
       )}
@@ -103,12 +105,12 @@ export default function ServerSidebar() {
 
   return (
     <>
-      <div className="flex h-full w-[72px] shrink-0 flex-col items-center gap-2 bg-dark-950 py-3 overflow-y-auto">
+      <div className="flex h-full w-[4.5rem] shrink-0 flex-col items-center gap-2 bg-dark-950 py-3 overflow-y-auto">
         {/* Home / DM button */}
         <SidebarIcon
           isActive={activeGuildId === null}
           onClick={() => useGuildStore.setState({ activeGuildId: null, activeChannelId: null })}
-          title="Home"
+          title={tr("Home")}
           badge={pendingCount}
         >
           <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current">
@@ -153,7 +155,7 @@ export default function ServerSidebar() {
         <SidebarIcon
           isActive={activeGuildId === "__discover__"}
           onClick={() => useGuildStore.setState({ activeGuildId: "__discover__", activeChannelId: null })}
-          title="Explore Public Servers"
+          title={tr("Explore Public Servers")}
           activeClass="rounded-xl bg-emerald-600 text-white"
           inactiveClass="rounded-2xl bg-dark-800 text-emerald-400 hover:rounded-xl hover:bg-emerald-600 hover:text-white"
         >
@@ -170,7 +172,7 @@ export default function ServerSidebar() {
         {/* Add server button */}
         <SidebarIcon
           onClick={() => setShowCreateModal(true)}
-          title="Create a server"
+          title={tr("Create a server")}
           activeClass=""
           inactiveClass="rounded-2xl bg-dark-800 text-green-500 hover:rounded-xl hover:bg-green-600 hover:text-white"
         >
@@ -182,7 +184,7 @@ export default function ServerSidebar() {
         {/* Join server button */}
         <SidebarIcon
           onClick={() => setShowJoinModal(true)}
-          title={joinLimitReached ? `Server limit (${guilds.length}/${FREE_TIER_LIMITS.MAX_SERVERS_JOINED})` : "Join a server"}
+          title={joinLimitReached ? tr("Server limit ({n}/{max})", { n: guilds.length, max: FREE_TIER_LIMITS.MAX_SERVERS_JOINED }) : tr("Join a server")}
           disabled={joinLimitReached}
           activeClass=""
           inactiveClass="rounded-2xl bg-dark-800 text-nexe-400 hover:rounded-xl hover:bg-nexe-500 hover:text-white"
@@ -211,25 +213,25 @@ export default function ServerSidebar() {
             if (isOwner) {
               sections.push({
                 items: [
-                  { label: "Server Settings", icon: MenuIcons.settings, onClick: () => { setActiveGuild(serverCtx.guild.id); } },
+                  { label: tr("Server Settings"), icon: MenuIcons.settings, onClick: () => { setActiveGuild(serverCtx.guild.id); } },
                 ],
               });
             }
             sections.push({
               items: [
-                { label: "Notification Settings", icon: MenuIcons.notification, onClick: () => {} },
+                { label: tr("Notification Settings"), icon: MenuIcons.notification, onClick: () => {} },
               ],
             });
             if (!isOwner) {
               sections.push({
                 items: [
-                  { label: "Leave Server", icon: MenuIcons.leave, onClick: () => { leaveGuild(serverCtx.guild.id).catch(() => toast.error("Failed to leave server")); }, danger: true },
+                  { label: tr("Leave Server"), icon: MenuIcons.leave, onClick: () => { leaveGuild(serverCtx.guild.id).catch(() => toast.error(tr("Failed to leave server"))); }, danger: true },
                 ],
               });
             }
             sections.push({
               items: [
-                { label: "Copy Server ID", icon: MenuIcons.id, onClick: () => { navigator.clipboard.writeText(serverCtx.guild.id); toast.success("Copied"); } },
+                { label: tr("Copy Server ID"), icon: MenuIcons.id, onClick: () => { navigator.clipboard.writeText(serverCtx.guild.id); toast.success(tr("Copied")); } },
               ],
             });
             return sections;

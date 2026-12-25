@@ -1,6 +1,7 @@
 // Nexe shared UI components
 // This package contains React components shared between desktop and web apps.
 
+export { uiLabels } from "./labels";
 export { Button, type ButtonProps, type ButtonVariant, type ButtonSize } from "./Button";
 export { Modal, ModalTitle, ModalDescription, ModalFooter, type ModalProps } from "./Modal";
 export { Avatar, statusColors, type AvatarProps, type AvatarSize, type StatusType } from "./Avatar";

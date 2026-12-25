@@ -5,11 +5,12 @@ import { useAuthStore } from "../stores/auth";
 import { statusLabels, userColor } from "../lib/utils";
 import { Tooltip } from "@nexe/ui";
 import PresenceDot from "./PresenceDot";
+import { locale, tr } from "../i18n";
 
 /* ── Helpers ── */
 
 function formatDate(iso: string): string {
-  try { return new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }); }
+  try { return new Date(iso).toLocaleDateString(locale, { month: "long", day: "numeric", year: "numeric" }); }
   catch { return ""; }
 }
 
@@ -34,12 +35,14 @@ function formatUptime(startedAt: string): string {
   return `${hrs}h ${mins % 60}m`;
 }
 
+const TAB_LABELS = { about: tr("About"), activity: tr("Activity"), connections: tr("Connections") };
+
 function activityLabel(type: string, data: Record<string, unknown>): string {
   switch (type) {
-    case "level_up": return `Reached level ${data.level ?? "?"}`;
-    case "badge_earned": return `Earned "${data.name ?? "?"}"`;
-    case "server_joined": return `Joined ${data.guildName ?? "a server"}`;
-    case "message_milestone": return `${(data.count as number)?.toLocaleString() ?? "?"} messages sent`;
+    case "level_up": return tr("Reached level {n}", { n: String(data.level ?? "?") });
+    case "badge_earned": return tr("Earned \"{name}\"", { name: String(data.name ?? "?") });
+    case "server_joined": return tr("Joined {name}", { name: String(data.guildName ?? tr("a server")) });
+    case "message_milestone": return tr("{n} messages sent", { n: (data.count as number)?.toLocaleString(locale) ?? "?" });
     default: return type.replace(/_/g, " ");
   }
 }
@@ -148,7 +151,7 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
   }, [onClose]);
 
   const accent = profile?.accentColor || color;
-  const displayName = profile?.displayName || profile?.username || "User";
+  const displayName = profile?.displayName || profile?.username || tr("User");
   const backgroundUrl = (profile as unknown as Record<string, unknown>)?.backgroundUrl as string | undefined;
   const username = profile?.username || "unknown";
   const level = profile?.level ?? 1;
@@ -158,7 +161,7 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
   return (
     <div className="fixed inset-0 z-modal flex items-center justify-center bg-black/70 p-4 animate-modal-backdrop" onClick={onClose}>
       <div
-        className="relative flex max-h-[85vh] w-full max-w-[560px] flex-col overflow-hidden rounded-2xl shadow-modal animate-modal-content"
+        className="relative flex max-h-[85vh] w-full max-w-[35rem] flex-col overflow-hidden rounded-2xl shadow-modal animate-modal-content"
         style={{
           backgroundColor: "#0c1220",
           backgroundImage: backgroundUrl?.startsWith("http") ? `url(${backgroundUrl})` : backgroundUrl || undefined,
@@ -199,10 +202,10 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
               {isLive && (
                 <div className="absolute left-0 right-0 bottom-0 z-10 flex items-center gap-2 bg-red-600/90 py-1.5 pl-28 pr-4 backdrop-blur-sm">
                   <span className="h-2 w-2 rounded-full bg-white animate-pulse-subtle" />
-                  <span className="text-[11px] font-bold uppercase tracking-wide text-white">Live</span>
-                  {streamStatus?.game && <span className="truncate text-[11px] text-red-100/80">· {streamStatus.game}</span>}
+                  <span className="text-[0.6875rem] font-bold uppercase tracking-wide text-white">{tr("Live")}</span>
+                  {streamStatus?.game && <span className="truncate text-[0.6875rem] text-red-100/80">· {streamStatus.game}</span>}
                   {streamStatus?.viewers !== undefined && (
-                    <span className="ml-auto shrink-0 text-[11px] tabular-nums text-red-100/80">{streamStatus.viewers.toLocaleString()} watching</span>
+                    <span className="ml-auto shrink-0 text-[0.6875rem] tabular-nums text-red-100/80">{tr("{n} watching", { n: streamStatus.viewers.toLocaleString(locale) })}</span>
                   )}
                 </div>
               )}
@@ -211,9 +214,9 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
               <div className="absolute -bottom-10 left-5 z-10">
                 <div className={`rounded-full p-[3px] ring-2 ${PRESENCE_RING[presenceStatus] || PRESENCE_RING.offline}`} style={{ backgroundColor: "#0c1220" }}>
                   {profile.avatarUrl ? (
-                    <img src={profile.avatarUrl} alt={displayName} className="h-[72px] w-[72px] rounded-full object-cover" />
+                    <img src={profile.avatarUrl} alt={displayName} className="h-[4.5rem] w-[4.5rem] rounded-full object-cover" />
                   ) : (
-                    <div className="flex h-[72px] w-[72px] items-center justify-center rounded-full text-2xl font-bold text-white" style={{ backgroundColor: accent }}>
+                    <div className="flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full text-2xl font-bold text-white" style={{ backgroundColor: accent }}>
                       {displayName.charAt(0).toUpperCase()}
                     </div>
                   )}
@@ -229,14 +232,14 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
                   <div className="flex items-center gap-2">
                     <h2 className="truncate text-lg font-bold text-white leading-tight">{displayName}</h2>
                     {isLive && (
-                      <span className="shrink-0 rounded bg-red-600 px-1.5 py-0.5 text-[9px] font-bold uppercase leading-none text-white">Live</span>
+                      <span className="shrink-0 rounded bg-red-600 px-1.5 py-0.5 text-[0.5625rem] font-bold uppercase leading-none text-white">{tr("Live")}</span>
                     )}
                   </div>
                   <div className="mt-0.5 flex items-center gap-2">
-                    <p className="text-[13px] text-slate-500">@{username}</p>
-                    <span className="text-[10px] text-slate-700">·</span>
-                    <span className={`text-[10px] ${presenceStatus === "online" ? "text-emerald-400" : presenceStatus === "idle" ? "text-yellow-400" : presenceStatus === "dnd" ? "text-red-400" : "text-slate-400"}`}>
-                      {statusLabels[presenceStatus] || "Offline"}
+                    <p className="text-[0.8125rem] text-slate-500">@{username}</p>
+                    <span className="text-[0.625rem] text-slate-500">·</span>
+                    <span className={`text-[0.625rem] ${presenceStatus === "online" ? "text-emerald-400" : presenceStatus === "idle" ? "text-yellow-400" : presenceStatus === "dnd" ? "text-red-400" : "text-slate-400"}`}>
+                      {statusLabels[presenceStatus] || tr("Offline")}
                     </span>
                   </div>
                 </div>
@@ -256,7 +259,7 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
                   {userRoles.map((role) => (
                     <span
                       key={role.id}
-                      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium leading-tight"
+                      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.625rem] font-medium leading-tight"
                       style={{ backgroundColor: (role.color || "#99AAB5") + "15", color: role.color || "#99AAB5", border: `1px solid ${(role.color || "#99AAB5")}20` }}
                     >
                       <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: role.color || "#99AAB5" }} />
@@ -273,11 +276,11 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
                 <button
                   key={t}
                   onClick={() => setTab(t)}
-                  className={`relative px-3 py-2 text-[12px] font-semibold capitalize tracking-wide transition-colors ${
+                  className={`relative px-3 py-2 text-[0.75rem] font-semibold tracking-wide transition-colors ${
                     tab === t ? "text-white" : "text-slate-500 hover:text-slate-300"
                   }`}
                 >
-                  {t}
+                  {TAB_LABELS[t]}
                   {tab === t && (
                     <div className="absolute bottom-0 left-1 right-1 h-[2px] rounded-full" style={{ backgroundColor: accent }} />
                   )}
@@ -313,20 +316,20 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
                               </div>
                             </div>
                             {streamStatus.startedAt && (
-                              <span className="absolute right-2 bottom-2 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-white backdrop-blur-sm">
+                              <span className="absolute right-2 bottom-2 rounded bg-black/70 px-1.5 py-0.5 text-[0.625rem] font-medium tabular-nums text-white backdrop-blur-sm">
                                 {formatUptime(streamStatus.startedAt)}
                               </span>
                             )}
                           </div>
                         )}
                         <div className="px-3.5 py-2.5">
-                          <p className="truncate text-[13px] font-medium text-slate-200">{streamStatus.title}</p>
-                          <div className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-500">
+                          <p className="truncate text-[0.8125rem] font-medium text-slate-200">{streamStatus.title}</p>
+                          <div className="mt-0.5 flex items-center gap-2 text-[0.6875rem] text-slate-500">
                             {streamStatus.game && <span>{streamStatus.game}</span>}
                             {streamStatus.viewers !== undefined && (
                               <>
-                                <span className="text-slate-700">·</span>
-                                <span className="tabular-nums">{streamStatus.viewers.toLocaleString()} viewers</span>
+                                <span className="text-slate-500">·</span>
+                                <span className="tabular-nums">{tr("{n} viewers", { n: streamStatus.viewers.toLocaleString(locale) })}</span>
                               </>
                             )}
                           </div>
@@ -337,14 +340,14 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
                     {/* Bio */}
                     {profile.bio && (
                       <div>
-                        <SectionLabel>About Me</SectionLabel>
-                        <p className="text-[13px] leading-relaxed text-slate-300 whitespace-pre-wrap">{profile.bio}</p>
+                        <SectionLabel>{tr("About Me")}</SectionLabel>
+                        <p className="text-[0.8125rem] leading-relaxed text-slate-300 whitespace-pre-wrap">{profile.bio}</p>
                       </div>
                     )}
 
                     {/* Level + XP progress */}
                     <div>
-                      <SectionLabel>Progression</SectionLabel>
+                      <SectionLabel>{tr("Progression")}</SectionLabel>
                       {(() => {
                         const prog = getLevelProgress(level, totalXp);
                         return (
@@ -355,11 +358,11 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
                                   <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M10 1l2.39 6.26H19l-5.3 3.98L15.69 18 10 14.27 4.31 18l1.99-6.76L1 7.26h6.61z" /></svg>
                                 </div>
                                 <div>
-                                  <p className="text-sm font-bold text-white leading-tight">Level {level}</p>
-                                  <p className="text-[10px] text-slate-600">{totalXp.toLocaleString()} total XP</p>
+                                  <p className="text-sm font-bold text-white leading-tight">{tr("Level {n}", { n: level })}</p>
+                                  <p className="text-[0.625rem] text-slate-500">{tr("{n} total XP", { n: totalXp.toLocaleString(locale) })}</p>
                                 </div>
                               </div>
-                              <span className="text-[11px] font-semibold tabular-nums" style={{ color: accent }}>
+                              <span className="text-[0.6875rem] font-semibold tabular-nums" style={{ color: accent }}>
                                 {prog.percent}%
                               </span>
                             </div>
@@ -370,9 +373,9 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
                                 style={{ width: `${prog.percent}%`, backgroundColor: accent }}
                               />
                             </div>
-                            <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-600">
-                              <span>{prog.current.toLocaleString()} / {prog.needed.toLocaleString()} XP</span>
-                              <span>→ Level {level + 1}</span>
+                            <div className="mt-1.5 flex items-center justify-between text-[0.625rem] text-slate-500">
+                              <span>{prog.current.toLocaleString(locale)} / {prog.needed.toLocaleString(locale)} XP</span>
+                              <span>{tr("→ Level {n}", { n: level + 1 })}</span>
                             </div>
                           </div>
                         );
@@ -384,20 +387,20 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
                       <div className="grid grid-cols-3 gap-2">
                         <MiniStat
                           icon={<svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>}
-                          label="Servers"
+                          label={tr("Servers")}
                           value={String(currentUser?.id === userId ? myGuilds.length : sharedServers.length)}
-                          sub={currentUser?.id !== userId ? "mutual" : undefined}
+                          sub={currentUser?.id !== userId ? tr("mutual") : undefined}
                         />
                         <MiniStat
                           icon={<svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>}
-                          label="Friends"
+                          label={tr("Friends")}
                           value={String(mutualFriendIds.length)}
-                          sub={currentUser?.id !== userId ? "mutual" : undefined}
+                          sub={currentUser?.id !== userId ? tr("mutual") : undefined}
                         />
                         <MiniStat
                           icon={<svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>}
-                          label="Member"
-                          value={formatDate(profile.createdAt).split(",")[0]}
+                          label={tr("Member")}
+                          value={new Date(profile.createdAt).toLocaleDateString(locale, { day: "numeric", month: "short" })}
                           sub={new Date(profile.createdAt).getFullYear().toString()}
                         />
                       </div>
@@ -405,13 +408,13 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
 
                     {/* Badges */}
                     <div>
-                      <SectionLabel>Badges</SectionLabel>
+                      <SectionLabel>{tr("Badges")}</SectionLabel>
                       {badges.length > 0 ? (
                         <div className="flex flex-wrap gap-2">
                           {badges.map((badge) => (
-                            <Tooltip key={badge.id} content={<div className="text-center"><p className="font-semibold text-sm">{badge.name}</p>{badge.description && <p className="text-[11px] text-slate-400 mt-0.5">{badge.description}</p>}</div>} side="top">
+                            <Tooltip key={badge.id} content={<div className="text-center"><p className="font-semibold text-sm">{badge.name}</p>{badge.description && <p className="text-[0.6875rem] text-slate-400 mt-0.5">{badge.description}</p>}</div>} side="top">
                               <span
-                                className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[12px] font-medium text-slate-200 transition-all hover:scale-[1.03] hover:brightness-125"
+                                className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[0.75rem] font-medium text-slate-200 transition-all hover:scale-[1.03] hover:brightness-125"
                                 style={{ backgroundColor: accent + "12", border: `1px solid ${accent}20` }}
                               >
                                 <BadgeIcon iconUrl={badge.iconUrl} />
@@ -421,12 +424,12 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
                           ))}
                         </div>
                       ) : (
-                        <p className="text-[12px] text-slate-700">No badges yet</p>
+                        <p className="text-[0.75rem] text-slate-500">{tr("No badges yet")}</p>
                       )}
                     </div>
 
                     {/* Joined */}
-                    <p className="text-[11px] text-slate-700">Nexe member since {formatDate(profile.createdAt)}</p>
+                    <p className="text-[0.6875rem] text-slate-500">{tr("Nexe member since {when}", { when: formatDate(profile.createdAt) })}</p>
                   </>
                 )}
 
@@ -436,10 +439,10 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
                     {/* Timeline */}
                     {activity.length > 0 ? (
                       <div>
-                        <SectionLabel>Recent Activity</SectionLabel>
+                        <SectionLabel>{tr("Recent Activity")}</SectionLabel>
                         <div className="relative space-y-0">
                           {/* Vertical line */}
-                          <div className="absolute left-[11px] top-2 bottom-2 w-px bg-white/[0.06]" />
+                          <div className="absolute left-[0.6875rem] top-2 bottom-2 w-px bg-white/[0.06]" />
                           {activity.map((a, i) => {
                             const icon = ACTIVITY_ICONS[a.type] || { path: "M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z", color: "#64748b" };
                             return (
@@ -450,8 +453,8 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
                                   </svg>
                                 </div>
                                 <div className="flex-1 min-w-0 pt-0.5">
-                                  <p className="text-[12px] text-slate-300 leading-tight">{activityLabel(a.type, a.data)}</p>
-                                  <p className="text-[10px] text-slate-600 mt-0.5">{timeAgo(a.createdAt)}</p>
+                                  <p className="text-[0.75rem] text-slate-300 leading-tight">{activityLabel(a.type, a.data)}</p>
+                                  <p className="text-[0.625rem] text-slate-500 mt-0.5">{timeAgo(a.createdAt)}</p>
                                 </div>
                               </div>
                             );
@@ -459,13 +462,13 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
                         </div>
                       </div>
                     ) : (
-                      <p className="py-6 text-center text-[12px] text-slate-700">No recent activity</p>
+                      <p className="py-6 text-center text-[0.75rem] text-slate-500">{tr("No recent activity")}</p>
                     )}
 
                     {/* Clips */}
                     {clips.length > 0 && (
                       <div>
-                        <SectionLabel>Clips</SectionLabel>
+                        <SectionLabel>{tr("Clips")}</SectionLabel>
                         <div className="grid grid-cols-2 gap-2">
                           {clips.slice(0, 6).map((clip, i) => (
                             <a
@@ -484,10 +487,10 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
                               </div>
                               {/* Info */}
                               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-2 pb-1.5 pt-6">
-                                <p className="truncate text-[10px] font-medium text-white">{clip.title}</p>
+                                <p className="truncate text-[0.625rem] font-medium text-white">{clip.title}</p>
                               </div>
-                              <span className="absolute right-1.5 top-1.5 rounded bg-black/60 px-1 py-0.5 text-[9px] tabular-nums text-white/80 backdrop-blur-sm">
-                                {clip.view_count.toLocaleString()}
+                              <span className="absolute right-1.5 top-1.5 rounded bg-black/60 px-1 py-0.5 text-[0.5625rem] tabular-nums text-white/80 backdrop-blur-sm">
+                                {clip.view_count.toLocaleString(locale)}
                               </span>
                             </a>
                           ))}
@@ -503,7 +506,7 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
                     {/* Social links */}
                     {profile.socialLinks && profile.socialLinks.length > 0 && (
                       <div>
-                        <SectionLabel>Links</SectionLabel>
+                        <SectionLabel>{tr("Links")}</SectionLabel>
                         <div className="space-y-1.5">
                           {profile.socialLinks.map((link, i) => (
                             <a
@@ -511,14 +514,14 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
                               href={link.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="flex items-center gap-2.5 rounded-lg bg-white/[0.03] px-3 py-2 text-[12px] text-slate-300 transition-all hover:bg-white/[0.06] hover:text-white"
+                              className="flex items-center gap-2.5 rounded-lg bg-white/[0.03] px-3 py-2 text-[0.75rem] text-slate-300 transition-all hover:bg-white/[0.06] hover:text-white"
                             >
                               <PlatformIcon platform={link.platform} />
                               <span className="flex-1 capitalize">{link.platform}</span>
                               {link.verified && (
                                 <svg className="h-3.5 w-3.5 text-nexe-400" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
                               )}
-                              <svg className="h-3 w-3 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                              <svg className="h-3 w-3 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
                             </a>
                           ))}
                         </div>
@@ -528,12 +531,12 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
                     {/* Linked platforms */}
                     {profile.twitchLogin && (
                       <div>
-                        <SectionLabel>Platforms</SectionLabel>
+                        <SectionLabel>{tr("Platforms")}</SectionLabel>
                         <a
                           href={`https://twitch.tv/${profile.twitchLogin}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center gap-2.5 rounded-lg bg-[#9146ff]/[0.08] px-3 py-2 text-[12px] text-[#bf94ff] transition-all hover:bg-[#9146ff]/[0.15] border border-[#9146ff]/10"
+                          className="flex items-center gap-2.5 rounded-lg bg-[#9146ff]/[0.08] px-3 py-2 text-[0.75rem] text-[#bf94ff] transition-all hover:bg-[#9146ff]/[0.15] border border-[#9146ff]/10"
                         >
                           <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z" /></svg>
                           <span className="flex-1">twitch.tv/{profile.twitchLogin}</span>
@@ -545,7 +548,7 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
                     {/* Mutual Servers */}
                     {currentUser?.id !== userId && sharedServers.length > 0 && (
                       <div>
-                        <SectionLabel>Mutual Servers — {sharedServers.length}</SectionLabel>
+                        <SectionLabel>{tr("Mutual Servers — {n}", { n: sharedServers.length })}</SectionLabel>
                         <div className="flex items-center gap-1">
                           {sharedServers.slice(0, 8).map((g) => (
                             <Tooltip key={g.id} content={g.name} side="top">
@@ -559,7 +562,7 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
                             </Tooltip>
                           ))}
                           {sharedServers.length > 8 && (
-                            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.04] text-[10px] font-semibold text-slate-500">
+                            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.04] text-[0.625rem] font-semibold text-slate-500">
                               +{sharedServers.length - 8}
                             </span>
                           )}
@@ -570,10 +573,10 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
                     {/* Mutual Friends */}
                     {currentUser?.id !== userId && mutualFriendIds.length > 0 && (
                       <div>
-                        <SectionLabel>Mutual Friends — {mutualFriendIds.length}</SectionLabel>
+                        <SectionLabel>{tr("Mutual Friends — {n}", { n: mutualFriendIds.length })}</SectionLabel>
                         <div className="flex items-center gap-1">
                           {mutualFriendIds.slice(0, 8).map((fid) => {
-                            const fname = useGuildStore.getState().usernames[fid] || "User";
+                            const fname = useGuildStore.getState().usernames[fid] || tr("User");
                             const favatar = useGuildStore.getState().avatarMap[fid];
                             return (
                               <Tooltip key={fid} content={fname} side="top">
@@ -588,7 +591,7 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
                             );
                           })}
                           {mutualFriendIds.length > 8 && (
-                            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.04] text-[10px] font-semibold text-slate-500">
+                            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.04] text-[0.625rem] font-semibold text-slate-500">
                               +{mutualFriendIds.length - 8}
                             </span>
                           )}
@@ -598,7 +601,7 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
 
                     {/* Empty state */}
                     {(!profile.socialLinks || profile.socialLinks.length === 0) && !profile.twitchLogin && sharedServers.length === 0 && mutualFriendIds.length === 0 && (
-                      <p className="py-6 text-center text-[12px] text-slate-700">No connections to show</p>
+                      <p className="py-6 text-center text-[0.75rem] text-slate-500">{tr("No connections to show")}</p>
                     )}
                   </>
                 )}
@@ -606,7 +609,7 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
             </div>
           </>
         ) : (
-          <div className="flex h-60 items-center justify-center text-sm text-red-400">Failed to load profile</div>
+          <div className="flex h-60 items-center justify-center text-sm text-red-400">{tr("Failed to load profile")}</div>
         )}
       </div>
     </div>
@@ -616,16 +619,16 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
 /* ── Sub-components ── */
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <h4 className="mb-2 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-600">{children}</h4>;
+  return <h4 className="mb-2 text-[0.625rem] font-bold uppercase tracking-[0.08em] text-slate-500">{children}</h4>;
 }
 
 function MiniStat({ icon, label, value, sub }: { icon: React.ReactNode; label: string; value: string; sub?: string }) {
   return (
     <div className="rounded-lg border border-white/[0.04] bg-white/[0.02] px-3 py-2.5 text-center">
       <div className="mx-auto mb-1 flex h-6 w-6 items-center justify-center text-slate-500">{icon}</div>
-      <p className="text-[13px] font-bold tabular-nums text-white leading-tight">{value}</p>
-      {sub && <p className="text-[9px] text-slate-600">{sub}</p>}
-      <p className="mt-0.5 text-[10px] uppercase tracking-wide text-slate-600">{label}</p>
+      <p className="text-[0.8125rem] font-bold tabular-nums text-white leading-tight">{value}</p>
+      {sub && <p className="text-[0.5625rem] text-slate-500">{sub}</p>}
+      <p className="mt-0.5 text-[0.625rem] uppercase tracking-wide text-slate-500">{label}</p>
     </div>
   );
 }

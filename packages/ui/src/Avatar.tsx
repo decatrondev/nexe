@@ -13,7 +13,7 @@ interface AvatarProps {
 }
 
 const sizeMap: Record<AvatarSize, { container: string; text: string; status: string; statusBorder: string }> = {
-  xs: { container: "h-5 w-5", text: "text-[9px]", status: "h-2 w-2", statusBorder: "border" },
+  xs: { container: "h-5 w-5", text: "text-[0.5625rem]", status: "h-2 w-2", statusBorder: "border" },
   sm: { container: "h-8 w-8", text: "text-xs", status: "h-3 w-3", statusBorder: "border-2" },
   md: { container: "h-10 w-10", text: "text-sm", status: "h-3.5 w-3.5", statusBorder: "border-2" },
   lg: { container: "h-16 w-16", text: "text-xl", status: "h-4 w-4", statusBorder: "border-[3px]" },

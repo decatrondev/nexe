@@ -10,6 +10,7 @@ import {
   type Role,
   type UserPresence,
 } from "../lib/api";
+import { tr } from "../i18n";
 
 interface GuildState {
   guilds: Guild[];
@@ -236,7 +237,7 @@ export const useGuildStore = create<GuildState>((set, get) => ({
       const newUsernames = { ...usernames };
       const newAvatarMap = { ...avatarMap };
       for (const m of memberList) {
-        newUsernames[m.userId] = m.displayName || m.username || m.nickname || "User";
+        newUsernames[m.userId] = m.displayName || m.username || m.nickname || tr("User");
         if (m.avatarUrl) {
           newAvatarMap[m.userId] = m.avatarUrl;
         }
@@ -318,10 +319,10 @@ export const useGuildStore = create<GuildState>((set, get) => ({
         profiles.forEach((result, idx) => {
           if (result.status === "fulfilled") {
             const p = result.value;
-            newUsernames[batch[idx]] = p?.displayName || p?.username || p?.userId?.slice(0, 8) || "User";
+            newUsernames[batch[idx]] = p?.displayName || p?.username || p?.userId?.slice(0, 8) || tr("User");
             if (p?.avatarUrl) newAvatarMap[batch[idx]] = p.avatarUrl;
           } else {
-            newUsernames[batch[idx]] = "Unknown";
+            newUsernames[batch[idx]] = tr("Unknown");
           }
         });
       }
@@ -609,7 +610,7 @@ export const useGuildStore = create<GuildState>((set, get) => ({
           const profile = await api.getProfile(id);
           newUsernames[id] = profile.displayName || profile.username;
         } catch {
-          newUsernames[id] = "Unknown";
+          newUsernames[id] = tr("Unknown");
         }
       }
 
@@ -629,3 +630,15 @@ export const useGuildStore = create<GuildState>((set, get) => ({
     }
   },
 }));
+
+/** Completa los nombres que faltan (por ejemplo, de personas que ya no están en el servidor). */
+export async function loadUsernames(ids: string[]) {
+  const known = useGuildStore.getState().usernames;
+  const missing = [...new Set(ids)].filter((id) => id && !known[id]);
+  await Promise.allSettled(
+    missing.map(async (id) => {
+      const p = await api.getProfile(id);
+      useGuildStore.setState((s) => ({ usernames: { ...s.usernames, [id]: p.displayName || p.username } }));
+    }),
+  );
+}

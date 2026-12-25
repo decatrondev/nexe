@@ -4,6 +4,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { useAuthStore } from "../stores/auth";
 import { api } from "../lib/api";
 import { API_URL } from "../lib/config";
+import { errorText, tr } from "../i18n";
 
 
 type Step = "login" | "verify" | "totp" | "twitch-auth";
@@ -98,7 +99,7 @@ export default function LoginPage() {
         });
         navigate("/", { replace: true });
       } catch {
-        setError("Failed to fetch user info. Please try again.");
+        setError(tr("Failed to fetch user info. Please try again."));
         setStep("login");
       }
     }
@@ -115,7 +116,7 @@ export default function LoginPage() {
         } else if (res.status === "expired" || res.status === "error") {
           if (pollingRef.current) clearInterval(pollingRef.current);
           if (countdownRef.current) clearInterval(countdownRef.current);
-          setError(res.status === "error" ? (res.error || "Authorization failed") : "Code expired. Please try again.");
+          setError(res.status === "error" ? (res.error || tr("Authorization failed")) : tr("Code expired. Please try again."));
           setStep("login");
           setDeviceSession(null);
           setShowDeviceCode(false);
@@ -155,7 +156,7 @@ export default function LoginPage() {
       // Open browser with the device session for automatic auth
       await openInBrowser(`${API_URL}/auth/twitch?device_session=${res.sessionId}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to start Twitch login");
+      setError(errorText(err, tr("Failed to start Twitch login")));
     } finally {
       setLoading(false);
     }
@@ -173,7 +174,7 @@ export default function LoginPage() {
         startPolling(res.sessionId);
         startCountdown();
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to generate code");
+        setError(errorText(err, tr("Failed to generate code")));
       } finally {
         setLoading(false);
       }
@@ -202,13 +203,13 @@ export default function LoginPage() {
         navigate("/");
         return;
       } catch (err) {
-        const msg = err instanceof Error ? err.message : "Login failed";
+        const msg = err instanceof Error ? err.message : "";
         if (msg.includes("Network error") || msg.includes("timed out")) {
           if (attempt < 2) {
             await new Promise((r) => setTimeout(r, 1000));
             continue;
           }
-          setError("Unable to connect to server. Please try again.");
+          setError(tr("Unable to connect to server. Please try again."));
         } else if (msg === "requires_totp") {
           setStep("totp");
           setTotpCode("");
@@ -216,9 +217,9 @@ export default function LoginPage() {
         } else if (msg.includes("email_not_verified") || msg.includes("verify your email") || msg.includes("not verified")) {
           setStep("verify");
           setError("");
-          setFeedback("Your email is not verified. Enter the code sent to your email, or resend it.");
+          setFeedback(tr("Your email is not verified. Enter the code sent to your email, or resend it."));
         } else {
-          setError(msg);
+          setError(errorText(err, tr("Login failed")));
         }
         break;
       }
@@ -236,7 +237,7 @@ export default function LoginPage() {
       await login(email, password);
       navigate("/");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Verification failed");
+      setError(errorText(err, tr("Verification failed")));
     } finally {
       setLoading(false);
     }
@@ -249,7 +250,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await api.resendVerification(email);
-      setFeedback("Verification code resent to " + email);
+      setFeedback(tr("Verification code resent to {email}", { email }));
       setResendCooldown(60);
       const interval = setInterval(() => {
         setResendCooldown((c) => {
@@ -258,7 +259,7 @@ export default function LoginPage() {
         });
       }, 1000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to resend code");
+      setError(errorText(err, tr("Failed to resend code")));
     } finally {
       setLoading(false);
     }
@@ -286,7 +287,7 @@ export default function LoginPage() {
       });
       navigate("/");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid code");
+      setError(errorText(err, tr("Invalid code")));
     } finally {
       setLoading(false);
     }
@@ -304,12 +305,12 @@ export default function LoginPage() {
           </h1>
           <p className="mt-2 text-sm text-slate-400">
             {step === "login"
-              ? "Welcome back! Log in to continue."
+              ? tr("Welcome back! Log in to continue.")
               : step === "totp"
-              ? "Enter the code from your authenticator app."
+              ? tr("Enter the code from your authenticator app.")
               : step === "twitch-auth"
-              ? "Logging in with Twitch"
-              : "Verify your email to continue."}
+              ? tr("Logging in with Twitch")
+              : tr("Verify your email to continue.")}
           </p>
         </div>
 
@@ -337,14 +338,14 @@ export default function LoginPage() {
                   </div>
                 </div>
                 <div>
-                  <p className="text-sm text-slate-300">A browser window should have opened.</p>
-                  <p className="text-xs text-slate-500 mt-1">Complete the Twitch login there to continue.</p>
+                  <p className="text-sm text-slate-300">{tr("A browser window should have opened.")}</p>
+                  <p className="text-xs text-slate-500 mt-1">{tr("Complete the Twitch login there to continue.")}</p>
                 </div>
 
                 {/* Waiting indicator */}
                 <div className="flex items-center justify-center gap-2">
                   <div className="h-1.5 w-1.5 rounded-full bg-nexe-500 animate-pulse" />
-                  <span className="text-xs text-slate-400">Waiting for authorization... {formatCountdown(deviceCountdown)}</span>
+                  <span className="text-xs text-slate-400">{tr("Waiting for authorization...")}{" "}{formatCountdown(deviceCountdown)}</span>
                 </div>
               </div>
             )}
@@ -354,7 +355,7 @@ export default function LoginPage() {
               <>
                 <div className="flex items-center gap-3">
                   <div className="h-px flex-1 bg-dark-700" />
-                  <span className="text-xs text-slate-500">OR USE A CODE</span>
+                  <span className="text-xs text-slate-500">{tr("OR USE A CODE")}</span>
                   <div className="h-px flex-1 bg-dark-700" />
                 </div>
                 <button
@@ -362,7 +363,7 @@ export default function LoginPage() {
                   onClick={() => setShowDeviceCode(true)}
                   className="w-full text-center text-sm text-nexe-400 hover:text-nexe-300 transition-colors"
                 >
-                  Show device code
+                  {tr("Show device code")}
                 </button>
               </>
             )}
@@ -371,19 +372,19 @@ export default function LoginPage() {
             {showDeviceCode && (
               <div className="space-y-5">
                 <p className="text-center text-xs text-slate-400">
-                  Open the link below on any device and enter this code:
+                  {tr("Open the link below on any device and enter this code:")}
                 </p>
 
                 {/* Code display */}
                 <div
                   className="cursor-pointer select-all rounded-xl border border-dark-600 bg-dark-900 px-6 py-4 text-center"
                   onClick={() => navigator.clipboard.writeText(deviceSession.code)}
-                  title="Click to copy"
+                  title={tr("Click to copy")}
                 >
                   <p className="font-mono text-3xl font-bold tracking-[0.3em] text-white">
                     {deviceSession.code}
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">Click to copy</p>
+                  <p className="mt-1 text-xs text-slate-500">{tr("Click to copy")}</p>
                 </div>
 
                 {/* QR Code */}
@@ -401,7 +402,7 @@ export default function LoginPage() {
 
                 {/* URL */}
                 <div className="text-center">
-                  <p className="text-xs text-slate-500 mb-1">Or visit:</p>
+                  <p className="text-xs text-slate-500 mb-1">{tr("Or visit:")}</p>
                   <button
                     type="button"
                     onClick={() => openInBrowser(`${deviceSession.verifyUrl}?code=${deviceSession.code}`)}
@@ -414,7 +415,7 @@ export default function LoginPage() {
                 {/* Waiting indicator */}
                 <div className="flex items-center justify-center gap-2">
                   <div className="h-1.5 w-1.5 rounded-full bg-nexe-500 animate-pulse" />
-                  <span className="text-xs text-slate-400">Waiting for authorization... {formatCountdown(deviceCountdown)}</span>
+                  <span className="text-xs text-slate-400">{tr("Waiting for authorization...")}{" "}{formatCountdown(deviceCountdown)}</span>
                 </div>
               </div>
             )}
@@ -425,7 +426,7 @@ export default function LoginPage() {
               onClick={handleCancelTwitch}
               className="w-full text-center text-sm text-slate-500 transition-colors hover:text-slate-300"
             >
-              Cancel
+              {tr("Cancel")}
             </button>
           </div>
         ) : step === "totp" ? (
@@ -439,14 +440,14 @@ export default function LoginPage() {
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
-                {useRecovery ? "Recovery Code" : "Authentication Code"}
+                {useRecovery ? tr("Recovery Code") : tr("Authentication Code")}
               </label>
               <input
                 type="text"
                 maxLength={useRecovery ? 20 : 6}
                 value={totpCode}
                 onChange={(e) => setTotpCode(useRecovery ? e.target.value : e.target.value.replace(/\D/g, ""))}
-                placeholder={useRecovery ? "Enter recovery code" : "000000"}
+                placeholder={useRecovery ? tr("Enter recovery code") : "000000"}
                 className={`w-full rounded-lg border border-dark-700 bg-dark-900 px-4 py-3 text-slate-200 outline-none transition-colors placeholder:text-slate-500 focus:border-nexe-500 ${useRecovery ? "text-sm" : "text-center text-2xl font-mono tracking-[0.5em]"}`}
                 autoFocus
               />
@@ -456,7 +457,7 @@ export default function LoginPage() {
               disabled={loading || (useRecovery ? !totpCode.trim() : totpCode.length !== 6)}
               className="w-full rounded-lg bg-nexe-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-nexe-600 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? "Verifying..." : "Verify"}
+              {loading ? tr("Verifying...") : tr("Verify")}
             </button>
             <div className="flex items-center justify-between">
               <button
@@ -464,14 +465,14 @@ export default function LoginPage() {
                 onClick={() => { setUseRecovery(!useRecovery); setTotpCode(""); setError(""); }}
                 className="text-xs text-nexe-400 hover:text-nexe-300"
               >
-                {useRecovery ? "Use authenticator app" : "Use a recovery code"}
+                {useRecovery ? tr("Use authenticator app") : tr("Use a recovery code")}
               </button>
               <button
                 type="button"
                 onClick={() => { setStep("login"); setTotpCode(""); setError(""); }}
                 className="text-xs text-slate-500 hover:text-slate-300"
               >
-                Back to login
+                {tr("Back to login")}
               </button>
             </div>
           </form>
@@ -480,7 +481,7 @@ export default function LoginPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
-                  Email
+                  {tr("Email")}
                 </label>
                 <input
                   type="email"
@@ -494,7 +495,7 @@ export default function LoginPage() {
 
               <div>
                 <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
-                  Password
+                  {tr("Password")}
                 </label>
                 <input
                   type="password"
@@ -502,13 +503,13 @@ export default function LoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   className="w-full rounded-lg border border-dark-700 bg-dark-900 px-4 py-2.5 text-sm text-slate-200 outline-none transition-colors placeholder:text-slate-500 focus:border-nexe-500"
-                  placeholder="Your password"
+                  placeholder={tr("Your password")}
                 />
               </div>
 
               <div className="flex justify-end">
                 <Link to="/forgot-password" className="text-xs text-nexe-400 hover:text-nexe-300">
-                  Forgot password?
+                  {tr("Forgot password?")}
                 </Link>
               </div>
 
@@ -517,14 +518,14 @@ export default function LoginPage() {
                 disabled={loading}
                 className="w-full rounded-lg bg-nexe-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-nexe-600 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading ? "Logging in..." : "Log In"}
+                {loading ? tr("Logging in...") : tr("Log In")}
               </button>
             </form>
 
             {/* Divider */}
             <div className="my-6 flex items-center gap-3">
               <div className="h-px flex-1 bg-dark-700" />
-              <span className="text-xs text-slate-500">OR</span>
+              <span className="text-xs text-slate-500">{tr("OR")}</span>
               <div className="h-px flex-1 bg-dark-700" />
             </div>
 
@@ -538,7 +539,7 @@ export default function LoginPage() {
               <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current">
                 <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z" />
               </svg>
-              Login with Twitch
+              {tr("Login with Twitch")}
             </button>
 
             {/* Use code instead */}
@@ -548,14 +549,14 @@ export default function LoginPage() {
               disabled={loading}
               className="mt-2 w-full text-center text-xs text-slate-500 transition-colors hover:text-slate-300 disabled:opacity-50"
             >
-              Use a code instead
+              {tr("Use a code instead")}
             </button>
           </>
         ) : (
           <form onSubmit={handleVerify} className="space-y-4">
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
-                Verification Code
+                {tr("Verification Code")}
               </label>
               <input
                 type="text"
@@ -564,11 +565,11 @@ export default function LoginPage() {
                 required
                 maxLength={6}
                 className="w-full rounded-lg border border-dark-700 bg-dark-900 px-4 py-2.5 text-center text-lg tracking-[0.5em] text-slate-200 outline-none transition-colors placeholder:text-slate-500 placeholder:tracking-normal focus:border-nexe-500"
-                placeholder="Enter code"
+                placeholder={tr("Enter code")}
                 autoFocus
               />
               <p className="mt-2 text-xs text-slate-500">
-                Check your email ({email}) for the code
+                {tr("Check your email ({email}) for the code", { email })}
               </p>
             </div>
 
@@ -577,7 +578,7 @@ export default function LoginPage() {
               disabled={loading || !code}
               className="w-full rounded-lg bg-nexe-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-nexe-600 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? "Verifying..." : "Verify & Log In"}
+              {loading ? tr("Verifying...") : tr("Verify & Log In")}
             </button>
 
             <button
@@ -586,7 +587,7 @@ export default function LoginPage() {
               disabled={loading || resendCooldown > 0}
               className="w-full text-center text-sm text-nexe-400 transition-colors hover:text-nexe-300 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend verification code"}
+              {resendCooldown > 0 ? tr("Resend in {n}s", { n: resendCooldown }) : tr("Resend verification code")}
             </button>
 
             <button
@@ -594,7 +595,7 @@ export default function LoginPage() {
               onClick={() => { setStep("login"); setError(""); setFeedback(""); }}
               className="w-full text-center text-sm text-slate-500 transition-colors hover:text-slate-300"
             >
-              Back to login
+              {tr("Back to login")}
             </button>
           </form>
         )}
@@ -602,12 +603,12 @@ export default function LoginPage() {
         {/* Register link */}
         {step !== "twitch-auth" && (
           <p className="mt-6 text-center text-sm text-slate-400">
-            Don&apos;t have an account?{" "}
+            {tr("Don't have an account?")}{" "}
             <Link
               to="/register"
               className="font-medium text-nexe-400 transition-colors hover:text-nexe-300"
             >
-              Register
+              {tr("Register")}
             </Link>
           </p>
         )}

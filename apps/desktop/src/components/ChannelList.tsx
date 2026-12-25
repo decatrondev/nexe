@@ -15,6 +15,7 @@ import InviteModal from "./InviteModal";
 import UserBar from "./UserBar";
 import VoicePanel from "./VoicePanel";
 import NotificationBell from "./NotificationBell";
+import { tr } from "../i18n";
 
 const EMPTY_CHANNELS: Channel[] = [];
 const EMPTY_CATEGORIES: Category[] = [];
@@ -107,11 +108,11 @@ function SortableChannel({ ch, isActive, unread, onClick, canDrag, isBridge, onC
         </svg>
       )}
       {ch.isLiveChannel && (
-        <span className="ml-auto flex h-2 w-2 rounded-full bg-red-500 animate-pulse" title="Live channel" />
+        <span className="ml-auto flex h-2 w-2 rounded-full bg-red-500 animate-pulse" title={tr("Live channel")} />
       )}
       {unread > 0 && !isActive && (
         <span
-          className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white"
+          className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[0.625rem] font-bold text-white"
           style={{ backgroundColor: "var(--server-accent, #ef4444)" }}
         >
           {unread > 99 ? "99+" : unread}
@@ -177,7 +178,7 @@ function VoiceChannel({ ch, isInThisChannel, voiceConnecting: connecting }: {
               participant={p}
               isSpeaking={voiceSpeaking.has(p.userId)}
               isStreaming={p.streaming || (isInThisChannel && p.userId === myUserId && (cameraEnabled || screenShareEnabled))}
-              username={usernames[p.userId] || "User"}
+              username={usernames[p.userId] || tr("User")}
               avatarUrl={avatarMap[p.userId]}
               channelId={ch.id}
               guildId={activeGuildId || ""}
@@ -272,7 +273,7 @@ function VoiceParticipantRow({
         />
       ) : (
         <div
-          className={`flex h-5 w-5 items-center justify-center rounded-full text-[9px] font-semibold text-white transition-all ${
+          className={`flex h-5 w-5 items-center justify-center rounded-full text-[0.5625rem] font-semibold text-white transition-all ${
             isSpeaking ? "ring-2 ring-green-500 bg-green-600" : "bg-dark-600"
           }`}
         >
@@ -293,7 +294,7 @@ function VoiceParticipantRow({
           onClick={handleWatchStream}
         >
           <div className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
-          <span className="text-[9px] font-bold text-green-400">LIVE</span>
+          <span className="text-[0.5625rem] font-bold text-green-400">{tr("LIVE")}</span>
         </span>
       )}
       {!isStreaming && p.selfMute && (
@@ -317,10 +318,10 @@ function VoiceParticipantRow({
         >
           <div className="flex items-center gap-2 border-b border-dark-700 px-3 py-2">
             <div className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
-            <span className="text-xs font-medium text-white">{username} is live</span>
+            <span className="text-xs font-medium text-white">{tr("{username} is live", { username })}</span>
           </div>
           <div className="flex aspect-video w-full items-center justify-center bg-dark-900">
-            <svg viewBox="0 0 24 24" className="h-8 w-8 fill-current text-slate-700">
+            <svg viewBox="0 0 24 24" className="h-8 w-8 fill-current text-slate-500">
               {p.streamType === "camera" ? (
                 <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z" />
               ) : (
@@ -335,7 +336,7 @@ function VoiceParticipantRow({
             <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current text-green-400">
               <path d="M8 5v14l11-7z" />
             </svg>
-            Watch Stream
+            {tr("Watch Stream")}
           </button>
         </div>
       )}
@@ -349,9 +350,9 @@ function VoiceParticipantRow({
           header={username}
           extra={<VolumeSlider userId={p.userId} />}
           sections={[{ items: [
-            { label: isLocallyMuted ? "Unmute for me" : "Mute for me", icon: MenuIcons.mute, onClick: () => { useVoiceStore.getState().toggleLocalMute(p.userId); } },
-            { label: "View Profile", icon: MenuIcons.profile, onClick: () => { window.dispatchEvent(new CustomEvent("nexe:open-profile", { detail: { userId: p.userId } })); } },
-            { label: "Copy User ID", icon: MenuIcons.id, onClick: () => { navigator.clipboard.writeText(p.userId); } },
+            { label: isLocallyMuted ? tr("Unmute for me") : tr("Mute for me"), icon: MenuIcons.mute, onClick: () => { useVoiceStore.getState().toggleLocalMute(p.userId); } },
+            { label: tr("View Profile"), icon: MenuIcons.profile, onClick: () => { window.dispatchEvent(new CustomEvent("nexe:open-profile", { detail: { userId: p.userId } })); } },
+            { label: tr("Copy User ID"), icon: MenuIcons.id, onClick: () => { navigator.clipboard.writeText(p.userId); } },
           ] }]}
         />
       )}
@@ -410,7 +411,7 @@ function ContextMenu({ x, y, items, onClose }: {
   return (
     <div
       ref={ref}
-      className="fixed z-50 min-w-[180px] overflow-hidden rounded-lg border border-dark-700 bg-dark-800 py-1 shadow-xl animate-slide-up"
+      className="fixed z-50 min-w-[11.25rem] overflow-hidden rounded-lg border border-dark-700 bg-dark-800 py-1 shadow-xl animate-slide-up"
       style={{ top: y, left: x }}
     >
       {items.map((item, i) => {
@@ -511,9 +512,9 @@ function CategorySection({
               onClick={() => !channelLimitReached && onCreateChannel(category?.id)}
               disabled={channelLimitReached}
               className={`invisible h-4 w-4 items-center justify-center rounded transition-colors group-hover:visible flex ${
-                channelLimitReached ? "text-slate-600 cursor-not-allowed" : "text-slate-400 hover:text-slate-200"
+                channelLimitReached ? "text-slate-500 cursor-not-allowed" : "text-slate-400 hover:text-slate-200"
               }`}
-              title="Create channel"
+              title={tr("Create channel")}
             >
               <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
                 <path d="M13 5a1 1 0 1 0-2 0v6H5a1 1 0 1 0 0 2h6v6a1 1 0 1 0 2 0v-6h6a1 1 0 1 0 0-2h-6z" />
@@ -560,19 +561,19 @@ function CategoryEditModal({ category, onClose }: { category: Category; onClose:
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={onClose}>
       <div className="w-full max-w-sm rounded-xl bg-dark-800 p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-        <h3 className="mb-3 text-sm font-semibold text-slate-100">Edit Category</h3>
+        <h3 className="mb-3 text-sm font-semibold text-slate-100">{tr("Edit Category")}</h3>
         <input
           autoFocus
           value={name}
           onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") handleSave(); if (e.key === "Escape") onClose(); }}
           className="w-full rounded-lg border border-dark-600 bg-dark-900 px-3 py-2 text-sm text-slate-200 outline-none focus:border-nexe-500"
-          placeholder="Category name"
+          placeholder={tr("Category name")}
         />
         <div className="mt-4 flex justify-end gap-2">
-          <button onClick={onClose} className="rounded-lg px-4 py-1.5 text-sm text-slate-400 hover:text-slate-200">Cancel</button>
+          <button onClick={onClose} className="rounded-lg px-4 py-1.5 text-sm text-slate-400 hover:text-slate-200">{tr("Cancel")}</button>
           <button onClick={handleSave} disabled={loading || !name.trim()} className="rounded-lg bg-nexe-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-nexe-500 disabled:opacity-50">
-            {loading ? "Saving..." : "Save"}
+            {loading ? tr("Saving...") : tr("Save")}
           </button>
         </div>
       </div>
@@ -603,19 +604,19 @@ function CreateCategoryModal({ guildId, onClose }: { guildId: string; onClose: (
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={onClose}>
       <div className="w-full max-w-sm rounded-xl bg-dark-800 p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-        <h3 className="mb-3 text-sm font-semibold text-slate-100">Create Category</h3>
+        <h3 className="mb-3 text-sm font-semibold text-slate-100">{tr("Create Category")}</h3>
         <input
           autoFocus
           value={name}
           onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") handleCreate(); if (e.key === "Escape") onClose(); }}
           className="w-full rounded-lg border border-dark-600 bg-dark-900 px-3 py-2 text-sm text-slate-200 outline-none focus:border-nexe-500"
-          placeholder="Category name"
+          placeholder={tr("Category name")}
         />
         <div className="mt-4 flex justify-end gap-2">
-          <button onClick={onClose} className="rounded-lg px-4 py-1.5 text-sm text-slate-400 hover:text-slate-200">Cancel</button>
+          <button onClick={onClose} className="rounded-lg px-4 py-1.5 text-sm text-slate-400 hover:text-slate-200">{tr("Cancel")}</button>
           <button onClick={handleCreate} disabled={loading || !name.trim()} className="rounded-lg bg-nexe-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-nexe-500 disabled:opacity-50">
-            {loading ? "Creating..." : "Create"}
+            {loading ? tr("Creating...") : tr("Create")}
           </button>
         </div>
       </div>
@@ -915,6 +916,7 @@ export default function ChannelList() {
           style={{ borderColor: "var(--server-accent, var(--color-dark-950))" }}
         >
           <h2
+            title={serverName}
             className="min-w-0 flex-1 truncate text-sm font-semibold"
             style={{ color: "var(--server-accent, #f1f5f9)" }}
           >
@@ -927,7 +929,7 @@ export default function ChannelList() {
               <button
                 onClick={() => setShowInvite(true)}
                 className="flex h-6 w-6 items-center justify-center rounded text-slate-400 transition-colors hover:text-slate-200"
-                title="Invite people"
+                title={tr("Invite people")}
               >
                 <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
                   <path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
@@ -936,7 +938,7 @@ export default function ChannelList() {
               <button
                 onClick={() => setShowSettings(true)}
                 className="flex h-6 w-6 items-center justify-center rounded text-slate-400 transition-colors hover:text-slate-200"
-                title="Server settings"
+                title={tr("Server settings")}
               >
                 <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
                   <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.26.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z" />
@@ -948,10 +950,10 @@ export default function ChannelList() {
                   disabled={channelLimitReached}
                   className={`flex h-6 w-6 items-center justify-center rounded transition-colors ${
                     channelLimitReached
-                      ? "text-slate-600 cursor-not-allowed"
+                      ? "text-slate-500 cursor-not-allowed"
                       : "text-slate-400 hover:text-slate-200"
                   }`}
-                  title={channelLimitReached ? `Channel limit reached (${channels.length}/${FREE_TIER_LIMITS.MAX_CHANNELS_PER_GUILD})` : "Create channel"}
+                  title={channelLimitReached ? tr("Channel limit reached ({n}/{max})", { n: channels.length, max: FREE_TIER_LIMITS.MAX_CHANNELS_PER_GUILD }) : tr("Create channel")}
                 >
                   <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
                     <path d="M13 5a1 1 0 1 0-2 0v6H5a1 1 0 1 0 0 2h6v6a1 1 0 1 0 2 0v-6h6a1 1 0 1 0 0-2h-6z" />
@@ -967,11 +969,11 @@ export default function ChannelList() {
         <div className="flex-1 overflow-y-auto px-2 py-3 accent-scrollbar">
           {!activeGuildId ? (
             <p className="px-2 py-4 text-center text-sm text-slate-500">
-              Select a server to see channels
+              {tr("Select a server to see channels")}
             </p>
           ) : channels.length === 0 && categories.length === 0 ? (
             <p className="px-2 py-4 text-center text-sm text-slate-500">
-              No channels yet
+              {tr("No channels yet")}
             </p>
           ) : (
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
@@ -1019,7 +1021,7 @@ export default function ChannelList() {
               <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
                 <path d="M13 5a1 1 0 1 0-2 0v6H5a1 1 0 1 0 0 2h6v6a1 1 0 1 0 2 0v-6h6a1 1 0 1 0 0-2h-6z" />
               </svg>
-              Create Category
+              {tr("Create Category")}
             </button>
           )}
         </div>
@@ -1049,8 +1051,8 @@ export default function ChannelList() {
         channels.length === 0 ? (
           <div className="fixed inset-0 z-modal flex items-center justify-center bg-black/60 animate-modal-backdrop" onClick={() => setShowInvite(false)}>
             <div className="w-full max-w-sm rounded-xl bg-dark-800 p-6 text-center shadow-2xl animate-modal-content" onClick={(e) => e.stopPropagation()}>
-              <p className="text-sm text-slate-300">Create a channel first before inviting people.</p>
-              <button onClick={() => setShowInvite(false)} className="mt-4 rounded-lg bg-nexe-600 px-4 py-2 text-sm font-medium text-white hover:bg-nexe-500">OK</button>
+              <p className="text-sm text-slate-300">{tr("Create a channel first before inviting people.")}</p>
+              <button onClick={() => setShowInvite(false)} className="mt-4 rounded-lg bg-nexe-600 px-4 py-2 text-sm font-medium text-white hover:bg-nexe-500">{tr("OK")}</button>
             </div>
           </div>
         ) : (
@@ -1077,9 +1079,9 @@ export default function ChannelList() {
           y={contextMenu.y}
           onClose={() => setContextMenu(null)}
           items={[
-            { label: "Edit Category", onClick: () => setEditingCategory(contextMenu.category) },
-            { label: "Create Channel", onClick: () => handleCreateChannelInCategory(contextMenu.category.id) },
-            { label: "Delete Category", danger: true, onClick: () => handleDeleteCategory(contextMenu.category) },
+            { label: tr("Edit Category"), onClick: () => setEditingCategory(contextMenu.category) },
+            { label: tr("Create Channel"), onClick: () => handleCreateChannelInCategory(contextMenu.category.id) },
+            { label: tr("Delete Category"), danger: true, onClick: () => handleDeleteCategory(contextMenu.category) },
           ]}
         />
       )}
@@ -1091,7 +1093,7 @@ export default function ChannelList() {
           onClose={() => setChannelCtx(null)}
           items={[
             {
-              label: "Mute Channel",
+              label: tr("Mute Channel"),
               icon: channelNotifLevel === "nothing" ? "🔇" : "🔔",
               onClick: () => {
                 const newLevel = channelNotifLevel === "nothing" ? "mentions" : "nothing";
@@ -1101,7 +1103,7 @@ export default function ChannelList() {
             },
             { divider: true },
             {
-              label: "All Messages",
+              label: tr("All Messages"),
               active: channelNotifLevel === "all",
               onClick: () => {
                 api.setNotificationPreference(activeGuildId, "all", channelCtx.channel.id).catch(() => {});
@@ -1109,7 +1111,7 @@ export default function ChannelList() {
               },
             },
             {
-              label: "Only @mentions",
+              label: tr("Only @mentions"),
               active: channelNotifLevel === "mentions",
               onClick: () => {
                 api.setNotificationPreference(activeGuildId, "mentions", channelCtx.channel.id).catch(() => {});
@@ -1117,7 +1119,7 @@ export default function ChannelList() {
               },
             },
             {
-              label: "Nothing",
+              label: tr("Nothing"),
               active: channelNotifLevel === "nothing",
               onClick: () => {
                 api.setNotificationPreference(activeGuildId, "nothing", channelCtx.channel.id).catch(() => {});

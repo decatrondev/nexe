@@ -1,4 +1,4 @@
-import { useState, createContext, useContext, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, createContext, useContext, type ReactNode } from "react";
 
 // ── Types ──────────────────────────────────────────────
 
@@ -62,7 +62,7 @@ function TabList({ tabs, label, className = "" }: TabListProps) {
   return (
     <div className={className}>
       {label && (
-        <p className="mb-2 px-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+        <p className="mb-2 px-2 text-[0.6875rem] font-bold uppercase tracking-wide text-slate-500">
           {label}
         </p>
       )}
@@ -102,8 +102,14 @@ interface TabPanelProps {
 
 function TabPanel({ id, children, className = "" }: TabPanelProps) {
   const { activeTab } = useTabsContext();
-  if (activeTab !== id) return null;
-  return <div className={className}>{children}</div>;
+  const ref = useRef<HTMLDivElement>(null);
+  const active = activeTab === id;
+  // Cada pestaña empieza arriba, aunque la anterior estuviera desplazada.
+  useLayoutEffect(() => {
+    if (active) ref.current?.closest(".overflow-y-auto")?.scrollTo(0, 0);
+  }, [active]);
+  if (!active) return null;
+  return <div ref={ref} className={className}>{children}</div>;
 }
 
 // ── Horizontal Tab List ────────────────────────────────

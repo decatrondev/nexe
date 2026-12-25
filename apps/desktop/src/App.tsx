@@ -12,6 +12,7 @@ import { ToastContainer } from "@nexe/ui";
 import FlatpakUpdateBanner from "./components/FlatpakUpdateBanner";
 import TitleBar, { usesCustomTitleBar } from "./components/TitleBar";
 import { getVersion } from "@tauri-apps/api/app";
+import { tr } from "./i18n";
 
 // Detect which Tauri window we're in
 function getWindowLabel(): string {
@@ -27,38 +28,38 @@ function getWindowLabel(): string {
 // ── Splash Window (small 300x170, no decorations) ──
 
 function SplashWindow() {
-  const [statusText, setStatusText] = useState("Starting...");
+  const [statusText, setStatusText] = useState(tr("Starting..."));
   const [progress, setProgress] = useState(15);
   const [appVersion, setAppVersion] = useState("");
 
   const handleUpdateStatus = useCallback((status: UpdateStatus) => {
     switch (status.stage) {
       case "installing-app":
-        setStatusText("Installing Nexe...");
+        setStatusText(tr("Installing Nexe..."));
         setProgress(50);
         break;
       case "checking":
-        setStatusText("Checking for updates...");
+        setStatusText(tr("Checking for updates..."));
         setProgress(30);
         break;
       case "permission":
-        setStatusText("Allow the update to continue...");
+        setStatusText(tr("Allow the update to continue..."));
         setProgress(35);
         break;
       case "downloading":
-        setStatusText(`Downloading update... ${Math.round(status.progress)}%`);
+        setStatusText(tr("Downloading update... {n}%", { n: Math.round(status.progress) }));
         setProgress(30 + (status.progress / 100) * 50);
         break;
       case "installing":
-        setStatusText("Installing update...");
+        setStatusText(tr("Installing update..."));
         setProgress(85);
         break;
       case "restarting":
-        setStatusText("Restarting...");
+        setStatusText(tr("Restarting..."));
         setProgress(100);
         break;
       case "no-update":
-        setStatusText("Starting...");
+        setStatusText(tr("Starting..."));
         setProgress(90);
         break;
     }
@@ -120,7 +121,7 @@ function SplashWindow() {
         />
       </div>
 
-      <p className="mt-4 text-[10px] text-slate-700">
+      <p className="mt-4 text-[0.625rem] text-slate-500">
         {appVersion && `Nexe v${appVersion}`}
       </p>
     </div>

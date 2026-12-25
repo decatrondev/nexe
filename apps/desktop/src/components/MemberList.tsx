@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useGuildStore } from "../stores/guild";
 import { useAuthStore } from "../stores/auth";
@@ -9,6 +9,8 @@ import ProfileModal from "./ProfileModal";
 import ContextMenu, { MenuIcons } from "./ContextMenu";
 import { userColor } from "../lib/utils";
 import PresenceDot from "./PresenceDot";
+import { tr } from "../i18n";
+import { uiScale } from "../lib/appearance";
 
 function getHighestRoleColor(
   userId: string,
@@ -57,7 +59,7 @@ function isOnline(status: string | undefined): boolean {
 }
 
 function getMemberName(member: GuildMember, usernames: Record<string, string>): string {
-  return member.nickname || usernames[member.userId] || member.displayName || member.username || "Unknown";
+  return member.nickname || usernames[member.userId] || member.displayName || member.username || tr("Unknown");
 }
 
 function sortMembers(list: GuildMember[], usernames: Record<string, string>): GuildMember[] {
@@ -149,7 +151,7 @@ export default function MemberList() {
 
     const sortedOnline = sortMembers(onlineMembers, usernames);
     if (sortedOnline.length > 0) {
-      items.push({ type: "header", key: "h-online", label: "Online", count: sortedOnline.length });
+      items.push({ type: "header", key: "h-online", label: tr("Online"), count: sortedOnline.length });
       for (const m of sortedOnline) {
         items.push({ type: "member", key: m.id, member: m, isOffline: false });
       }
@@ -157,7 +159,7 @@ export default function MemberList() {
 
     const sortedOffline = sortMembers(offlineMembers, usernames);
     if (sortedOffline.length > 0) {
-      items.push({ type: "header", key: "h-offline", label: "Offline", count: sortedOffline.length });
+      items.push({ type: "header", key: "h-offline", label: tr("Offline"), count: sortedOffline.length });
       for (const m of sortedOffline) {
         items.push({ type: "member", key: m.id, member: m, isOffline: true });
       }
@@ -168,20 +170,30 @@ export default function MemberList() {
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  const scale = uiScale();
   const virtualizer = useVirtualizer({
     count: flatItems.length,
     getScrollElement: () => scrollRef.current,
-    estimateSize: (i) => flatItems[i].type === "header" ? 28 : 44,
+    estimateSize: (i) => (flatItems[i].type === "header" ? 28 : 44) * scale,
     overscan: 10,
     // Sin esto, al cambiar alguien de grupo las filas conservan la altura anterior y se enciman.
     getItemKey: useCallback((i: number) => flatItems[i].key, [flatItems]),
   });
 
+  // Al pasar la ventana a una pantalla de otro tamaño cambia la escala de las filas.
+  useEffect(() => { virtualizer.measure(); }, [scale, virtualizer]);
+  const [, redraw] = useState(0);
+  useEffect(() => {
+    const onResize = () => redraw(uiScale());
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
   if (!activeGuildId) {
     return (
       <div className="flex h-full min-w-0 flex-1 flex-col bg-dark-800 border-l border-dark-900">
         <div className="flex-1 overflow-y-auto px-2 py-4">
-          <p className="px-2 text-center text-sm text-slate-500">No server selected</p>
+          <p className="px-2 text-center text-sm text-slate-500">{tr("No server selected")}</p>
         </div>
       </div>
     );
@@ -195,7 +207,7 @@ export default function MemberList() {
           <svg className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
           <input
             type="text"
-            placeholder="Search members"
+            placeholder={tr("Search members")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full rounded-md border border-dark-900 bg-dark-900/60 py-1.5 pl-7 pr-2 text-xs text-slate-200 placeholder-slate-600 outline-none transition-colors focus:border-nexe-600/40 focus:bg-dark-900"
@@ -221,9 +233,9 @@ export default function MemberList() {
             ))}
           </div>
         ) : members.length === 0 ? (
-          <p className="mt-4 px-2 text-center text-sm text-slate-500">No members yet</p>
+          <p className="mt-4 px-2 text-center text-sm text-slate-500">{tr("No members yet")}</p>
         ) : flatItems.length === 0 && search ? (
-          <p className="mt-4 px-2 text-center text-sm text-slate-500">No members match "{search}"</p>
+          <p className="mt-4 px-2 text-center text-sm text-slate-500">{tr("No members match \"{search}\"", { search })}</p>
         ) : (
           <div className="relative" style={{ height: virtualizer.getTotalSize() }}>
             {virtualizer.getVirtualItems().map((vItem) => {
@@ -236,7 +248,7 @@ export default function MemberList() {
                     className="absolute left-0 right-0"
                     style={{ height: vItem.size, transform: `translateY(${vItem.start}px)` }}
                   >
-                    <h3 title={item.label} className="flex gap-1 px-2 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide">
+                    <h3 title={item.label} className="flex gap-1 px-2 pt-2 pb-1 text-[0.6875rem] font-semibold uppercase tracking-wide">
                       <span style={{ color: item.color || undefined }} className={`truncate ${item.color ? "" : "text-slate-400"}`}>{item.label}</span>
                       <span style={{ color: item.color || undefined }} className={`shrink-0 ${item.color ? "" : "text-slate-400"}`}>— {item.count}</span>
                     </h3>
@@ -325,15 +337,15 @@ export default function MemberList() {
                         )}
                         {/* LIVE badge — shown even for offline users */}
                         {isLive && (
-                          <span className="shrink-0 rounded bg-red-600 px-1 py-px text-[9px] font-bold uppercase leading-none text-white animate-pulse-subtle">
-                            Live
+                          <span className="shrink-0 rounded bg-red-600 px-1 py-px text-[0.5625rem] font-bold uppercase leading-none text-white animate-pulse-subtle">
+                            {tr("Live")}
                           </span>
                         )}
                       </div>
                       {/* Streaming info */}
                       {isLive && streamData && (
-                        <p className="truncate text-[11px] leading-tight text-purple-300" title={streamData.game}>
-                          {streamData.game || "Streaming"}
+                        <p className="truncate text-[0.6875rem] leading-tight text-purple-300" title={streamData.game}>
+                          {streamData.game || tr("Streaming")}
                         </p>
                       )}
                     </div>
@@ -382,14 +394,14 @@ export default function MemberList() {
           header={ctxMenu.name}
           sections={[
             { items: [
-              { label: "View Profile", icon: MenuIcons.profile, onClick: () => { setFullProfileUserId(ctxMenu.userId); } },
-              { label: "Message", icon: MenuIcons.message, onClick: () => { window.dispatchEvent(new CustomEvent("nexe:open-dm", { detail: { userId: ctxMenu.userId } })); } },
-              { label: "Copy User ID", icon: MenuIcons.id, onClick: () => { navigator.clipboard.writeText(ctxMenu.userId); } },
+              { label: tr("View Profile"), icon: MenuIcons.profile, onClick: () => { setFullProfileUserId(ctxMenu.userId); } },
+              { label: tr("Message"), icon: MenuIcons.message, onClick: () => { window.dispatchEvent(new CustomEvent("nexe:open-dm", { detail: { userId: ctxMenu.userId } })); } },
+              { label: tr("Copy User ID"), icon: MenuIcons.id, onClick: () => { navigator.clipboard.writeText(ctxMenu.userId); } },
             ] },
             ...(canModerate ? [{ items: [
-              { label: "Kick", icon: MenuIcons.kick, danger: true, onClick: () => { window.dispatchEvent(new CustomEvent("nexe:mod-action", { detail: { action: "kick", userId: ctxMenu.userId } })); } },
-              { label: "Ban", icon: MenuIcons.ban, danger: true, onClick: () => { window.dispatchEvent(new CustomEvent("nexe:mod-action", { detail: { action: "ban", userId: ctxMenu.userId } })); } },
-              { label: "Timeout", icon: MenuIcons.timeout, danger: true, onClick: () => { window.dispatchEvent(new CustomEvent("nexe:mod-action", { detail: { action: "timeout", userId: ctxMenu.userId } })); } },
+              { label: tr("Kick"), icon: MenuIcons.kick, danger: true, onClick: () => { window.dispatchEvent(new CustomEvent("nexe:mod-action", { detail: { action: "kick", userId: ctxMenu.userId } })); } },
+              { label: tr("Ban"), icon: MenuIcons.ban, danger: true, onClick: () => { window.dispatchEvent(new CustomEvent("nexe:mod-action", { detail: { action: "ban", userId: ctxMenu.userId } })); } },
+              { label: tr("Timeout"), icon: MenuIcons.timeout, danger: true, onClick: () => { window.dispatchEvent(new CustomEvent("nexe:mod-action", { detail: { action: "timeout", userId: ctxMenu.userId } })); } },
             ] }] : []),
           ]}
         />

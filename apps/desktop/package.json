@@ -4,6 +4,7 @@
   "version": "0.5.42",
   "type": "module",
   "scripts": {
+    "i18n": "node scripts/i18n-check.mjs",
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",

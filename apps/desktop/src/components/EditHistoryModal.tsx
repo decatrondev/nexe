@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../lib/api";
 import { formatTimestamp } from "../lib/utils";
 import { Modal, ModalTitle } from "@nexe/ui";
+import { tr } from "../i18n";
 
 interface EditHistoryModalProps {
   messageId: string;
@@ -29,24 +30,24 @@ export default function EditHistoryModal({ messageId, currentContent, onClose }:
 
   // Build full history: current version + all previous versions (newest first)
   const history = [
-    { content: currentContent, editedAt: "", label: "Current" },
+    { content: currentContent, editedAt: "", label: tr("Current") },
     ...edits.map((e, i) => ({
       content: e.oldContent,
       editedAt: e.editedAt,
-      label: edits.length === 1 ? "Original" : i === edits.length - 1 ? "Original" : `Version ${edits.length - i}`,
+      label: edits.length === 1 ? tr("Original") : i === edits.length - 1 ? tr("Original") : tr("Version {n}", { n: edits.length - i }),
     })),
   ];
 
   return (
     <Modal open onClose={onClose} maxWidth="max-w-lg" showClose>
-      <ModalTitle>Edit History</ModalTitle>
+      <ModalTitle>{tr("Edit History")}</ModalTitle>
 
       {loading ? (
         <div className="flex items-center justify-center py-8">
           <div className="h-5 w-5 animate-spin rounded-full border-2 border-nexe-500 border-t-transparent" />
         </div>
       ) : edits.length === 0 ? (
-        <p className="py-4 text-sm text-slate-500">No edit history available.</p>
+        <p className="py-4 text-sm text-slate-500">{tr("No edit history available.")}</p>
       ) : (
         <div className="mt-3 max-h-80 space-y-3 overflow-y-auto pr-1">
           {history.map((entry, idx) => (
@@ -56,7 +57,7 @@ export default function EditHistoryModal({ messageId, currentContent, onClose }:
                   {entry.label}
                 </span>
                 {entry.editedAt && (
-                  <span className="text-xs text-slate-600">
+                  <span className="text-xs text-slate-500">
                     {formatTimestamp(entry.editedAt)}
                   </span>
                 )}

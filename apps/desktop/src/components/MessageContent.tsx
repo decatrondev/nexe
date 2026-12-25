@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { emoteLookup } from "./EmotePicker";
 import { api } from "../lib/api";
+import { tr } from "../i18n";
+import { emoteSrc } from "../lib/appearance";
 
 // ---- URL Detection ----
 
@@ -62,7 +64,7 @@ const TWITCH_GLOBAL_EMOTES: Record<string, string> = {
 };
 
 function getTwitchEmoteURL(id: string, size: "1.0" | "2.0" | "3.0" = "2.0") {
-  return `https://static-cdn.jtvnw.net/emoticons/v2/${id}/default/dark/${size}`;
+  return emoteSrc(`https://static-cdn.jtvnw.net/emoticons/v2/${id}/default/dark/${size}`);
 }
 
 // ---- Types ----
@@ -239,7 +241,7 @@ function parseEmotes(text: string, keyBase: number): React.ReactNode {
         resolved.push(
           <img
             key={`${keyBase}-ce-${i}`}
-            src={url}
+            src={emoteSrc(url)}
             alt={colonParts[i]}
             title={`:${colonParts[i]}:`}
             className="inline-block h-8 align-middle"
@@ -402,16 +404,16 @@ function TwitchClipPlayer({ clipId, url }: { clipId: string; url: string }) {
   // Loading
   if (loading) {
     return (
-      <div className="w-[640px] max-w-full overflow-hidden rounded border-l-4 border-l-purple-500 bg-dark-800">
+      <div className="w-[40rem] max-w-full overflow-hidden rounded border-l-4 border-l-purple-500 bg-dark-800">
         <div className="flex items-center justify-center bg-dark-900" style={{ aspectRatio: "16/9" }}>
           <div className="h-6 w-6 animate-spin rounded-full border-2 border-dark-600 border-t-purple-500" />
         </div>
         <div className="px-3 py-2">
-          <div className="flex items-center gap-1.5 text-[11px] text-purple-400">
+          <div className="flex items-center gap-1.5 text-[0.6875rem] text-purple-400">
             {twitchIcon}
             Twitch
           </div>
-          <p className="mt-1 text-sm text-slate-500">Loading clip...</p>
+          <p className="mt-1 text-sm text-slate-500">{tr("Loading clip...")}</p>
         </div>
       </div>
     );
@@ -420,7 +422,7 @@ function TwitchClipPlayer({ clipId, url }: { clipId: string; url: string }) {
   // Both API and unfurl failed — show retry (no iframe, no external link)
   if (!videoUrl) {
     return (
-      <div className="w-[640px] max-w-full overflow-hidden rounded border-l-4 border-l-purple-500 bg-dark-800">
+      <div className="w-[40rem] max-w-full overflow-hidden rounded border-l-4 border-l-purple-500 bg-dark-800">
         <div className="flex items-center justify-center bg-dark-900" style={{ aspectRatio: "16/9" }}>
           <button
             onClick={() => setRetryCount((c) => c + 1)}
@@ -429,16 +431,16 @@ function TwitchClipPlayer({ clipId, url }: { clipId: string; url: string }) {
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-purple-600 shadow-lg group-hover:bg-purple-500 transition-colors">
               <svg viewBox="0 0 24 24" className="h-6 w-6 fill-white"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" /></svg>
             </div>
-            <span className="text-sm text-slate-400 group-hover:text-slate-200 transition-colors">Retry loading clip</span>
+            <span className="text-sm text-slate-400 group-hover:text-slate-200 transition-colors">{tr("Retry loading clip")}</span>
           </button>
         </div>
         <div className="px-3 py-2">
-          <div className="flex items-center gap-1.5 text-[11px] text-purple-400">
+          <div className="flex items-center gap-1.5 text-[0.6875rem] text-purple-400">
             {twitchIcon}
             Twitch
           </div>
           <a href={url} target="_blank" rel="noopener noreferrer" className="mt-0.5 block text-sm font-medium text-nexe-400 hover:underline truncate">
-            {clipData?.title || "Twitch Clip"}
+            {clipData?.title || tr("Twitch Clip")}
           </a>
         </div>
       </div>
@@ -447,7 +449,7 @@ function TwitchClipPlayer({ clipId, url }: { clipId: string; url: string }) {
 
   // Success: native video player — always, no iframe
   return (
-    <div className="w-[640px] max-w-full overflow-hidden rounded border-l-4 border-l-purple-500 bg-dark-800">
+    <div className="w-[40rem] max-w-full overflow-hidden rounded border-l-4 border-l-purple-500 bg-dark-800">
       <video
         src={videoUrl}
         controls
@@ -456,12 +458,12 @@ function TwitchClipPlayer({ clipId, url }: { clipId: string; url: string }) {
         poster={clipData?.thumbnail_url}
       />
       <div className="px-3 py-2">
-        <div className="flex items-center gap-1.5 text-[11px] text-purple-400">
+        <div className="flex items-center gap-1.5 text-[0.6875rem] text-purple-400">
           {twitchIcon}
           Twitch
         </div>
         <a href={url} target="_blank" rel="noopener noreferrer" className="mt-0.5 block text-sm font-medium text-nexe-400 hover:underline truncate">
-          {clipData?.title || "Twitch Clip"}
+          {clipData?.title || tr("Twitch Clip")}
         </a>
         {clipData?.broadcaster_name && (
           <p className="mt-0.5 text-xs text-slate-500">{clipData.broadcaster_name}</p>
@@ -475,7 +477,7 @@ function YouTubeEmbed({ videoId, url }: { videoId: string; url: string }) {
   const [playing, setPlaying] = useState(false);
 
   return (
-    <div className="w-[640px] max-w-full overflow-hidden rounded border-l-4 border-l-red-600 bg-dark-800">
+    <div className="w-[40rem] max-w-full overflow-hidden rounded border-l-4 border-l-red-600 bg-dark-800">
       {playing ? (
         <iframe
           src={`https://www.youtube.com/embed/${videoId}?autoplay=1`}
@@ -505,12 +507,12 @@ function YouTubeEmbed({ videoId, url }: { videoId: string; url: string }) {
         </button>
       )}
       <div className="px-3 py-2">
-        <div className="flex items-center gap-1.5 text-[11px] text-red-400">
+        <div className="flex items-center gap-1.5 text-[0.6875rem] text-red-400">
           <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor"><path d="M21.58 7.19c-.23-.86-.91-1.54-1.77-1.77C18.25 5 12 5 12 5s-6.25 0-7.81.42c-.86.23-1.54.91-1.77 1.77C2 8.75 2 12 2 12s0 3.25.42 4.81c.23.86.91 1.54 1.77 1.77C5.75 19 12 19 12 19s6.25 0 7.81-.42c.86-.23 1.54-.91 1.77-1.77C22 15.25 22 12 22 12s0-3.25-.42-4.81z" /><path d="M10 15.5l5.5-3.5L10 8.5v7z" fill="#fff" /></svg>
           YouTube
         </div>
         <a href={url} target="_blank" rel="noopener noreferrer" className="mt-0.5 block text-sm font-medium text-nexe-400 hover:underline truncate">
-          Watch on YouTube
+          {tr("Watch on YouTube")}
         </a>
       </div>
     </div>
@@ -548,7 +550,7 @@ function LinkPreview({ url }: { url: string }) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="mt-1 flex w-[480px] max-w-full overflow-hidden rounded border-l-4 border-l-dark-600 bg-dark-800 transition-colors hover:brightness-110"
+      className="mt-1 flex w-[30rem] max-w-full overflow-hidden rounded border-l-4 border-l-dark-600 bg-dark-800 transition-colors hover:brightness-110"
     >
       {data.image && (
         <div className="w-20 shrink-0 bg-dark-900">
@@ -562,7 +564,7 @@ function LinkPreview({ url }: { url: string }) {
         </div>
       )}
       <div className="min-w-0 flex-1 px-3 py-2">
-        <div className="flex items-center gap-1.5 text-[10px] text-slate-500">
+        <div className="flex items-center gap-1.5 text-[0.625rem] text-slate-500">
           {data.favicon && (
             <img src={data.favicon} alt="" className="h-3 w-3" loading="lazy" onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
           )}
@@ -600,8 +602,8 @@ export default function MessageContent({ content, bridgeEmotes, usernames, curre
   const isOnlyEmotes = /^(\s*:[a-zA-Z0-9_]+:\s*)+$/.test(content.trim());
 
   return (
-    <>
-      <p className={`leading-relaxed text-slate-200 break-words ${isOnlyEmotes ? "text-lg [&_img]:h-12 [&_img]:w-12" : "text-sm"}`}>
+    <div className="min-w-0 flex-1">
+      <p className={`leading-relaxed text-slate-200 break-words ${isOnlyEmotes ? "text-lg [&_img]:h-12 [&_img]:w-12" : "chat-text"}`}>
         {processedContent || segments}
       </p>
 
@@ -615,12 +617,12 @@ export default function MessageContent({ content, bridgeEmotes, usernames, curre
                   <button
                     key={i}
                     onClick={() => setLightboxSrc(embed.url)}
-                    className="block max-w-[640px] overflow-hidden rounded hover:brightness-110 transition"
+                    className="block max-w-[40rem] overflow-hidden rounded hover:brightness-110 transition"
                   >
                     <img
                       src={embed.url}
                       alt=""
-                      className="max-h-[400px] w-auto rounded object-contain"
+                      className="max-h-[25rem] w-auto rounded object-contain"
                       loading="lazy"
                       onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
                     />
@@ -629,24 +631,24 @@ export default function MessageContent({ content, bridgeEmotes, usernames, curre
 
               case "video":
                 return (
-                  <div key={i} className="w-[640px] max-w-full overflow-hidden rounded border-l-4 border-l-dark-600 bg-dark-800">
+                  <div key={i} className="w-[40rem] max-w-full overflow-hidden rounded border-l-4 border-l-dark-600 bg-dark-800">
                     <video
                       src={embed.url}
                       controls
                       preload="metadata"
-                      className="block w-full max-h-[400px]"
+                      className="block w-full max-h-[25rem]"
                     />
                   </div>
                 );
 
               case "youtube":
-                return <YouTubeEmbed key={i} videoId={embed.embedId!} url={embed.url} />;
+                return <div key={i} className="link-preview"><YouTubeEmbed videoId={embed.embedId!} url={embed.url} /></div>;
 
               case "twitch-clip":
-                return <TwitchClipPlayer key={i} clipId={embed.embedId!} url={embed.url} />;
+                return <div key={i} className="link-preview"><TwitchClipPlayer clipId={embed.embedId!} url={embed.url} /></div>;
 
               case "link":
-                return <LinkPreview key={i} url={embed.url} />;
+                return <div key={i} className="link-preview"><LinkPreview url={embed.url} /></div>;
 
               default:
                 return null;
@@ -656,7 +658,7 @@ export default function MessageContent({ content, bridgeEmotes, usernames, curre
       )}
 
       {lightboxSrc && <Lightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} />}
-    </>
+    </div>
   );
 }
 

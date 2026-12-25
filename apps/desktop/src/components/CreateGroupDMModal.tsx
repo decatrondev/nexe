@@ -5,6 +5,7 @@ import { useGuildStore } from "../stores/guild";
 import { useDMStore } from "../stores/dm";
 import { userColor } from "../lib/utils";
 import { toast } from "@nexe/ui";
+import { errorText, tr } from "../i18n";
 
 export default function CreateGroupDMModal({ onClose }: { onClose: () => void }) {
   const [selected, setSelected] = useState<string[]>([]);
@@ -36,7 +37,7 @@ export default function CreateGroupDMModal({ onClose }: { onClose: () => void })
       const ch = await useDMStore.getState().openGroupDM(groupName, selected);
       if (ch) onClose();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to create group DM");
+      toast.error(errorText(err, tr("Failed to create group DM")));
     } finally {
       setLoading(false);
     }
@@ -44,12 +45,12 @@ export default function CreateGroupDMModal({ onClose }: { onClose: () => void })
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={onClose}>
-      <div className="w-[440px] rounded-xl bg-dark-800 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div className="w-[27.5rem] rounded-xl bg-dark-800 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <div className="px-5 pt-5 pb-2">
-          <h2 className="text-lg font-bold text-white">Create Group DM</h2>
+          <h2 className="text-lg font-bold text-white">{tr("Create Group DM")}</h2>
           <p className="mt-1 text-xs text-slate-400">
-            Select friends to add. You can add up to 9 friends.
+            {tr("Select friends to add. You can add up to 9 friends.")}
           </p>
         </div>
 
@@ -58,7 +59,7 @@ export default function CreateGroupDMModal({ onClose }: { onClose: () => void })
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Group name (optional)"
+            placeholder={tr("Group name (optional)")}
             className="w-full rounded-md bg-dark-900 px-3 py-2 text-sm text-slate-200 outline-none placeholder:text-slate-500 focus:ring-1 focus:ring-nexe-500"
             maxLength={100}
           />
@@ -72,7 +73,7 @@ export default function CreateGroupDMModal({ onClose }: { onClose: () => void })
                 key={id}
                 className="flex items-center gap-1 rounded-full bg-nexe-500/20 px-2.5 py-0.5 text-xs font-medium text-nexe-300"
               >
-                {usernames[id] || "User"}
+                {usernames[id] || tr("User")}
                 <button
                   onClick={() => toggle(id)}
                   className="ml-0.5 text-nexe-400 hover:text-white"
@@ -89,7 +90,7 @@ export default function CreateGroupDMModal({ onClose }: { onClose: () => void })
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search friends"
+            placeholder={tr("Search friends")}
             className="w-full rounded-md bg-dark-900 px-3 py-2 text-sm text-slate-200 outline-none placeholder:text-slate-500"
             autoFocus
           />
@@ -99,13 +100,13 @@ export default function CreateGroupDMModal({ onClose }: { onClose: () => void })
         <div className="max-h-52 overflow-y-auto px-3 pb-2">
           {filtered.length === 0 ? (
             <p className="py-4 text-center text-xs text-slate-500">
-              {friends.length === 0 ? "No friends to add" : "No matches"}
+              {friends.length === 0 ? tr("No friends to add") : tr("No matches")}
             </p>
           ) : (
             filtered.map((id) => {
               const isSelected = selected.includes(id);
               const avatarUrl = avatarMap[id];
-              const uname = usernames[id] || "User";
+              const uname = usernames[id] || tr("User");
               const color = userColor(id);
 
               return (
@@ -150,14 +151,14 @@ export default function CreateGroupDMModal({ onClose }: { onClose: () => void })
             onClick={onClose}
             className="rounded-md px-4 py-2 text-sm font-medium text-slate-400 hover:text-white"
           >
-            Cancel
+            {tr("Cancel")}
           </button>
           <button
             onClick={handleCreate}
             disabled={selected.length < 1 || loading}
             className="rounded-md bg-nexe-500 px-4 py-2 text-sm font-medium text-white hover:bg-nexe-600 disabled:opacity-50"
           >
-            {loading ? "Creating..." : `Create Group DM${selected.length > 0 ? ` (${selected.length + 1})` : ""}`}
+            {loading ? tr("Creating...") : selected.length > 0 ? tr("Create Group DM ({n})", { n: selected.length + 1 }) : tr("Create Group DM")}
           </button>
         </div>
       </div>

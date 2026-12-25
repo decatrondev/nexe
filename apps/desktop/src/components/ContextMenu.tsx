@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { tr } from "../i18n";
 
 export interface ContextMenuItem {
   label: string;
@@ -67,13 +68,13 @@ export default function ContextMenu({ x, y, sections, onClose, header, extra }: 
   return (
     <div
       ref={ref}
-      className="fixed z-[9999] min-w-[180px] max-w-[240px] overflow-hidden rounded-lg border border-dark-700 bg-dark-900 py-1 shadow-2xl animate-fade-in"
+      className="fixed z-[9999] min-w-[11.25rem] max-w-[15rem] overflow-hidden rounded-lg border border-dark-700 bg-dark-900 py-1 shadow-2xl animate-fade-in"
       style={{ left: x, top: y }}
       onClick={(e) => e.stopPropagation()}
       onContextMenu={(e) => e.stopPropagation()}
     >
       {header && (
-        <p className="truncate px-2.5 pb-1 pt-0.5 text-[11px] font-semibold text-white">{header}</p>
+        <p className="truncate px-2.5 pb-1 pt-0.5 text-[0.6875rem] font-semibold text-white">{header}</p>
       )}
 
       {extra && <div className="px-1">{extra}</div>}
@@ -87,7 +88,7 @@ export default function ContextMenu({ x, y, sections, onClose, header, extra }: 
               key={ii}
               onClick={() => { item.onClick(); onClose(); }}
               disabled={item.disabled}
-              className={`flex w-full items-center gap-2.5 px-2.5 py-1.5 text-left text-[13px] transition-colors ${
+              className={`flex w-full items-center gap-2.5 px-2.5 py-1.5 text-left text-[0.8125rem] transition-colors ${
                 item.disabled ? "cursor-not-allowed opacity-40" :
                 item.danger ? "text-red-400 hover:bg-red-500/10" : "text-slate-300 hover:bg-nexe-500/10 hover:text-white"
               }`}
@@ -138,7 +139,7 @@ export function VolumeSlider({ userId }: { userId: string }) {
 
   return (
     <div className="px-2.5 py-1.5">
-      <p className="mb-1.5 text-[10px] font-medium uppercase text-slate-500">User Volume</p>
+      <p className="mb-1.5 text-[0.625rem] font-medium uppercase text-slate-500">{tr("User Volume")}</p>
       <div className="flex items-center gap-2">
         {MenuIcons.volume}
         <input
@@ -147,7 +148,7 @@ export function VolumeSlider({ userId }: { userId: string }) {
           className="h-1 flex-1 cursor-pointer appearance-none rounded-full bg-dark-600 accent-nexe-500 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-nexe-400"
           onClick={(e) => e.stopPropagation()}
         />
-        <span className="w-8 text-right text-[9px] font-medium text-slate-400">{volume}%</span>
+        <span className="w-8 text-right text-[0.5625rem] font-medium text-slate-400">{volume}%</span>
       </div>
     </div>
   );

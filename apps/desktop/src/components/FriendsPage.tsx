@@ -7,8 +7,11 @@ import { statusLabels, userColor } from "../lib/utils";
 import { toast } from "@nexe/ui";
 import type { Relationship } from "../lib/api";
 import PresenceDot from "./PresenceDot";
+import { errorText, tr } from "../i18n";
 
 type Tab = "online" | "all" | "pending" | "blocked" | "add";
+
+const TAB_LABELS = { online: tr("Online"), all: tr("All"), pending: tr("Pending"), blocked: tr("Blocked") };
 
 export default function FriendsPage() {
   const [tab, setTab] = useState<Tab>("online");
@@ -62,7 +65,7 @@ export default function FriendsPage() {
   }
 
   function getUsername(userId: string) {
-    return usernames[userId] || "Unknown";
+    return usernames[userId] || tr("Unknown");
   }
 
   function getStatus(userId: string) {
@@ -79,13 +82,13 @@ export default function FriendsPage() {
   function getListForTab(): { items: Relationship[]; title: string } {
     switch (tab) {
       case "online":
-        return { items: onlineFriends, title: `Online — ${onlineFriends.length}` };
+        return { items: onlineFriends, title: tr("Online — {n}", { n: onlineFriends.length }) };
       case "all":
-        return { items: friends, title: `All Friends — ${friends.length}` };
+        return { items: friends, title: tr("All Friends — {n}", { n: friends.length }) };
       case "pending":
-        return { items: [...pendingIncoming, ...pendingOutgoing], title: `Pending — ${pendingIncoming.length + pendingOutgoing.length}` };
+        return { items: [...pendingIncoming, ...pendingOutgoing], title: tr("Pending — {n}", { n: pendingIncoming.length + pendingOutgoing.length }) };
       case "blocked":
-        return { items: blocked, title: `Blocked — ${blocked.length}` };
+        return { items: blocked, title: tr("Blocked — {n}", { n: blocked.length }) };
       default:
         return { items: [], title: "" };
     }
@@ -111,10 +114,10 @@ export default function FriendsPage() {
     setAddSuccess("");
     try {
       await sendFriendRequest(username);
-      setAddSuccess(`Friend request sent to ${username}!`);
+      setAddSuccess(tr("Friend request sent to {name}!", { name: username }));
       setAddUsername("");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to send request");
+      toast.error(errorText(err, tr("Failed to send request")));
     } finally {
       setAddLoading(false);
     }
@@ -124,7 +127,7 @@ export default function FriendsPage() {
     try {
       await acceptRequest(id);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to accept");
+      toast.error(errorText(err, tr("Failed to accept")));
     }
   }
 
@@ -132,7 +135,7 @@ export default function FriendsPage() {
     try {
       await rejectRequest(id);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed");
+      toast.error(errorText(err, tr("Failed")));
     }
   }
 
@@ -140,7 +143,7 @@ export default function FriendsPage() {
     try {
       await removeFriend(id);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed");
+      toast.error(errorText(err, tr("Failed")));
     }
     setMenuOpen(null);
   }
@@ -149,7 +152,7 @@ export default function FriendsPage() {
     try {
       await blockUser(targetId);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed");
+      toast.error(errorText(err, tr("Failed")));
     }
     setMenuOpen(null);
   }
@@ -158,7 +161,7 @@ export default function FriendsPage() {
     try {
       await unblock(id);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed");
+      toast.error(errorText(err, tr("Failed")));
     }
   }
 
@@ -190,7 +193,6 @@ export default function FriendsPage() {
     const name = getUsername(userId);
     const color = userColor(userId);
     const status = getStatus(userId);
-    const px = `${size}px`;
 
     return (
       <div className="relative shrink-0">
@@ -199,12 +201,12 @@ export default function FriendsPage() {
             src={url}
             alt={name}
             className="rounded-full object-cover"
-            style={{ width: px, height: px }}
+            style={{ width: `${size / 16}rem`, height: `${size / 16}rem` }}
           />
         ) : (
           <div
             className="flex items-center justify-center rounded-full font-semibold text-white select-none"
-            style={{ width: px, height: px, backgroundColor: color, fontSize: `${size * 0.38}px` }}
+            style={{ width: `${size / 16}rem`, height: `${size / 16}rem`, backgroundColor: color, fontSize: `${(size * 0.38) / 16}rem` }}
           >
             {name.charAt(0).toUpperCase()}
           </div>
@@ -245,15 +247,15 @@ export default function FriendsPage() {
   }
 
   return (
-    <div className="flex h-full flex-1 flex-col bg-dark-900">
+    <div className="flex h-full min-w-0 flex-1 flex-col bg-dark-900">
       {/* Top bar */}
-      <div className="flex h-12 shrink-0 items-center gap-4 border-b border-dark-700 px-4">
+      <div className="flex h-12 shrink-0 items-center gap-1.5 border-b border-dark-700 px-4 min-[1100px]:gap-4">
         {/* Friends icon + label */}
         <div className="flex items-center gap-2 text-white">
           <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current text-slate-400">
             <path d="M16.5 13c1.3 0 2.4.4 3.2 1.1A5.5 5.5 0 0 1 22 18.5V20h-4v-1.5a4 4 0 0 0-1.5-3.1zm-9 0C4.6 13 2 14.6 2 18.5V20h12v-1.5C14 14.6 11.4 13 7.5 13zM7.5 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm9-1a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
           </svg>
-          <span className="font-semibold text-sm">Friends</span>
+          <span className="font-semibold text-sm">{tr("Friends")}</span>
         </div>
 
         <div className="h-6 w-px bg-dark-600" />
@@ -265,15 +267,15 @@ export default function FriendsPage() {
             <button
               key={t}
               onClick={() => { setTab(t); setSearch(""); }}
-              className={`relative rounded-md px-3 py-1.5 text-sm font-medium capitalize transition-all duration-150 ${
+              className={`relative whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm font-medium transition-all duration-150 ${
                 tab === t
                   ? "bg-dark-600 text-white shadow-sm"
                   : "text-slate-400 hover:text-slate-200 hover:bg-dark-700/60"
               }`}
             >
-              {t}
+              {TAB_LABELS[t]}
               {count > 0 && (
-                <span className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                <span className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[0.625rem] font-bold text-white">
                   {count}
                 </span>
               )}
@@ -284,28 +286,28 @@ export default function FriendsPage() {
         {/* Add Friend button */}
         <button
           onClick={() => { setTab("add"); setAddSuccess(""); }}
-          className={`rounded-md px-3 py-1.5 text-sm font-medium transition-all duration-150 ${
+          className={`whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm font-medium transition-all duration-150 ${
             tab === "add"
               ? "bg-green-500/10 text-green-400 ring-1 ring-green-500/30"
               : "bg-green-600 text-white hover:bg-green-500 shadow-sm"
           }`}
         >
-          Add Friend
+          {tr("Add Friend")}
         </button>
       </div>
 
       {/* Add friend view */}
       {tab === "add" ? (
         <div className="px-6 pt-5">
-          <h3 className="text-sm font-semibold uppercase text-white">Add Friend</h3>
-          <p className="mt-1 text-sm text-slate-400">You can add friends with their Nexe username.</p>
+          <h3 className="text-sm font-semibold uppercase text-white">{tr("Add Friend")}</h3>
+          <p className="mt-1 text-sm text-slate-400">{tr("You can add friends with their Nexe username.")}</p>
           <div className="mt-4 flex items-center gap-2 rounded-lg border border-dark-600 bg-dark-800 p-1.5 focus-within:border-nexe-500">
             <input
               ref={addInputRef}
               value={addUsername}
               onChange={(e) => { setAddUsername(e.target.value); setAddSuccess(""); }}
               onKeyDown={(e) => e.key === "Enter" && handleAddFriend()}
-              placeholder="Enter a username"
+              placeholder={tr("Enter a username")}
               className="flex-1 bg-transparent px-2 text-sm text-slate-200 outline-none placeholder:text-slate-500"
               disabled={addLoading}
             />
@@ -314,7 +316,7 @@ export default function FriendsPage() {
               disabled={!addUsername.trim() || addLoading}
               className="rounded-md bg-nexe-500 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-nexe-600 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {addLoading ? "Sending..." : "Send Friend Request"}
+              {addLoading ? tr("Sending...") : tr("Send Friend Request")}
             </button>
           </div>
           {addSuccess && (
@@ -330,7 +332,7 @@ export default function FriendsPage() {
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search"
+                  placeholder={tr("Search")}
                   className="flex-1 bg-transparent text-sm text-slate-200 outline-none placeholder:text-slate-500"
                 />
                 <svg viewBox="0 0 24 24" className="h-4 w-4 text-slate-500">
@@ -342,7 +344,7 @@ export default function FriendsPage() {
 
           {/* Section title */}
           <div className="px-6 pt-3 pb-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{title}</span>
+            <span className="text-[0.6875rem] font-semibold uppercase tracking-wide text-slate-500">{title}</span>
           </div>
 
           {/* Friend list */}
@@ -374,16 +376,16 @@ export default function FriendsPage() {
                         <span className="truncate text-sm font-medium text-white">{name}</span>
                       </div>
                       {r.type === "friend" && (
-                        <span className="text-xs text-slate-400">{statusLabels[status] || "Offline"}</span>
+                        <span className="text-xs text-slate-400">{statusLabels[status] || tr("Offline")}</span>
                       )}
                       {isIncoming && (
-                        <span className="text-xs text-slate-500">Incoming Friend Request</span>
+                        <span className="text-xs text-slate-500">{tr("Incoming Friend Request")}</span>
                       )}
                       {isOutgoing && (
-                        <span className="text-xs text-slate-500">Outgoing Friend Request</span>
+                        <span className="text-xs text-slate-500">{tr("Outgoing Friend Request")}</span>
                       )}
                       {r.type === "blocked" && (
-                        <span className="text-xs text-slate-500">Blocked</span>
+                        <span className="text-xs text-slate-500">{tr("Blocked")}</span>
                       )}
                       {/* Note display */}
                       {editingNote === r.id ? (
@@ -397,16 +399,16 @@ export default function FriendsPage() {
                               if (e.key === "Escape") setEditingNote(null);
                             }}
                             onBlur={() => handleSaveNote(r.id)}
-                            placeholder="Add a note..."
+                            placeholder={tr("Add a note...")}
                             className="w-40 rounded bg-dark-700 px-2 py-0.5 text-xs text-slate-300 outline-none placeholder:text-slate-600 focus:ring-1 focus:ring-nexe-500"
                             maxLength={120}
                           />
                         </div>
                       ) : r.note ? (
                         <p
-                          className="mt-0.5 truncate text-[11px] text-slate-600 cursor-pointer hover:text-slate-400"
+                          className="mt-0.5 truncate text-[0.6875rem] text-slate-500 cursor-pointer hover:text-slate-400"
                           onClick={() => startEditNote(r)}
-                          title="Click to edit note"
+                          title={tr("Click to edit note")}
                         >
                           {r.note}
                         </p>
@@ -421,9 +423,9 @@ export default function FriendsPage() {
                           {/* Message (open DM) */}
                           <ActionBtn
                             onClick={() => {
-                              useDMStore.getState().openDM(uid).catch(() => toast.error("Failed to open DM"));
+                              useDMStore.getState().openDM(uid).catch(() => toast.error(tr("Failed to open DM")));
                             }}
-                            title="Message"
+                            title={tr("Message")}
                           >
                             <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
                               <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z" />
@@ -433,7 +435,7 @@ export default function FriendsPage() {
                           {/* Favorite toggle */}
                           <ActionBtn
                             onClick={() => handleToggleFavorite(r)}
-                            title={r.isFavorite ? "Remove from favorites" : "Add to favorites"}
+                            title={r.isFavorite ? tr("Remove from favorites") : tr("Add to favorites")}
                           >
                             <svg viewBox="0 0 24 24" className={`h-4 w-4 ${r.isFavorite ? "fill-yellow-400" : "fill-current"}`}>
                               <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
@@ -441,7 +443,7 @@ export default function FriendsPage() {
                           </ActionBtn>
 
                           {/* Note */}
-                          <ActionBtn onClick={() => startEditNote(r)} title="Edit note">
+                          <ActionBtn onClick={() => startEditNote(r)} title={tr("Edit note")}>
                             <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
                               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zM6 20V4h7v5h5v11H6zm2-6h8v2H8v-2zm0-4h8v2H8v-2z" />
                             </svg>
@@ -451,7 +453,7 @@ export default function FriendsPage() {
                           <div className="relative">
                             <ActionBtn
                               onClick={() => setMenuOpen(menuOpen === r.id ? null : r.id)}
-                              title="More"
+                              title={tr("More")}
                             >
                               <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
                                 <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />
@@ -466,7 +468,7 @@ export default function FriendsPage() {
                                   <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
                                     <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
                                   </svg>
-                                  Remove Friend
+                                  {tr("Remove Friend")}
                                 </button>
                                 <button
                                   onClick={() => handleBlock(uid)}
@@ -475,7 +477,7 @@ export default function FriendsPage() {
                                   <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
                                     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9A7.93 7.93 0 0 1 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1A7.93 7.93 0 0 1 20 12c0 4.42-3.58 8-8 8z" />
                                   </svg>
-                                  Block
+                                  {tr("Block")}
                                 </button>
                               </div>
                             )}
@@ -486,12 +488,12 @@ export default function FriendsPage() {
                       {/* Pending incoming: accept / reject */}
                       {tab === "pending" && isIncoming && (
                         <>
-                          <ActionBtn onClick={() => handleAccept(r.id)} title="Accept" variant="success">
+                          <ActionBtn onClick={() => handleAccept(r.id)} title={tr("Accept")} variant="success">
                             <svg viewBox="0 0 24 24" className="h-4.5 w-4.5 fill-current">
                               <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
                             </svg>
                           </ActionBtn>
-                          <ActionBtn onClick={() => handleReject(r.id)} title="Reject" variant="danger">
+                          <ActionBtn onClick={() => handleReject(r.id)} title={tr("Reject")} variant="danger">
                             <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
                               <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
                             </svg>
@@ -501,7 +503,7 @@ export default function FriendsPage() {
 
                       {/* Pending outgoing: cancel */}
                       {tab === "pending" && isOutgoing && (
-                        <ActionBtn onClick={() => handleReject(r.id)} title="Cancel Request" variant="danger">
+                        <ActionBtn onClick={() => handleReject(r.id)} title={tr("Cancel Request")} variant="danger">
                           <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
                             <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
                           </svg>
@@ -514,7 +516,7 @@ export default function FriendsPage() {
                           onClick={() => handleUnblock(r.id)}
                           className="rounded-md border border-red-500/30 bg-transparent px-3 py-1 text-xs font-medium text-red-400 transition-colors hover:bg-red-500/10"
                         >
-                          Unblock
+                          {tr("Unblock")}
                         </button>
                       )}
                     </div>
@@ -536,7 +538,7 @@ function EmptyState({ tab, hasSearch }: { tab: Tab; hasSearch: boolean }) {
         <svg viewBox="0 0 24 24" className="mb-3 h-12 w-12 fill-current opacity-30">
           <path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
         </svg>
-        <p className="text-sm">No results found.</p>
+        <p className="text-sm">{tr("No results found.")}</p>
       </div>
     );
   }
@@ -548,8 +550,8 @@ function EmptyState({ tab, hasSearch }: { tab: Tab; hasSearch: boolean }) {
           <path d="M16.5 13c1.3 0 2.4.4 3.2 1.1A5.5 5.5 0 0 1 22 18.5V20h-4v-1.5a4 4 0 0 0-1.5-3.1zm-9 0C4.6 13 2 14.6 2 18.5V20h12v-1.5C14 14.6 11.4 13 7.5 13zM7.5 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm9-1a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
         </svg>
       ),
-      text: "No one's online right now.",
-      sub: "When your friends come online, they'll show up here.",
+      text: tr("No one's online right now."),
+      sub: tr("When your friends come online, they'll show up here."),
     },
     all: {
       icon: (
@@ -557,8 +559,8 @@ function EmptyState({ tab, hasSearch }: { tab: Tab; hasSearch: boolean }) {
           <path d="M16.5 13c1.3 0 2.4.4 3.2 1.1A5.5 5.5 0 0 1 22 18.5V20h-4v-1.5a4 4 0 0 0-1.5-3.1zm-9 0C4.6 13 2 14.6 2 18.5V20h12v-1.5C14 14.6 11.4 13 7.5 13zM7.5 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm9-1a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
         </svg>
       ),
-      text: "You don't have any friends yet.",
-      sub: "Click \"Add Friend\" to start connecting!",
+      text: tr("You don't have any friends yet."),
+      sub: tr("Click \"Add Friend\" to start connecting!"),
     },
     pending: {
       icon: (
@@ -566,8 +568,8 @@ function EmptyState({ tab, hasSearch }: { tab: Tab; hasSearch: boolean }) {
           <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z" />
         </svg>
       ),
-      text: "No pending friend requests.",
-      sub: "Friend requests you send or receive will appear here.",
+      text: tr("No pending friend requests."),
+      sub: tr("Friend requests you send or receive will appear here."),
     },
     blocked: {
       icon: (
@@ -575,8 +577,8 @@ function EmptyState({ tab, hasSearch }: { tab: Tab; hasSearch: boolean }) {
           <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9A7.93 7.93 0 0 1 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1A7.93 7.93 0 0 1 20 12c0 4.42-3.58 8-8 8z" />
         </svg>
       ),
-      text: "No blocked users.",
-      sub: "Users you block won't be able to message or add you.",
+      text: tr("No blocked users."),
+      sub: tr("Users you block won't be able to message or add you."),
     },
   };
 

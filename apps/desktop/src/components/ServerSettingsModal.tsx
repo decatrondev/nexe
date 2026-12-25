@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { useGuildStore } from "../stores/guild";
+import { loadUsernames, useGuildStore } from "../stores/guild";
 import { useAuthStore } from "../stores/auth";
 import { api, type Channel, type Role, type Ban, type AuditLogEntry } from "../lib/api";
 import { hasPermission, computePermissions, Permissions } from "../lib/permissions";
 import { FREE_TIER_LIMITS } from "../lib/limits";
 import { Tabs, TabList, TabPanel, Select, Button, ConfirmDialog, ColorPicker, DEFAULT_PRESETS, type TabItem } from "@nexe/ui";
+import { errorText, locale, tr } from "../i18n";
 
 interface ServerSettingsModalProps {
   guildId: string;
@@ -29,20 +30,20 @@ export default function ServerSettingsModal({ guildId, onClose }: ServerSettings
   const availableTabs = useMemo(() => {
     const tabs: TabItem[] = [];
     if (isOwner || hasPermission(myPerms, Permissions.MANAGE_GUILD))
-      tabs.push({ id: "overview", label: "Overview" });
+      tabs.push({ id: "overview", label: tr("Overview") });
     if (isOwner || hasPermission(myPerms, Permissions.MANAGE_CHANNELS))
-      tabs.push({ id: "channels", label: "Channels" });
+      tabs.push({ id: "channels", label: tr("Channels") });
     if (isOwner || hasPermission(myPerms, Permissions.MANAGE_ROLES))
-      tabs.push({ id: "roles", label: "Roles" });
+      tabs.push({ id: "roles", label: tr("Roles") });
     if (isOwner || hasPermission(myPerms, Permissions.BAN_MEMBERS))
-      tabs.push({ id: "bans", label: "Bans" });
+      tabs.push({ id: "bans", label: tr("Bans") });
     if (isOwner || hasPermission(myPerms, Permissions.MANAGE_GUILD))
-      tabs.push({ id: "audit", label: "Audit Log" });
+      tabs.push({ id: "audit", label: tr("Audit Log") });
     if (isOwner || hasPermission(myPerms, Permissions.MANAGE_GUILD))
-      tabs.push({ id: "automod", label: "Automod" });
+      tabs.push({ id: "automod", label: tr("Automod") });
     if (isOwner)
       tabs.push({ id: "twitch", label: "Twitch", color: "text-[#9146FF] hover:text-[#a970ff]" });
-    tabs.push({ id: "danger", label: "Danger Zone", color: "text-red-400 hover:text-red-300" });
+    tabs.push({ id: "danger", label: tr("Danger Zone"), color: "text-red-400 hover:text-red-300" });
     return tabs;
   }, [isOwner, myPerms]);
 
@@ -55,12 +56,12 @@ export default function ServerSettingsModal({ guildId, onClose }: ServerSettings
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-modal flex animate-fade-in" style={{ backgroundColor: "rgba(15, 23, 42, 0.97)" }}>
+    <div className="fixed inset-0 z-modal flex animate-fade-in" style={{ backgroundColor: "rgb(15, 23, 42)" }}>
       <Tabs defaultTab={availableTabs[0]?.id ?? "danger"} className="flex w-full">
         {/* Sidebar */}
         <div className="flex w-56 shrink-0 flex-col border-r border-dark-800 bg-dark-900 pt-14">
           <div className="flex-1 px-3">
-            <TabList tabs={availableTabs} label="Server Settings" />
+            <TabList tabs={availableTabs} label={tr("Server Settings")} />
           </div>
         </div>
 
@@ -71,7 +72,7 @@ export default function ServerSettingsModal({ guildId, onClose }: ServerSettings
             <button
               onClick={onClose}
               className="flex h-9 w-9 items-center justify-center rounded-full border border-dark-700 text-slate-400 transition-colors hover:border-slate-500 hover:text-slate-200"
-              title="Close (Esc)"
+              title={tr("Close (Esc)")}
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current">
                 <path d="M18.3 5.71a1 1 0 0 0-1.42 0L12 10.59 7.12 5.71A1 1 0 0 0 5.7 7.12L10.59 12l-4.88 4.88a1 1 0 1 0 1.42 1.42L12 13.41l4.88 4.88a1 1 0 0 0 1.42-1.42L13.41 12l4.88-4.88a1 1 0 0 0 0-1.41z" />
@@ -152,9 +153,9 @@ function OverviewTab({ guildId }: { guildId: string }) {
         tags,
         vanityUrl: vanityUrl.trim() || null,
       });
-      setFeedback({ type: "success", message: "Server settings saved!" });
+      setFeedback({ type: "success", message: tr("Server settings saved!") });
     } catch (err) {
-      setFeedback({ type: "error", message: err instanceof Error ? err.message : "Failed to save changes" });
+      setFeedback({ type: "error", message: errorText(err, tr("Failed to save changes")) });
     } finally {
       setLoading(false);
     }
@@ -162,7 +163,7 @@ function OverviewTab({ guildId }: { guildId: string }) {
 
   return (
     <>
-      <h2 className="mb-6 text-xl font-bold text-slate-100">Overview</h2>
+      <h2 className="mb-6 text-xl font-bold text-slate-100">{tr("Overview")}</h2>
       {feedback && (
         <div
           className={`mb-4 rounded-lg px-4 py-3 text-sm border ${
@@ -177,7 +178,7 @@ function OverviewTab({ guildId }: { guildId: string }) {
       <form onSubmit={handleSave} className="space-y-5">
         <div>
           <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
-            Server Name
+            {tr("Server Name")}
           </label>
           <input
             type="text"
@@ -189,29 +190,29 @@ function OverviewTab({ guildId }: { guildId: string }) {
         </div>
         <div>
           <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
-            Description
+            {tr("Description")}
           </label>
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={3}
             className="w-full resize-none rounded-lg border border-dark-700 bg-dark-900 px-4 py-2.5 text-sm text-slate-200 outline-none transition-colors placeholder:text-slate-500 focus:border-nexe-500"
-            placeholder="What is this server about?"
+            placeholder={tr("What is this server about?")}
           />
         </div>
         <div>
           <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
-            System Messages Channel
+            {tr("System Messages Channel")}
           </label>
           <p className="mb-2 text-xs text-slate-500">
-            Where join notifications and pin messages appear.
+            {tr("Where join notifications and pin messages appear.")}
           </p>
           <select
             value={systemChannelId}
             onChange={(e) => setSystemChannelId(e.target.value)}
             className="w-full rounded-lg border border-dark-700 bg-dark-900 px-4 py-2.5 text-sm text-slate-200 outline-none transition-colors focus:border-nexe-500"
           >
-            <option value="">First text channel (default)</option>
+            <option value="">{tr("First text channel (default)")}</option>
             {textChannels.map((ch) => (
               <option key={ch.id} value={ch.id}># {ch.name}</option>
             ))}
@@ -219,10 +220,10 @@ function OverviewTab({ guildId }: { guildId: string }) {
         </div>
         <div>
           <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
-            Server Accent Color
+            {tr("Server Accent Color")}
           </label>
           <p className="mb-2 text-xs text-slate-500">
-            Choose a color theme for your server. Applied to UI accents when members view this server.
+            {tr("Choose a color theme for your server. Applied to UI accents when members view this server.")}
           </p>
           <div className="flex items-center gap-3">
             <ColorPicker value={accentColor} onChange={setAccentColor} presets={DEFAULT_PRESETS} />
@@ -232,7 +233,7 @@ function OverviewTab({ guildId }: { guildId: string }) {
                 onClick={() => setAccentColor("")}
                 className="text-xs text-slate-500 hover:text-slate-300 transition-colors"
               >
-                Reset to default
+                {tr("Reset to default")}
               </button>
             )}
           </div>
@@ -242,26 +243,26 @@ function OverviewTab({ guildId }: { guildId: string }) {
           disabled={loading || !hasChanges || !name.trim()}
           className="rounded-lg bg-nexe-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-nexe-600 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {loading ? "Saving..." : "Save Changes"}
+          {loading ? tr("Saving...") : tr("Save Changes")}
         </button>
       </form>
 
       {/* Per-server DM toggle */}
       {dmToggleLoaded && (
         <div className="mt-8 border-t border-dark-700 pt-6">
-          <h3 className="mb-1 text-sm font-semibold text-slate-200">Direct Messages</h3>
+          <h3 className="mb-1 text-sm font-semibold text-slate-200">{tr("Direct Messages")}</h3>
           <p className="mb-3 text-xs text-slate-500">
-            Allow other members of this server to send you direct messages.
+            {tr("Allow other members of this server to send you direct messages.")}
           </p>
           <label className="flex items-center gap-3 cursor-pointer">
             <div
               onClick={() => handleDmToggle(!allowDms)}
               className={`relative h-6 w-11 rounded-full transition-colors ${allowDms ? "bg-nexe-500" : "bg-dark-600"}`}
             >
-              <div className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${allowDms ? "translate-x-[22px]" : "translate-x-0.5"}`} />
+              <div className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${allowDms ? "translate-x-[1.375rem]" : "translate-x-0.5"}`} />
             </div>
             <span className="text-sm text-slate-300">
-              {allowDms ? "Enabled" : "Disabled"}
+              {allowDms ? tr("Enabled") : tr("Disabled")}
             </span>
           </label>
         </div>
@@ -269,19 +270,19 @@ function OverviewTab({ guildId }: { guildId: string }) {
 
       {/* Server Discovery */}
       <div className="mt-8 border-t border-dark-700 pt-6">
-        <h3 className="mb-1 text-sm font-semibold text-slate-200">Server Discovery</h3>
+        <h3 className="mb-1 text-sm font-semibold text-slate-200">{tr("Server Discovery")}</h3>
         <p className="mb-3 text-xs text-slate-500">
-          Make your server visible in the public server directory so anyone can find and join it.
+          {tr("Make your server visible in the public server directory so anyone can find and join it.")}
         </p>
         <label className="flex items-center gap-3 cursor-pointer mb-4">
           <div
             onClick={() => setDiscoverable(!discoverable)}
             className={`relative h-6 w-11 rounded-full transition-colors ${discoverable ? "bg-nexe-500" : "bg-dark-600"}`}
           >
-            <div className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${discoverable ? "translate-x-[22px]" : "translate-x-0.5"}`} />
+            <div className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${discoverable ? "translate-x-[1.375rem]" : "translate-x-0.5"}`} />
           </div>
           <span className="text-sm text-slate-300">
-            {discoverable ? "Listed in Discovery" : "Hidden from Discovery"}
+            {discoverable ? tr("Listed in Discovery") : tr("Hidden from Discovery")}
           </span>
         </label>
 
@@ -289,47 +290,47 @@ function OverviewTab({ guildId }: { guildId: string }) {
           <div className="space-y-4 rounded-lg border border-dark-700 bg-dark-900/50 p-4">
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
-                Category
+                {tr("Category")}
               </label>
               <select
                 value={discoverCategory}
                 onChange={(e) => setDiscoverCategory(e.target.value)}
                 className="w-full rounded-lg border border-dark-700 bg-dark-900 px-4 py-2.5 text-sm text-slate-200 outline-none transition-colors focus:border-nexe-500"
               >
-                <option value="">Select a category</option>
-                <option value="gaming">Gaming</option>
-                <option value="streaming">Streaming</option>
-                <option value="music">Music</option>
-                <option value="art">Art & Design</option>
-                <option value="tech">Technology</option>
-                <option value="education">Education</option>
-                <option value="community">Community</option>
-                <option value="anime">Anime & Manga</option>
+                <option value="">{tr("Select a category")}</option>
+                <option value="gaming">{tr("Gaming")}</option>
+                <option value="streaming">{tr("Streaming")}</option>
+                <option value="music">{tr("Music")}</option>
+                <option value="art">{tr("Art & Design")}</option>
+                <option value="tech">{tr("Technology")}</option>
+                <option value="education">{tr("Education")}</option>
+                <option value="community">{tr("Community")}</option>
+                <option value="anime">{tr("Anime & Manga")}</option>
               </select>
             </div>
 
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
-                Tags
+                {tr("Tags")}
               </label>
               <p className="mb-2 text-xs text-slate-500">
-                Comma-separated tags to help people find your server (max 10).
+                {tr("Comma-separated tags to help people find your server (max 10).")}
               </p>
               <input
                 type="text"
                 value={discoverTags}
                 onChange={(e) => setDiscoverTags(e.target.value)}
-                placeholder="e.g. valorant, fps, competitive"
+                placeholder={tr("e.g. valorant, fps, competitive")}
                 className="w-full rounded-lg border border-dark-700 bg-dark-900 px-4 py-2.5 text-sm text-slate-200 outline-none transition-colors placeholder:text-slate-500 focus:border-nexe-500"
               />
             </div>
 
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
-                Vanity URL
+                {tr("Vanity URL")}
               </label>
               <p className="mb-2 text-xs text-slate-500">
-                Custom URL slug for your server (e.g. nexe.gg/yourserver).
+                {tr("Custom URL slug for your server (e.g. nexe.gg/yourserver).")}
               </p>
               <div className="flex items-center gap-2">
                 <span className="text-sm text-slate-500">nexe.gg/</span>
@@ -427,7 +428,7 @@ function ChannelsTab({ guildId }: { guildId: string }) {
   }
 
   const SLOWMODE_OPTIONS = [
-    { label: "Off", value: 0 },
+    { label: tr("Off"), value: 0 },
     { label: "5s", value: 5 },
     { label: "10s", value: 10 },
     { label: "15s", value: 15 },
@@ -458,7 +459,7 @@ function ChannelsTab({ guildId }: { guildId: string }) {
       await updateChannelStore(channelId, Object.keys(data).length > 0 ? data : { name: editName.trim() });
       setEditingId(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to update channel");
+      setError(errorText(err, tr("Failed to update channel")));
     } finally {
       setLoading(false);
     }
@@ -471,29 +472,29 @@ function ChannelsTab({ guildId }: { guildId: string }) {
       await deleteChannelStore(channelId);
       setConfirmDeleteId(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete channel");
+      setError(errorText(err, tr("Failed to delete channel")));
     } finally {
       setLoading(false);
     }
   }
 
   const OVERRIDE_PERMS = [
-    { name: "View Channel", bit: Permissions.VIEW_CHANNEL },
-    { name: "Send Messages", bit: Permissions.SEND_MESSAGES },
-    { name: "Manage Messages", bit: Permissions.MANAGE_MESSAGES },
-    { name: "Manage Channels", bit: Permissions.MANAGE_CHANNELS },
+    { name: tr("View Channel"), bit: Permissions.VIEW_CHANNEL },
+    { name: tr("Send Messages"), bit: Permissions.SEND_MESSAGES },
+    { name: tr("Manage Messages"), bit: Permissions.MANAGE_MESSAGES },
+    { name: tr("Manage Channels"), bit: Permissions.MANAGE_CHANNELS },
   ] as const;
 
   return (
     <>
-      <h2 className="mb-6 text-xl font-bold text-slate-100">Channels</h2>
+      <h2 className="mb-6 text-xl font-bold text-slate-100">{tr("Channels")}</h2>
       {error && (
         <div className="mb-4 rounded-lg bg-red-500/10 px-4 py-3 text-sm text-red-400 border border-red-500/20">
           {error}
         </div>
       )}
       {channels.length === 0 ? (
-        <p className="text-sm text-slate-500">No channels in this server.</p>
+        <p className="text-sm text-slate-500">{tr("No channels in this server.")}</p>
       ) : (
         <div className="space-y-1">
           {channels.map((ch) => (
@@ -502,7 +503,7 @@ function ChannelsTab({ guildId }: { guildId: string }) {
                 <span className="shrink-0 text-sm text-slate-500">
                   {ch.type === "voice" ? (
                     <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
-                      <path d="M12 3a1 1 0 0 0-.707.293l-7 7a1 1 0 0 0 0 1.414l7 7A1 1 0 0 0 13 18v-4.28c3.526.36 5.47 2.03 6.136 3.636a1 1 0 0 0 1.864-.728C20.143 14.07 17.368 11 13 10.29V6a1 1 0 0 0-1-1z" />
+                      <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z" />
                     </svg>
                   ) : (
                     "#"
@@ -528,18 +529,18 @@ function ChannelsTab({ guildId }: { guildId: string }) {
                         disabled={loading || !editName.trim()}
                         className="text-xs text-green-400 hover:text-green-300 disabled:opacity-50"
                       >
-                        Save
+                        {tr("Save")}
                       </button>
                       <button
                         onClick={() => setEditingId(null)}
                         className="text-xs text-slate-400 hover:text-slate-300"
                       >
-                        Cancel
+                        {tr("Cancel")}
                       </button>
                     </div>
                     {ch.type === "text" && (
                       <div className="flex items-center gap-2">
-                        <label className="text-[11px] font-medium text-slate-400">Slowmode:</label>
+                        <label className="text-[0.6875rem] font-medium text-slate-400">{tr("Slowmode:")}</label>
                         <Select
                           value={String(editSlowmode)}
                           onChange={(v) => setEditSlowmode(Number(v))}
@@ -553,20 +554,20 @@ function ChannelsTab({ guildId }: { guildId: string }) {
                 ) : confirmDeleteId === ch.id ? (
                   <div className="flex flex-1 items-center gap-2">
                     <span className="flex-1 truncate text-sm text-red-400">
-                      Delete #{ch.name}?
+                      {tr("Delete #{name}?", { name: ch.name })}
                     </span>
                     <button
                       onClick={() => handleDelete(ch.id)}
                       disabled={loading}
                       className="text-xs font-semibold text-red-400 hover:text-red-300 disabled:opacity-50"
                     >
-                      Confirm
+                      {tr("Confirm")}
                     </button>
                     <button
                       onClick={() => setConfirmDeleteId(null)}
                       className="text-xs text-slate-400 hover:text-slate-300"
                     >
-                      Cancel
+                      {tr("Cancel")}
                     </button>
                   </div>
                 ) : (
@@ -583,7 +584,7 @@ function ChannelsTab({ guildId }: { guildId: string }) {
                       className={`flex h-6 w-6 items-center justify-center rounded transition-colors ${
                         showPermsForId === ch.id ? "text-nexe-400" : "text-slate-500 hover:text-slate-300"
                       }`}
-                      title="Channel permissions"
+                      title={tr("Channel permissions")}
                     >
                       {/* Shield icon */}
                       <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
@@ -593,17 +594,17 @@ function ChannelsTab({ guildId }: { guildId: string }) {
                     <button
                       onClick={() => startEdit(ch)}
                       className="flex h-6 w-6 items-center justify-center rounded text-slate-500 transition-colors hover:text-slate-300"
-                      title="Edit channel"
+                      title={tr("Edit channel")}
                     >
                       {/* Pencil icon */}
                       <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
-                        <path d="M16.474 5.408l2.118 2.117m-.756-3.982L12.109 9.27a2.118 2.118 0 0 0-.58 1.082L11 13l2.648-.53c.41-.082.786-.283 1.082-.579l5.727-5.727a1.853 1.853 0 1 0-2.621-2.621zM19.5 12c0 .76-.056 1.508-.165 2.24C18.58 18.776 14.68 22 10 22c-5.523 0-10-4.477-10-10S4.477 2 10 2c1.376 0 2.69.278 3.884.78" />
+                        <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
                       </svg>
                     </button>
                     <button
                       onClick={() => setConfirmDeleteId(ch.id)}
                       className="flex h-6 w-6 items-center justify-center rounded text-slate-500 transition-colors hover:text-red-400"
-                      title="Delete channel"
+                      title={tr("Delete channel")}
                     >
                       {/* Trash icon */}
                       <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
@@ -619,10 +620,10 @@ function ChannelsTab({ guildId }: { guildId: string }) {
                 <div className="ml-6 mt-1 mb-2 rounded-lg border border-dark-700 bg-dark-800/70 p-4">
                   <div className="mb-3">
                     <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-300">
-                      Permission Overrides
+                      {tr("Permission Overrides")}
                     </h4>
-                    <p className="mt-1 text-[11px] text-slate-500">
-                      Override server-wide role permissions for this channel. Click to cycle: Inherit → Allow → Deny.
+                    <p className="mt-1 text-[0.6875rem] text-slate-500">
+                      {tr("Override server-wide role permissions for this channel. Click to cycle: Inherit → Allow → Deny.")}
                     </p>
                   </div>
                   <div className="space-y-2">
@@ -642,20 +643,20 @@ function ChannelsTab({ guildId }: { guildId: string }) {
                               const state = getOverrideState(ch.id, role.id, perm.bit);
                               return (
                                 <div key={perm.bit} className="flex items-center gap-2">
-                                  <span className="text-[11px] text-slate-400 w-32">{perm.name}</span>
+                                  <span className="text-[0.6875rem] text-slate-400 w-32">{perm.name}</span>
                                   <button
                                     onClick={() => cycleOverride(ch.id, role.id, perm.bit)}
                                     disabled={overrideSaving}
-                                    className={`rounded px-2 py-0.5 text-[10px] font-semibold transition-colors disabled:opacity-50 ${
+                                    className={`rounded px-2 py-0.5 text-[0.625rem] font-semibold transition-colors disabled:opacity-50 ${
                                       state === "allow"
                                         ? "bg-green-500/20 text-green-400 border border-green-500/30"
                                         : state === "deny"
                                           ? "bg-red-500/20 text-red-400 border border-red-500/30"
                                           : "bg-dark-700 text-slate-500 border border-dark-600 hover:border-dark-500"
                                     }`}
-                                    title={`Click to cycle: ${state} → ${state === "inherit" ? "allow" : state === "allow" ? "deny" : "inherit"}`}
+                                    title={tr("Click to cycle")}
                                   >
-                                    {state === "allow" ? "✓ Allow" : state === "deny" ? "✕ Deny" : "— Inherit"}
+                                    {state === "allow" ? tr("✓ Allow") : state === "deny" ? tr("✕ Deny") : tr("— Inherit")}
                                   </button>
                                 </div>
                               );
@@ -665,7 +666,7 @@ function ChannelsTab({ guildId }: { guildId: string }) {
                       ))}
                   </div>
                   {guildRoles.filter((r) => !r.isDefault).length === 0 && (
-                    <p className="text-[11px] text-slate-500 italic">No custom roles to configure. Create roles first.</p>
+                    <p className="text-[0.6875rem] text-slate-500 italic">{tr("No custom roles to configure. Create roles first.")}</p>
                   )}
                 </div>
               )}
@@ -682,27 +683,27 @@ function ChannelsTab({ guildId }: { guildId: string }) {
 
 const PERMISSION_GROUPS = [
   {
-    label: "General",
+    label: tr("General"),
     perms: [
-      { name: "Administrator", bit: Permissions.ADMINISTRATOR, desc: "Full access to everything" },
-      { name: "Manage Server", bit: Permissions.MANAGE_GUILD, desc: "Edit server settings" },
-      { name: "Manage Channels", bit: Permissions.MANAGE_CHANNELS, desc: "Create, edit, delete channels" },
-      { name: "Manage Roles", bit: Permissions.MANAGE_ROLES, desc: "Create, edit, assign roles" },
+      { name: tr("Administrator"), bit: Permissions.ADMINISTRATOR, desc: tr("Full access to everything") },
+      { name: tr("Manage Server"), bit: Permissions.MANAGE_GUILD, desc: tr("Edit server settings") },
+      { name: tr("Manage Channels"), bit: Permissions.MANAGE_CHANNELS, desc: tr("Create, edit, delete channels") },
+      { name: tr("Manage Roles"), bit: Permissions.MANAGE_ROLES, desc: tr("Create, edit, assign roles") },
     ],
   },
   {
-    label: "Moderation",
+    label: tr("Moderation"),
     perms: [
-      { name: "Kick Members", bit: Permissions.KICK_MEMBERS, desc: "Remove members from server" },
-      { name: "Ban Members", bit: Permissions.BAN_MEMBERS, desc: "Permanently ban members" },
-      { name: "Timeout Members", bit: Permissions.TIMEOUT_MEMBERS, desc: "Temporarily mute members" },
-      { name: "Manage Messages", bit: Permissions.MANAGE_MESSAGES, desc: "Delete others' messages" },
+      { name: tr("Kick Members"), bit: Permissions.KICK_MEMBERS, desc: tr("Remove members from server") },
+      { name: tr("Ban Members"), bit: Permissions.BAN_MEMBERS, desc: tr("Permanently ban members") },
+      { name: tr("Timeout Members"), bit: Permissions.TIMEOUT_MEMBERS, desc: tr("Temporarily mute members") },
+      { name: tr("Manage Messages"), bit: Permissions.MANAGE_MESSAGES, desc: tr("Delete others' messages") },
     ],
   },
   {
-    label: "Text",
+    label: tr("Text"),
     perms: [
-      { name: "Send Messages", bit: Permissions.SEND_MESSAGES, desc: "Send messages in channels" },
+      { name: tr("Send Messages"), bit: Permissions.SEND_MESSAGES, desc: tr("Send messages in channels") },
     ],
   },
 ] as const;
@@ -714,13 +715,13 @@ function PermissionEditor({ perms, onChange }: { perms: number; onChange: (p: nu
   return (
     <div className="space-y-3">
       {isAdmin && (
-        <div className="rounded-md bg-yellow-500/10 border border-yellow-500/20 px-3 py-2 text-[12px] text-yellow-400">
-          Administrator grants all permissions
+        <div className="rounded-md bg-yellow-500/10 border border-yellow-500/20 px-3 py-2 text-[0.75rem] text-yellow-400">
+          {tr("Administrator grants all permissions")}
         </div>
       )}
       {PERMISSION_GROUPS.map((group) => (
         <div key={group.label}>
-          <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">{group.label}</p>
+          <p className="mb-1.5 text-[0.6875rem] font-bold uppercase tracking-wide text-slate-500">{group.label}</p>
           <div className="space-y-1">
             {group.perms.map((p) => {
               const isAdminPerm = p.bit === Permissions.ADMINISTRATOR;
@@ -738,12 +739,12 @@ function PermissionEditor({ perms, onChange }: { perms: number; onChange: (p: nu
                       (disabled ? true : checked) ? "bg-nexe-600" : "bg-dark-700"
                     }`}>
                       <div className={`h-4 w-4 rounded-full bg-white shadow transition-transform ${
-                        (disabled ? true : checked) ? "translate-x-[18px]" : "translate-x-0.5"
+                        (disabled ? true : checked) ? "translate-x-[1.125rem]" : "translate-x-0.5"
                       }`} />
                     </div>
                     <div>
-                      <p className="text-[13px] text-slate-200">{p.name}</p>
-                      <p className="text-[11px] text-slate-500">{p.desc}</p>
+                      <p className="text-[0.8125rem] text-slate-200">{p.name}</p>
+                      <p className="text-[0.6875rem] text-slate-500">{p.desc}</p>
                     </div>
                   </div>
                   <input
@@ -788,7 +789,7 @@ function RolesTab({ guildId }: { guildId: string }) {
       const data = await api.getRoles(guildId);
       setRoles(Array.isArray(data) ? data : []);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load roles");
+      setError(errorText(err, tr("Failed to load roles")));
     }
   }
 
@@ -810,7 +811,7 @@ function RolesTab({ guildId }: { guildId: string }) {
       setNewPerms(0);
       setShowCreate(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create role");
+      setError(errorText(err, tr("Failed to create role")));
     } finally {
       setLoading(false);
     }
@@ -833,7 +834,7 @@ function RolesTab({ guildId }: { guildId: string }) {
       setRoles((prev) => prev.map((r) => (r.id === roleId ? { ...r, ...updated } : r)));
       setEditingId(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to update role");
+      setError(errorText(err, tr("Failed to update role")));
     } finally {
       setLoading(false);
     }
@@ -847,7 +848,7 @@ function RolesTab({ guildId }: { guildId: string }) {
       setRoles((prev) => prev.filter((r) => r.id !== roleId));
       setConfirmDeleteId(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete role");
+      setError(errorText(err, tr("Failed to delete role")));
     } finally {
       setLoading(false);
     }
@@ -881,7 +882,7 @@ function RolesTab({ guildId }: { guildId: string }) {
       ]);
       await fetchRoles();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to reorder roles");
+      setError(errorText(err, tr("Failed to reorder roles")));
     } finally {
       setReordering(false);
     }
@@ -903,9 +904,9 @@ function RolesTab({ guildId }: { guildId: string }) {
     <>
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-slate-100">Roles</h2>
+          <h2 className="text-xl font-bold text-slate-100">{tr("Roles")}</h2>
           <p className="text-xs text-slate-500">
-            {roles.length}/{FREE_TIER_LIMITS.MAX_ROLES_PER_GUILD} roles
+            {tr("{n}/{max} roles", { n: roles.length, max: FREE_TIER_LIMITS.MAX_ROLES_PER_GUILD })}
           </p>
         </div>
         {!showCreate && (
@@ -913,9 +914,9 @@ function RolesTab({ guildId }: { guildId: string }) {
             onClick={() => setShowCreate(true)}
             disabled={roles.length >= FREE_TIER_LIMITS.MAX_ROLES_PER_GUILD}
             className="rounded-lg bg-nexe-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-nexe-600 disabled:opacity-50 disabled:cursor-not-allowed"
-            title={roles.length >= FREE_TIER_LIMITS.MAX_ROLES_PER_GUILD ? `Role limit reached (${roles.length}/${FREE_TIER_LIMITS.MAX_ROLES_PER_GUILD})` : undefined}
+            title={roles.length >= FREE_TIER_LIMITS.MAX_ROLES_PER_GUILD ? tr("Role limit reached ({n}/{max})", { n: roles.length, max: FREE_TIER_LIMITS.MAX_ROLES_PER_GUILD }) : undefined}
           >
-            Create Role
+            {tr("Create Role")}
           </button>
         )}
       </div>
@@ -931,23 +932,23 @@ function RolesTab({ guildId }: { guildId: string }) {
         <form onSubmit={handleCreate} className="mb-5 rounded-lg border border-dark-700 bg-dark-800/50 p-4 space-y-3">
           <div>
             <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
-              Role Name
+              {tr("Role Name")}
             </label>
             <input
               type="text"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              placeholder="New role"
+              placeholder={tr("New role")}
               required
               autoFocus
               className="w-full rounded-lg border border-dark-600 bg-dark-900 px-4 py-2 text-sm text-slate-200 outline-none transition-colors placeholder:text-slate-500 focus:border-nexe-500"
             />
           </div>
-          <ColorPicker value={newColor} onChange={setNewColor} label="Color" />
+          <ColorPicker value={newColor} onChange={setNewColor} label={tr("Color")} />
           {/* Permissions */}
           <div>
             <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
-              Permissions
+              {tr("Permissions")}
             </label>
             <div className="rounded-lg border border-dark-700 bg-dark-900 p-3 max-h-60 overflow-y-auto">
               <PermissionEditor perms={newPerms} onChange={setNewPerms} />
@@ -960,14 +961,14 @@ function RolesTab({ guildId }: { guildId: string }) {
               disabled={loading || !newName.trim()}
               className="rounded-lg bg-nexe-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-nexe-600 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? "Creating..." : "Create"}
+              {loading ? tr("Creating...") : tr("Create")}
             </button>
             <button
               type="button"
               onClick={() => { setShowCreate(false); setNewName(""); setNewPerms(0); }}
               className="rounded-lg bg-dark-800 px-4 py-2 text-sm font-medium text-slate-300 transition-colors hover:bg-dark-700"
             >
-              Cancel
+              {tr("Cancel")}
             </button>
           </div>
         </form>
@@ -975,7 +976,7 @@ function RolesTab({ guildId }: { guildId: string }) {
 
       {/* Role list */}
       {sorted.length === 0 ? (
-        <p className="text-sm text-slate-500">No roles in this server.</p>
+        <p className="text-sm text-slate-500">{tr("No roles in this server.")}</p>
       ) : (
         <div className="space-y-1">
           {sorted.map((role) => {
@@ -1014,13 +1015,13 @@ function RolesTab({ guildId }: { guildId: string }) {
                       disabled={loading || !editName.trim()}
                       className="text-xs text-green-400 hover:text-green-300 disabled:opacity-50"
                     >
-                      Save
+                      {tr("Save")}
                     </button>
                     <button
                       onClick={() => setEditingId(null)}
                       className="text-xs text-slate-400 hover:text-slate-300"
                     >
-                      Cancel
+                      {tr("Cancel")}
                     </button>
                   </div>
                   <ColorPicker value={editColor} onChange={setEditColor} />
@@ -1033,20 +1034,20 @@ function RolesTab({ guildId }: { guildId: string }) {
               ) : confirmDeleteId === role.id ? (
                 <div className="flex flex-1 items-center gap-2">
                   <span className="flex-1 truncate text-sm text-red-400">
-                    Delete @{role.name}?
+                    {tr("Delete @{name}?", { name: role.name })}
                   </span>
                   <button
                     onClick={() => handleDelete(role.id)}
                     disabled={loading}
                     className="text-xs font-semibold text-red-400 hover:text-red-300 disabled:opacity-50"
                   >
-                    Confirm
+                    {tr("Confirm")}
                   </button>
                   <button
                     onClick={() => setConfirmDeleteId(null)}
                     className="text-xs text-slate-400 hover:text-slate-300"
                   >
-                    Cancel
+                    {tr("Cancel")}
                   </button>
                 </div>
               ) : (
@@ -1054,10 +1055,10 @@ function RolesTab({ guildId }: { guildId: string }) {
                   <span className="flex-1 truncate text-sm text-slate-200">
                     {role.name}
                     {role.isDefault && (
-                      <span className="ml-2 text-xs text-slate-500">(default)</span>
+                      <span className="ml-2 text-xs text-slate-500">{tr("(default)")}</span>
                     )}
                     {role.isAuto && (
-                      <span className="ml-2 text-xs text-purple-400">(auto)</span>
+                      <span className="ml-2 text-xs text-purple-400">{tr("(auto)")}</span>
                     )}
                   </span>
 
@@ -1068,7 +1069,7 @@ function RolesTab({ guildId }: { guildId: string }) {
                         onClick={() => handleMoveRole(role, "up")}
                         disabled={!canMoveUp || reordering || loading}
                         className="flex h-4 w-5 items-center justify-center rounded text-slate-500 transition-colors hover:text-slate-300 disabled:opacity-30 disabled:cursor-not-allowed"
-                        title="Move up"
+                        title={tr("Move up")}
                       >
                         <svg viewBox="0 0 24 24" className="h-3 w-3 fill-current">
                           <path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z" />
@@ -1078,7 +1079,7 @@ function RolesTab({ guildId }: { guildId: string }) {
                         onClick={() => handleMoveRole(role, "down")}
                         disabled={!canMoveDown || reordering || loading}
                         className="flex h-4 w-5 items-center justify-center rounded text-slate-500 transition-colors hover:text-slate-300 disabled:opacity-30 disabled:cursor-not-allowed"
-                        title="Move down"
+                        title={tr("Move down")}
                       >
                         <svg viewBox="0 0 24 24" className="h-3 w-3 fill-current">
                           <path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
@@ -1092,17 +1093,17 @@ function RolesTab({ guildId }: { guildId: string }) {
                       <button
                         onClick={() => startEdit(role)}
                         className="flex h-6 w-6 items-center justify-center rounded text-slate-500 transition-colors hover:text-slate-300"
-                        title="Edit role"
+                        title={tr("Edit role")}
                       >
                         {/* Pencil icon */}
                         <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
-                          <path d="M16.474 5.408l2.118 2.117m-.756-3.982L12.109 9.27a2.118 2.118 0 0 0-.58 1.082L11 13l2.648-.53c.41-.082.786-.283 1.082-.579l5.727-5.727a1.853 1.853 0 1 0-2.621-2.621zM19.5 12c0 .76-.056 1.508-.165 2.24C18.58 18.776 14.68 22 10 22c-5.523 0-10-4.477-10-10S4.477 2 10 2c1.376 0 2.69.278 3.884.78" />
+                          <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
                         </svg>
                       </button>
                       <button
                         onClick={() => setConfirmDeleteId(role.id)}
                         className="flex h-6 w-6 items-center justify-center rounded text-slate-500 transition-colors hover:text-red-400"
-                        title="Delete role"
+                        title={tr("Delete role")}
                       >
                         {/* Trash icon */}
                         <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
@@ -1134,9 +1135,13 @@ function BansTab({ guildId }: { guildId: string }) {
   useEffect(() => {
     api
       .listBans(guildId)
-      .then((data) => setBans(Array.isArray(data) ? data : []))
+      .then((data) => {
+        const list = Array.isArray(data) ? data : [];
+        setBans(list);
+        loadUsernames(list.map((b) => b.userId));
+      })
       .catch((err) =>
-        setError(err instanceof Error ? err.message : "Failed to load bans"),
+        setError(errorText(err, tr("Failed to load bans"))),
       )
       .finally(() => setLoading(false));
   }, [guildId]);
@@ -1148,7 +1153,7 @@ function BansTab({ guildId }: { guildId: string }) {
       await api.unbanMember(guildId, userId);
       setBans((prev) => prev.filter((b) => b.userId !== userId));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to unban user");
+      setError(errorText(err, tr("Failed to unban user")));
     } finally {
       setUnbanning(null);
     }
@@ -1156,16 +1161,16 @@ function BansTab({ guildId }: { guildId: string }) {
 
   return (
     <>
-      <h2 className="mb-6 text-xl font-bold text-slate-100">Bans</h2>
+      <h2 className="mb-6 text-xl font-bold text-slate-100">{tr("Bans")}</h2>
       {error && (
         <div className="mb-4 rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
           {error}
         </div>
       )}
       {loading ? (
-        <p className="text-sm text-slate-500">Loading bans...</p>
+        <p className="text-sm text-slate-500">{tr("Loading bans...")}</p>
       ) : bans.length === 0 ? (
-        <p className="text-sm text-slate-500">No banned users</p>
+        <p className="text-sm text-slate-500">{tr("No banned users")}</p>
       ) : (
         <div className="space-y-1">
           {bans.map((ban) => (
@@ -1179,7 +1184,7 @@ function BansTab({ guildId }: { guildId: string }) {
                 </p>
                 {ban.reason && (
                   <p className="mt-0.5 truncate text-xs text-slate-500">
-                    Reason: {ban.reason}
+                    {tr("Reason: {reason}", { reason: ban.reason })}
                   </p>
                 )}
               </div>
@@ -1188,7 +1193,7 @@ function BansTab({ guildId }: { guildId: string }) {
                 disabled={unbanning === ban.userId}
                 className="shrink-0 rounded-md bg-dark-700 px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-dark-600 hover:text-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {unbanning === ban.userId ? "Unbanning..." : "Unban"}
+                {unbanning === ban.userId ? tr("Unbanning...") : tr("Unban")}
               </button>
             </div>
           ))}
@@ -1209,6 +1214,15 @@ const ACTION_COLORS: Record<string, string> = {
   warn: "bg-amber-500/20 text-amber-400",
 };
 
+const ACTION_LABELS: Record<string, string> = {
+  ban: tr("Ban"),
+  kick: tr("Kick"),
+  timeout: tr("Timeout"),
+  unban: tr("Unban"),
+  mute: tr("Mute"),
+  warn: tr("Warn"),
+};
+
 function AuditLogTab({ guildId }: { guildId: string }) {
   const [entries, setEntries] = useState<AuditLogEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -1218,10 +1232,14 @@ function AuditLogTab({ guildId }: { guildId: string }) {
   useEffect(() => {
     api
       .getAuditLog(guildId)
-      .then((data) => setEntries(Array.isArray(data) ? data : []))
+      .then((data) => {
+        const list = Array.isArray(data) ? data : [];
+        setEntries(list);
+        loadUsernames(list.flatMap((e) => [e.moderatorId, e.targetId]));
+      })
       .catch((err) =>
         setError(
-          err instanceof Error ? err.message : "Failed to load audit log",
+          errorText(err, tr("Failed to load audit log")),
         ),
       )
       .finally(() => setLoading(false));
@@ -1229,21 +1247,21 @@ function AuditLogTab({ guildId }: { guildId: string }) {
 
   function formatTime(iso: string) {
     const d = new Date(iso);
-    return d.toLocaleString();
+    return d.toLocaleString(locale);
   }
 
   return (
     <>
-      <h2 className="mb-6 text-xl font-bold text-slate-100">Audit Log</h2>
+      <h2 className="mb-6 text-xl font-bold text-slate-100">{tr("Audit Log")}</h2>
       {error && (
         <div className="mb-4 rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
           {error}
         </div>
       )}
       {loading ? (
-        <p className="text-sm text-slate-500">Loading audit log...</p>
+        <p className="text-sm text-slate-500">{tr("Loading audit log...")}</p>
       ) : entries.length === 0 ? (
-        <p className="text-sm text-slate-500">No moderation actions yet</p>
+        <p className="text-sm text-slate-500">{tr("No moderation actions yet")}</p>
       ) : (
         <div className="space-y-1">
           {entries.map((entry) => (
@@ -1258,23 +1276,23 @@ function AuditLogTab({ guildId }: { guildId: string }) {
                     "bg-slate-500/20 text-slate-400"
                   }`}
                 >
-                  {entry.action}
+                  {ACTION_LABELS[entry.action] ?? entry.action}
                 </span>
                 <span className="text-sm text-slate-200">
                   {usernames[entry.moderatorId] ||
                     entry.moderatorId.slice(0, 8)}
                 </span>
-                <span className="text-xs text-slate-500">-&gt;</span>
+                <span className="text-xs text-slate-500">→</span>
                 <span className="text-sm text-slate-300">
                   {usernames[entry.targetId] || entry.targetId.slice(0, 8)}
                 </span>
-                <span className="ml-auto text-xs text-slate-600">
+                <span className="ml-auto text-xs text-slate-500">
                   {formatTime(entry.createdAt)}
                 </span>
               </div>
               {entry.reason && (
                 <p className="mt-1 text-xs text-slate-500">
-                  Reason: {entry.reason}
+                  {tr("Reason: {reason}", { reason: entry.reason })}
                 </p>
               )}
             </div>
@@ -1325,9 +1343,9 @@ function AutomodTab({ guildId }: { guildId: string }) {
       } else if (words.length > 0) {
         await api.createAutomodRule(guildId, "blocked_words", { words });
       }
-      setFeedback("Saved!");
+      setFeedback(tr("Saved!"));
       setTimeout(() => setFeedback(""), 2000);
-    } catch { setFeedback("Failed to save"); }
+    } catch { setFeedback(tr("Failed to save")); }
   }
 
   async function toggleRule(type: string, enabled: boolean) {
@@ -1360,21 +1378,21 @@ function AutomodTab({ guildId }: { guildId: string }) {
         <svg className="h-6 w-6 text-nexe-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
         </svg>
-        <h2 className="text-xl font-bold text-slate-100">Automod</h2>
+        <h2 className="text-xl font-bold text-slate-100">{tr("Automod")}</h2>
       </div>
 
       <div className="space-y-5">
         {/* Word Filter */}
         <div className="rounded-lg border border-dark-700 bg-dark-800/50 p-5">
-          <h3 className="text-sm font-semibold text-slate-200 mb-1">Blocked Words</h3>
+          <h3 className="text-sm font-semibold text-slate-200 mb-1">{tr("Blocked Words")}</h3>
           <p className="text-xs text-slate-500 mb-3">
-            Messages containing these words will be blocked. One per line.
+            {tr("Messages containing these words will be blocked. One per line.")}
           </p>
           <textarea
             value={blockedWords}
             onChange={(e) => setBlockedWords(e.target.value)}
             rows={6}
-            placeholder={"bad-word\nanother phrase"}
+            placeholder={tr("bad-word\nanother phrase")}
             className="w-full resize-none rounded-lg border border-dark-700 bg-dark-900 px-4 py-2.5 text-sm text-slate-200 outline-none transition-colors placeholder:text-slate-600 focus:border-nexe-500 font-mono"
           />
           <div className="mt-3 flex items-center gap-3">
@@ -1382,7 +1400,7 @@ function AutomodTab({ guildId }: { guildId: string }) {
               onClick={saveBlockedWords}
               className="rounded-lg bg-nexe-500 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-nexe-600"
             >
-              Save
+              {tr("Save")}
             </button>
             {feedback && <span className="text-xs text-green-400">{feedback}</span>}
           </div>
@@ -1391,8 +1409,8 @@ function AutomodTab({ guildId }: { guildId: string }) {
         {/* Anti-Links */}
         <div className="flex items-center justify-between rounded-lg border border-dark-700 bg-dark-800/50 p-5">
           <div>
-            <h3 className="text-sm font-semibold text-slate-200">Block Links</h3>
-            <p className="text-xs text-slate-500 mt-0.5">Block messages containing URLs</p>
+            <h3 className="text-sm font-semibold text-slate-200">{tr("Block Links")}</h3>
+            <p className="text-xs text-slate-500 mt-0.5">{tr("Block messages containing URLs")}</p>
           </div>
           <button
             onClick={() => { const v = !antiLinks; setAntiLinks(v); toggleRule("anti_links", v); }}
@@ -1407,8 +1425,8 @@ function AutomodTab({ guildId }: { guildId: string }) {
         {/* Anti-Caps */}
         <div className="flex items-center justify-between rounded-lg border border-dark-700 bg-dark-800/50 p-5">
           <div>
-            <h3 className="text-sm font-semibold text-slate-200">Block Excessive Caps</h3>
-            <p className="text-xs text-slate-500 mt-0.5">Block messages with more than 70% capital letters</p>
+            <h3 className="text-sm font-semibold text-slate-200">{tr("Block Excessive Caps")}</h3>
+            <p className="text-xs text-slate-500 mt-0.5">{tr("Block messages with more than 70% capital letters")}</p>
           </div>
           <button
             onClick={() => { const v = !antiCaps; setAntiCaps(v); toggleRule("anti_caps", v); }}
@@ -1423,8 +1441,8 @@ function AutomodTab({ guildId }: { guildId: string }) {
         {/* Anti-Spam */}
         <div className="flex items-center justify-between rounded-lg border border-dark-700 bg-dark-800/50 p-5">
           <div>
-            <h3 className="text-sm font-semibold text-slate-200">Anti-Spam</h3>
-            <p className="text-xs text-slate-500 mt-0.5">Block rapid message sending (5 messages / 10 seconds) and duplicate messages</p>
+            <h3 className="text-sm font-semibold text-slate-200">{tr("Anti-Spam")}</h3>
+            <p className="text-xs text-slate-500 mt-0.5">{tr("Block rapid message sending (5 messages / 10 seconds) and duplicate messages")}</p>
           </div>
           <button
             onClick={() => { const v = !antiSpam; setAntiSpam(v); toggleRule("anti_spam", v); }}
@@ -1439,8 +1457,8 @@ function AutomodTab({ guildId }: { guildId: string }) {
         {/* Anti-Raid */}
         <div className="flex items-center justify-between rounded-lg border border-dark-700 bg-dark-800/50 p-5">
           <div>
-            <h3 className="text-sm font-semibold text-slate-200">Anti-Raid</h3>
-            <p className="text-xs text-slate-500 mt-0.5">Block mass joins — max 10 joins per minute triggers protection</p>
+            <h3 className="text-sm font-semibold text-slate-200">{tr("Anti-Raid")}</h3>
+            <p className="text-xs text-slate-500 mt-0.5">{tr("Block mass joins — max 10 joins per minute triggers protection")}</p>
           </div>
           <button
             onClick={() => { const v = !antiRaid; setAntiRaid(v); toggleRule("anti_raid", v); }}
@@ -1459,13 +1477,13 @@ function AutomodTab({ guildId }: { guildId: string }) {
 // ---- Twitch Tab ----
 
 const TWITCH_AUTO_ROLES = [
-  { name: "Lead Moderator", color: "#00AD03", description: "Lead moderator on your Twitch channel" },
-  { name: "Twitch Mod", color: "#2ECC71", description: "Moderator on your Twitch channel" },
-  { name: "Twitch VIP", color: "#E91E63", description: "VIP on your Twitch channel" },
-  { name: "Twitch Sub T3", color: "#9B59B6", description: "Tier 3 subscriber" },
-  { name: "Twitch Sub T2", color: "#3498DB", description: "Tier 2 subscriber" },
-  { name: "Twitch Sub T1", color: "#1ABC9C", description: "Tier 1 subscriber" },
-  { name: "Twitch Follower", color: "#99AAB5", description: "Follows your Twitch channel" },
+  { name: tr("Lead Moderator"), color: "#00AD03", description: tr("Lead moderator on your Twitch channel") },
+  { name: tr("Twitch Mod"), color: "#2ECC71", description: tr("Moderator on your Twitch channel") },
+  { name: tr("Twitch VIP"), color: "#E91E63", description: tr("VIP on your Twitch channel") },
+  { name: tr("Twitch Sub T3"), color: "#9B59B6", description: tr("Tier 3 subscriber") },
+  { name: tr("Twitch Sub T2"), color: "#3498DB", description: tr("Tier 2 subscriber") },
+  { name: tr("Twitch Sub T1"), color: "#1ABC9C", description: tr("Tier 1 subscriber") },
+  { name: tr("Twitch Follower"), color: "#99AAB5", description: tr("Follows your Twitch channel") },
 ];
 
 function TwitchIcon({ className }: { className?: string }) {
@@ -1488,7 +1506,7 @@ function TwitchTab({ guildId }: { guildId: string }) {
 
   async function handleEnable() {
     if (!user?.twitchId) {
-      setFeedback({ type: "error", message: "Connect your Twitch account first in your User Settings" });
+      setFeedback({ type: "error", message: tr("Connect your Twitch account first in your User Settings") });
       return;
     }
     setLoading(true);
@@ -1506,9 +1524,9 @@ function TwitchTab({ guildId }: { guildId: string }) {
         await useGuildStore.getState().setActiveGuild(guildId);
       }
 
-      setFeedback({ type: "success", message: "Twitch integration enabled! Auto-roles created and your roles synced." });
+      setFeedback({ type: "success", message: tr("Twitch integration enabled! Auto-roles created and your roles synced.") });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to enable Twitch integration");
+      setError(errorText(err, tr("Failed to enable Twitch integration")));
     } finally {
       setLoading(false);
     }
@@ -1526,10 +1544,10 @@ function TwitchTab({ guildId }: { guildId: string }) {
         await useGuildStore.getState().setActiveGuild(guildId);
       }
 
-      setFeedback({ type: "success", message: "Twitch integration disabled." });
+      setFeedback({ type: "success", message: tr("Twitch integration disabled.") });
       setShowDisableConfirm(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to disable Twitch integration");
+      setError(errorText(err, tr("Failed to disable Twitch integration")));
     } finally {
       setLoading(false);
     }
@@ -1539,7 +1557,7 @@ function TwitchTab({ guildId }: { guildId: string }) {
     <>
       <div className="mb-6 flex items-center gap-3">
         <TwitchIcon className="h-6 w-6 text-[#9146FF]" />
-        <h2 className="text-xl font-bold text-slate-100">Twitch Integration</h2>
+        <h2 className="text-xl font-bold text-slate-100">{tr("Twitch Integration")}</h2>
       </div>
 
       {error && (
@@ -1565,11 +1583,10 @@ function TwitchTab({ guildId }: { guildId: string }) {
           <div className="rounded-lg border border-dark-700 bg-dark-800/50 p-6 text-center">
             <TwitchIcon className="mx-auto mb-4 h-12 w-12 text-[#9146FF]/60" />
             <h3 className="text-lg font-semibold text-slate-200">
-              Connect your Twitch channel
+              {tr("Connect your Twitch channel")}
             </h3>
             <p className="mt-2 text-sm text-slate-400 max-w-md mx-auto">
-              Enable auto-roles for your community. Subscribers, VIPs, moderators,
-              and followers will automatically receive matching roles in your server.
+              {tr("Enable auto-roles for your community. Subscribers, VIPs, moderators, and followers will automatically receive matching roles in your server.")}
             </p>
             <button
               onClick={handleEnable}
@@ -1580,11 +1597,11 @@ function TwitchTab({ guildId }: { guildId: string }) {
               onMouseLeave={(e) => { (e.currentTarget.style.backgroundColor = "#9146FF"); }}
             >
               <TwitchIcon className="h-4 w-4" />
-              {loading ? "Enabling..." : "Enable Twitch Integration"}
+              {loading ? tr("Enabling...") : tr("Enable Twitch Integration")}
             </button>
             {!user?.twitchId && (
               <p className="mt-3 text-xs text-yellow-400/80">
-                You need to connect your Twitch account in User Settings first.
+                {tr("You need to connect your Twitch account in User Settings first.")}
               </p>
             )}
           </div>
@@ -1600,9 +1617,9 @@ function TwitchTab({ guildId }: { guildId: string }) {
               </svg>
             </div>
             <div>
-              <p className="text-sm font-semibold text-green-400">Twitch Integration Active</p>
+              <p className="text-sm font-semibold text-green-400">{tr("Twitch Integration Active")}</p>
               <p className="text-xs text-slate-500">
-                Connected to channel ID: {guild?.streamerTwitchId}
+                {tr("Connected to channel ID: {id}", { id: guild?.streamerTwitchId ?? "" })}
               </p>
             </div>
           </div>
@@ -1610,7 +1627,7 @@ function TwitchTab({ guildId }: { guildId: string }) {
           {/* Auto-roles list */}
           <div>
             <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-300">
-              Auto-Roles
+              {tr("Auto-Roles")}
             </h3>
             <div className="space-y-1.5">
               {TWITCH_AUTO_ROLES.map((role) => (
@@ -1637,23 +1654,22 @@ function TwitchTab({ guildId }: { guildId: string }) {
           {/* Info note */}
           <div className="rounded-lg border border-dark-700 bg-dark-800/50 px-4 py-3">
             <p className="text-xs text-slate-400">
-              Roles are assigned automatically when members connect their Twitch account.
-              Members must have their Twitch linked in their User Settings to receive auto-roles.
+              {tr("Roles are assigned automatically when members connect their Twitch account. Members must have their Twitch linked in their User Settings to receive auto-roles.")}
             </p>
           </div>
 
           {/* Disable integration */}
           <div className="mt-6 rounded-lg border border-red-500/20 bg-red-500/5 p-4">
-            <h3 className="text-sm font-semibold text-slate-200">Disable Integration</h3>
+            <h3 className="text-sm font-semibold text-slate-200">{tr("Disable Integration")}</h3>
             <p className="mt-1 text-xs text-slate-500">
-              This will remove all Twitch auto-roles from this server.
+              {tr("This will remove all Twitch auto-roles from this server.")}
             </p>
             {!showDisableConfirm ? (
               <button
                 onClick={() => setShowDisableConfirm(true)}
                 className="mt-3 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-700"
               >
-                Disable Twitch Integration
+                {tr("Disable Twitch Integration")}
               </button>
             ) : (
               <div className="mt-3 flex items-center gap-3">
@@ -1661,14 +1677,14 @@ function TwitchTab({ guildId }: { guildId: string }) {
                   onClick={() => setShowDisableConfirm(false)}
                   className="rounded-lg bg-dark-800 px-4 py-2 text-sm font-medium text-slate-300 transition-colors hover:bg-dark-700"
                 >
-                  Cancel
+                  {tr("Cancel")}
                 </button>
                 <button
                   onClick={handleDisable}
                   disabled={loading}
                   className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {loading ? "Disabling..." : "Yes, Disable"}
+                  {loading ? tr("Disabling...") : tr("Yes, Disable")}
                 </button>
               </div>
             )}
@@ -1700,9 +1716,9 @@ function BridgeSection({ guildId }: { guildId: string }) {
     try {
       await api.setBridgeChannel(guildId, selectedChannel);
       await useGuildStore.getState().loadGuilds();
-      setFeedback("Chat bridge enabled!");
+      setFeedback(tr("Chat bridge enabled!"));
     } catch (err) {
-      setFeedback(err instanceof Error ? err.message : "Failed to set bridge");
+      setFeedback(errorText(err, tr("Failed to set bridge")));
     } finally {
       setLoading(false);
     }
@@ -1715,9 +1731,9 @@ function BridgeSection({ guildId }: { guildId: string }) {
       await api.clearBridgeChannel(guildId);
       await useGuildStore.getState().loadGuilds();
       setSelectedChannel("");
-      setFeedback("Chat bridge disabled.");
+      setFeedback(tr("Chat bridge disabled."));
     } catch (err) {
-      setFeedback(err instanceof Error ? err.message : "Failed to clear bridge");
+      setFeedback(errorText(err, tr("Failed to clear bridge")));
     } finally {
       setLoading(false);
     }
@@ -1726,21 +1742,21 @@ function BridgeSection({ guildId }: { guildId: string }) {
   return (
     <div>
       <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-300">
-        Chat Bridge
+        {tr("Chat Bridge")}
       </h3>
       <div className="rounded-lg border border-dark-700 bg-dark-800/50 p-4">
         <p className="mb-3 text-xs text-slate-400">
-          Bridge a text channel with your Twitch chat. Messages from Twitch viewers appear in the channel, and messages from Nexe users are sent to Twitch.
+          {tr("Bridge a text channel with your Twitch chat. Messages from Twitch viewers appear in the channel, and messages from Nexe users are sent to Twitch.")}
         </p>
 
         {hasBridge ? (
           <div className="space-y-3">
             <div className="flex items-center gap-2 rounded-lg bg-[#9146FF]/10 border border-[#9146FF]/20 px-3 py-2">
-              <span className="rounded px-1.5 py-0.5 text-[10px] font-bold uppercase text-white" style={{ backgroundColor: "#9146FF" }}>
+              <span className="rounded px-1.5 py-0.5 text-[0.625rem] font-bold uppercase text-white" style={{ backgroundColor: "#9146FF" }}>
                 TWITCH
               </span>
               <span className="text-sm text-slate-200">
-                #{bridgeChannel?.name || "unknown"}
+                #{bridgeChannel?.name || tr("unknown")}
               </span>
               <svg viewBox="0 0 24 24" className="ml-1 h-4 w-4 text-green-400 fill-current">
                 <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
@@ -1751,7 +1767,7 @@ function BridgeSection({ guildId }: { guildId: string }) {
               disabled={loading}
               className="rounded-lg bg-dark-700 px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-dark-600 disabled:opacity-50"
             >
-              {loading ? "Disabling..." : "Disable Bridge"}
+              {loading ? tr("Disabling...") : tr("Disable Bridge")}
             </button>
           </div>
         ) : (
@@ -1759,7 +1775,7 @@ function BridgeSection({ guildId }: { guildId: string }) {
             <Select
               value={selectedChannel}
               onChange={setSelectedChannel}
-              placeholder="Select a channel..."
+              placeholder={tr("Select a channel...")}
               options={textChannels.map((ch) => ({ value: ch.id, label: `#${ch.name}` }))}
               accentClass="border-[#9146FF]"
             />
@@ -1769,7 +1785,7 @@ function BridgeSection({ guildId }: { guildId: string }) {
               className="rounded-lg px-4 py-2 text-sm font-semibold text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               style={{ backgroundColor: "#9146FF" }}
             >
-              {loading ? "Enabling..." : "Enable Chat Bridge"}
+              {loading ? tr("Enabling...") : tr("Enable Chat Bridge")}
             </button>
           </div>
         )}
@@ -1793,7 +1809,7 @@ function DangerZoneTab({ guildId, onClose }: { guildId: string; onClose: () => v
   const isOwner = guild?.ownerId === user?.id;
   const [showConfirm, setShowConfirm] = useState(false);
 
-  const actionLabel = isOwner ? "Delete Server" : "Leave Server";
+  const actionLabel = isOwner ? tr("Delete Server") : tr("Leave Server");
 
   async function handleConfirm() {
     if (isOwner) {
@@ -1806,13 +1822,13 @@ function DangerZoneTab({ guildId, onClose }: { guildId: string; onClose: () => v
 
   return (
     <>
-      <h2 className="mb-6 text-xl font-bold text-red-400">Danger Zone</h2>
+      <h2 className="mb-6 text-xl font-bold text-red-400">{tr("Danger Zone")}</h2>
       <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-5">
         <h3 className="text-sm font-semibold text-slate-200">{actionLabel}</h3>
         <p className="mt-1 text-sm text-slate-400">
           {isOwner
-            ? "Permanently delete this server and all its data. This action cannot be undone."
-            : "Leave this server. You will lose access to all channels and messages."}
+            ? tr("Permanently delete this server and all its data. This action cannot be undone.")
+            : tr("Leave this server. You will lose access to all channels and messages.")}
         </p>
         <Button variant="danger" onClick={() => setShowConfirm(true)} className="mt-4">
           {actionLabel}
@@ -1824,9 +1840,9 @@ function DangerZoneTab({ guildId, onClose }: { guildId: string; onClose: () => v
         onConfirm={handleConfirm}
         title={actionLabel}
         description={isOwner
-          ? "This will permanently delete this server and all its data. This action cannot be undone."
-          : "You will lose access to all channels and messages in this server."}
-        confirmLabel={`Yes, ${actionLabel}`}
+          ? tr("This will permanently delete this server and all its data. This action cannot be undone.")
+          : tr("You will lose access to all channels and messages in this server.")}
+        confirmLabel={isOwner ? tr("Yes, Delete Server") : tr("Yes, Leave Server")}
         confirmText={isOwner ? guild?.name : undefined}
       />
     </>
