@@ -19,6 +19,13 @@ interface HistoryPoint {
   time: string;
 }
 
+interface DailyPoint {
+  date: string;
+  total: number;
+  up: number;
+  avgLatencyMs: number;
+}
+
 interface StatusData {
   services: ServiceStatus[];
   incidents: { id: string; title: string; description: string; status: string; severity: string; createdAt: string; resolvedAt?: string }[];
@@ -51,22 +58,19 @@ function timeAgo(d: string) {
   return `${Math.floor(h / 24)}d ago`;
 }
 
-function build90DayGrid(history: HistoryPoint[]): { date: string; status: string; uptime: number; latency: number }[] {
-  const days: Record<string, { up: number; total: number; latSum: number }> = {};
+function build90DayGrid(history: DailyPoint[]): { date: string; status: string; uptime: number; latency: number }[] {
+  const days: Record<string, { up: number; total: number; avgLatency: number }> = {};
 
   for (let i = 89; i >= 0; i--) {
     const d = new Date();
     d.setDate(d.getDate() - i);
     const key = toDateKey(d);
-    days[key] = { up: 0, total: 0, latSum: 0 };
+    days[key] = { up: 0, total: 0, avgLatency: 0 };
   }
 
   for (const p of history) {
-    const key = toDateKey(new Date(p.time));
-    if (days[key]) {
-      days[key].total++;
-      if (p.status === "up") days[key].up++;
-      days[key].latSum += p.latencyMs;
+    if (days[p.date]) {
+      days[p.date] = { up: p.up, total: p.total, avgLatency: p.avgLatencyMs };
     }
   }
 
@@ -74,7 +78,7 @@ function build90DayGrid(history: HistoryPoint[]): { date: string; status: string
     date,
     status: d.total === 0 ? "no-data" : d.up === d.total ? "up" : d.up / d.total > 0.95 ? "degraded" : "down",
     uptime: d.total === 0 ? 100 : (d.up / d.total) * 100,
-    latency: d.total === 0 ? 0 : Math.round(d.latSum / d.total),
+    latency: d.avgLatency,
   }));
 }
 
@@ -138,7 +142,8 @@ function Sparkline({ points, width = 120, height = 28 }: { points: number[]; wid
 
 export default function StatusPage() {
   const [data, setData] = useState<StatusData | null>(null);
-  const [histories, setHistories] = useState<Record<string, HistoryPoint[]>>({});
+  const [dailyHistories, setDailyHistories] = useState<Record<string, DailyPoint[]>>({});
+  const [recentHistories, setRecentHistories] = useState<Record<string, HistoryPoint[]>>({});
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
@@ -147,15 +152,16 @@ export default function StatusPage() {
       if (res.ok) setData(await res.json());
     } catch { /* */ }
 
-    for (const svc of ORDER) {
-      try {
-        const res = await fetch(`${API}/status/history?service=${svc}&hours=2160`);
-        if (res.ok) {
-          const pts = await res.json();
-          setHistories(prev => ({ ...prev, [svc]: pts || [] }));
-        }
-      } catch { /* */ }
-    }
+    await Promise.all(ORDER.flatMap(svc => [
+      fetch(`${API}/status/history?service=${svc}&hours=2160&bucket=day`)
+        .then(res => res.ok ? res.json() : null)
+        .then(pts => { if (pts) setDailyHistories(prev => ({ ...prev, [svc]: pts })); })
+        .catch(() => {}),
+      fetch(`${API}/status/history?service=${svc}&hours=2`)
+        .then(res => res.ok ? res.json() : null)
+        .then(pts => { if (pts) setRecentHistories(prev => ({ ...prev, [svc]: pts })); })
+        .catch(() => {}),
+    ]));
     setLoading(false);
   }, []);
 
@@ -243,8 +249,8 @@ export default function StatusPage() {
               </div>
             ))
           ) : services.map((svc) => {
-            const grid = build90DayGrid(histories[svc.name] || []);
-            const latencyPoints = (histories[svc.name] || []).slice(-60).map(p => p.latencyMs);
+            const grid = build90DayGrid(dailyHistories[svc.name] || []);
+            const latencyPoints = (recentHistories[svc.name] || []).slice(-60).map(p => p.latencyMs);
 
             return (
               <div key={svc.name} className="group rounded-2xl border border-white/[0.04] bg-white/[0.015] p-4 sm:p-5 lg:p-6 transition-all hover:border-white/[0.08] hover:bg-white/[0.02]">

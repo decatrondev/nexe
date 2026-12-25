@@ -118,6 +118,11 @@ func (h *StatusHandler) GetHistory(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	if r.URL.Query().Get("bucket") == "day" {
+		h.getHistoryDaily(w, r, service, hours)
+		return
+	}
+
 	rows, err := h.db.QueryContext(r.Context(), `
 		SELECT status, latency_ms, checked_at FROM status_checks
 		WHERE service = $1 AND checked_at > NOW() - make_interval(hours := $2)
@@ -137,6 +142,41 @@ func (h *StatusHandler) GetHistory(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		var p Point
 		rows.Scan(&p.Status, &p.LatencyMs, &p.Time)
+		points = append(points, p)
+	}
+	writeJSON(w, http.StatusOK, points)
+}
+
+// DailyPoint is a per-day rollup of status_checks, used for the 90-day uptime grid.
+type DailyPoint struct {
+	Date         string `json:"date"`
+	Total        int    `json:"total"`
+	Up           int    `json:"up"`
+	AvgLatencyMs int    `json:"avgLatencyMs"`
+}
+
+// getHistoryDaily returns one aggregated row per calendar day (America/Lima) instead
+// of one row per health check, so a 90-day window is ~90 rows instead of ~130,000.
+func (h *StatusHandler) getHistoryDaily(w http.ResponseWriter, r *http.Request, service string, hours int) {
+	rows, err := h.db.QueryContext(r.Context(), `
+		SELECT to_char(date_trunc('day', checked_at AT TIME ZONE 'America/Lima'), 'YYYY-MM-DD') AS day,
+		       COUNT(*) AS total,
+		       COUNT(*) FILTER (WHERE status = 'up') AS up,
+		       AVG(latency_ms)::int AS avg_latency
+		FROM status_checks
+		WHERE service = $1 AND checked_at > NOW() - make_interval(hours := $2)
+		GROUP BY day
+		ORDER BY day ASC`, service, hours)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "INTERNAL", err.Error())
+		return
+	}
+	defer rows.Close()
+
+	var points []DailyPoint
+	for rows.Next() {
+		var p DailyPoint
+		rows.Scan(&p.Date, &p.Total, &p.Up, &p.AvgLatencyMs)
 		points = append(points, p)
 	}
 	writeJSON(w, http.StatusOK, points)
