@@ -19,7 +19,7 @@ sudo -u postgres psql -c "CREATE DATABASE nexe_dev OWNER decatron_user;" 2>/dev/
 
 # Migrations
 echo "--- Running migrations ---"
-DB_URL="postgresql://decatron_user:lfIEcCZ11kIEM573mA0PA@localhost:5432/nexe_dev?sslmode=disable"
+DB_URL="${NEXE_DB_URL:?define NEXE_DB_URL antes de ejecutar}"
 
 cd /var/www/html/nexe/services/gateway
 migrate -path migrations -database "$DB_URL" up

@@ -17,7 +17,7 @@ func Load() *Config {
 	return &Config{
 		Env:      getEnv("NEXE_ENV", "development"),
 		Port:     getEnv("NEXE_PRESENCE_PORT", "8084"),
-		DBUrl:    getEnv("NEXE_DB_URL", "postgresql://decatron_user:lfIEcCZ11kIEM573mA0PA@localhost:5432/nexe_dev?sslmode=disable"),
+		DBUrl:    mustEnv("NEXE_DB_URL"),
 		RedisUrl: getEnv("NEXE_REDIS_URL", "redis://localhost:6379/3"),
 		SentryDSN:  getEnv("NEXE_SENTRY_DSN", ""),
 	}
@@ -35,4 +35,14 @@ func getEnv(key, fallback string) string {
 		return val
 	}
 	return fallback
+}
+
+// mustEnv stops the service when a required variable is missing: credentials never
+// have a default value in the code.
+func mustEnv(key string) string {
+	val := os.Getenv(key)
+	if val == "" {
+		panic("missing required env var " + key)
+	}
+	return val
 }

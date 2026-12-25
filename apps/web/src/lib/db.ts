@@ -1,10 +1,6 @@
 import { Pool } from "pg";
 
-const pool = new Pool({
-  connectionString:
-    process.env.DATABASE_URL ||
-    "postgresql://decatron_user:lfIEcCZ11kIEM573mA0PA@localhost:5432/nexe_dev",
-});
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 export async function query<T = Record<string, unknown>>(
   text: string,
