@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/lib/admin-auth";
 import { query } from "@/lib/db";
 import { TiersEditor } from "./tiers-client";
 
@@ -68,6 +69,7 @@ function toClient(row: TierRow) {
 }
 
 export default async function TiersPage() {
+  await requireAdminPage();
   const rows = await query<TierRow>("SELECT * FROM tier_limits ORDER BY CASE tier WHEN 'free' THEN 0 WHEN 'pro' THEN 1 WHEN 'ultra' THEN 2 END");
 
   const tiers = rows.map(toClient);

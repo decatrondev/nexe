@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/lib/admin-auth";
 import { query } from "@/lib/db";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -89,6 +90,7 @@ export default async function UserDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireAdminPage();
   const { id } = await params;
   const user = await getUser(id);
 

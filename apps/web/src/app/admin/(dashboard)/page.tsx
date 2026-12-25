@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/lib/admin-auth";
 import Link from "next/link";
 import { getCategorizedDocs, type DocMeta } from "@/lib/docs";
 
@@ -50,7 +51,8 @@ function Section({ title, docs, color }: { title: string; docs: DocMeta[]; color
   );
 }
 
-export default function AdminPage() {
+export default async function AdminPage() {
+  await requireAdminPage();
   const { documentation, roadmap, audit } = getCategorizedDocs();
   const total = documentation.length + roadmap.length + audit.length;
 

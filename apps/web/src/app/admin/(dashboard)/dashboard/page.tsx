@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/lib/admin-auth";
 import { query } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -66,6 +67,7 @@ function StatCard({ label, value, icon, accent }: { label: string; value: number
 }
 
 export default async function DashboardPage() {
+  await requireAdminPage();
   const [stats, recentUsers, services] = await Promise.all([
     getStats(),
     getRecentUsers(),

@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/lib/admin-auth";
 import { query } from "@/lib/db";
 import Link from "next/link";
 
@@ -52,6 +53,7 @@ export default async function UsersPage({
 }: {
   searchParams: Promise<{ q?: string; page?: string }>;
 }) {
+  await requireAdminPage();
   const params = await searchParams;
   const search = params.q || "";
   const page = parseInt(params.page || "1");

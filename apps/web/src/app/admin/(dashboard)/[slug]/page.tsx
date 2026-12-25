@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/lib/admin-auth";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getDoc } from "@/lib/docs";
@@ -10,6 +11,7 @@ export default async function DocPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  await requireAdminPage();
   const { slug } = await params;
   const doc = getDoc(slug);
 

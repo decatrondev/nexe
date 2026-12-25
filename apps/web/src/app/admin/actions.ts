@@ -1,10 +1,10 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { endAdminSession, startAdminSession } from "@/lib/admin-auth";
 
-const COOKIE_NAME = "nexe_admin_session";
-const ALLOWED_EMAIL = "decagraff@gmail.com";
+const GATEWAY_URL = process.env.NEXE_GATEWAY_URL || "http://localhost:8090";
+const ALLOWED_EMAIL = process.env.NEXE_ADMIN_EMAIL || "decagraff@gmail.com";
 
 interface LoginResult {
   error?: string;
@@ -26,7 +26,7 @@ export async function loginAction(
   }
 
   try {
-    const res = await fetch("http://localhost:8090/auth/login", {
+    const res = await fetch(`${GATEWAY_URL}/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),
@@ -46,13 +46,7 @@ export async function loginAction(
       return { error: "Login failed. No token received." };
     }
 
-    const cookieStore = await cookies();
-    cookieStore.set(COOKIE_NAME, accessToken, {
-      httpOnly: true,
-      path: "/",
-      sameSite: "lax",
-      maxAge: 60 * 60 * 24, // 24 hours
-    });
+    await startAdminSession();
   } catch {
     return { error: "Could not connect to the authentication server." };
   }
@@ -61,7 +55,6 @@ export async function loginAction(
 }
 
 export async function logoutAction(): Promise<void> {
-  const cookieStore = await cookies();
-  cookieStore.delete(COOKIE_NAME);
+  await endAdminSession();
   redirect("/admin/login");
 }
