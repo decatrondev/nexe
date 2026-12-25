@@ -72,3 +72,6 @@ apps/desktop/flatpak/build-offline/
 
 # Planes y reglas internas
 .dev/
+
+# Backend en Rust
+/target/

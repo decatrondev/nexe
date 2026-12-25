@@ -1,0 +1,32 @@
+[package]
+name = "nexe-api"
+description = "API de Nexe"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+nexe-auth.workspace = true
+nexe-http.workspace = true
+anyhow.workspace = true
+axum.workspace = true
+dotenvy.workspace = true
+redis.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+tokio.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+http-body-util.workspace = true
+jsonwebtoken.workspace = true
+serde.workspace = true
+tower.workspace = true
+uuid.workspace = true

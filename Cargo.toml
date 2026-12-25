@@ -1,0 +1,57 @@
+[workspace]
+resolver = "2"
+members = ["crates/http", "crates/auth", "services/api"]
+# La app de escritorio tiene su propio Cargo.lock y se compila aparte.
+exclude = ["apps/desktop/src-tauri", "apps/desktop/dfn-wasm"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+repository = "https://github.com/decatrondev/nexe"
+authors = ["Decatron"]
+
+[workspace.dependencies]
+nexe-auth = { path = "crates/auth" }
+nexe-http = { path = "crates/http" }
+anyhow = "1"
+axum = "0.8"
+bytes = "1"
+dotenvy = "0.15"
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+http = "1"
+http-body-util = "0.1"
+hyper-util = { version = "0.1", features = ["client-legacy", "http1", "tokio"] }
+jsonwebtoken = "9"
+metrics = "0.24"
+metrics-exporter-prometheus = { version = "0.18", default-features = false }
+redis = { version = "1", default-features = false, features = ["tokio-comp", "connection-manager", "script"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "macros", "uuid", "chrono", "migrate"] }
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "time", "sync"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["cors", "catch-panic", "limit"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

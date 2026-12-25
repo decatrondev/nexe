@@ -1,0 +1,17 @@
+[package]
+name = "nexe-auth"
+description = "Sesiones de Nexe: lectura y verificación de tokens"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+jsonwebtoken.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
