@@ -29,6 +29,31 @@ jobs:
         working-directory: services/${{ matrix.service }}
         run: go test ./... -v -count=1
 
+  rust:
+    name: Rust
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: nexe, POSTGRES_PASSWORD: nexe, POSTGRES_DB: nexe_test }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      NEXE_TEST_DB_URL: postgres://nexe:nexe@127.0.0.1:5432/nexe_test
+      NEXE_TEST_REDIS_URL: redis://127.0.0.1:6379/1
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: "rustfmt, clippy" }
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+
   frontend:
     name: Frontend
     runs-on: ubuntu-latest

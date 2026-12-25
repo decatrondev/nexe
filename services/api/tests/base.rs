@@ -1,6 +1,8 @@
 //! Behaviour every route depends on: sessions, access, limits, forwarding.
 //! Needs `NEXE_TEST_DB_URL` and `NEXE_TEST_REDIS_URL`; fails without them.
 
+#![allow(clippy::unwrap_used, clippy::panic)]
+
 use axum::{
     body::Body,
     extract::{ConnectInfo, Request},

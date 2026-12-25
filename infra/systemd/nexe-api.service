@@ -1,0 +1,36 @@
+[Unit]
+Description=Nexe API (Rust)
+After=network.target postgresql.service redis-server.service
+Wants=postgresql.service redis-server.service
+
+[Service]
+Type=simple
+User=nexe
+Group=nexe
+EnvironmentFile=/etc/nexe/api.env
+ExecStart=/opt/nexe/bin/nexe-api
+Restart=always
+RestartSec=2
+TimeoutStopSec=30
+MemoryMax=256M
+SyslogIdentifier=nexe-api
+
+# Solo necesita red: ni archivos del servidor ni privilegios.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+InaccessiblePaths=/var/www
+
+[Install]
+WantedBy=multi-user.target
