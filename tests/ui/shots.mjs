@@ -77,6 +77,7 @@ const dm = await call(me, "POST", "/dm-channels", { targetId: friends.ana });
 await call(me, "POST", `/dm-channels/${dm.id}/messages`, { content: "¿Vienes al directo?" });
 const mine = await call(me, "POST", `/channels/${text.id}/messages`, { content: "**Empezamos** a las 20:00 en https://example.com :LUL:" });
 await call(me, "PUT", `/messages/${mine.id}/reactions/${encodeURIComponent("🎉")}`).catch(() => {});
+await call(me, "PATCH", `/messages/${mine.id}`, { content: "**Empezamos** a las 20:30 en https://example.com :LUL:" });
 const asks = await person("julia");
 await call(asks, "POST", "/relationships", { targetUsername: me.username, type: "pending" });
 const banned = await person("spammer");
@@ -181,6 +182,16 @@ async function scenes(size, lang, tag) {
   await step("servidor", async () => { await page.getByLabel("Comunidad de prueba").first().click(); await page.waitForTimeout(900); });
   await step("mensaje-menu", () => page.getByText("¡Hola a todos!").first().click({ button: "right" }));
   await esc(); await page.mouse.click(size[0] / 2, 5);
+  await step("hilo", async () => {
+    await page.getByText("¡Hola a todos!").first().click({ button: "right" });
+    await page.getByText(t("Create Thread"), { exact: true }).click();
+    await page.getByPlaceholder(t("Reply in thread...")).fill("Respuesta en el hilo");
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(500);
+  });
+  await title("Close").click({ timeout: 500 }).catch(() => {});
+  await step("historial", async () => { await page.getByText(t("(edited)")).first().click(); await page.waitForTimeout(400); });
+  await esc();
   await step("emojis", () => title("Emoji").click());
   await esc(); await page.mouse.click(size[0] / 2, 5);
   await step("fijados", () => title("Pinned Messages").click());
@@ -216,6 +227,14 @@ async function scenes(size, lang, tag) {
       await shot(`ajustes-${n}-1`);
       await page.evaluate(() => { const box = [...document.querySelectorAll(".fixed .overflow-y-auto, .fixed [class*=overflow-y]")].sort((a, b) => b.clientHeight * b.clientWidth - a.clientHeight * a.clientWidth)[0]; box?.scrollTo(0, 1e6); });
     });
+  await step("dos-pasos", async () => { await button("Security").last().click(); await button("Enable 2FA").click(); await page.waitForTimeout(500); });
+  await step("recorte", async () => {
+    await button("Profiles").last().click();
+    const png = Buffer.from(await page.evaluate(() => { const c = document.createElement("canvas"); c.width = 800; c.height = 500; const x = c.getContext("2d"); x.fillStyle = "#6366f1"; x.fillRect(0, 0, 800, 500); x.fillStyle = "#fff"; x.fillRect(300, 150, 200, 200); return c.toDataURL().split(",")[1]; }), "base64");
+    await page.locator('input[type="file"]').first().setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: png });
+    await page.waitForTimeout(400);
+  });
+  await button("Cancel").click({ timeout: 500 }).catch(() => {});
   await esc(); await title("Close (Esc)").click({ timeout: 500 }).catch(() => {});
   // Cada ajuste de Apariencia tiene que cambiar el chat de verdad.
   const look = (values) => page.evaluate((v) => {
@@ -233,6 +252,29 @@ async function scenes(size, lang, tag) {
     if (!before.avatares || after.avatares) problems.add(`${tag}: «Mostrar avatares» no se aplica`);
     if (!before.enlaces || after.enlaces) problems.add(`${tag}: «Vista previa de enlaces» no se aplica`);
     if (tight.alto >= before.alto) problems.add(`${tag}: el modo compacto no se aplica`);
+  });
+  // «Animar emotes» apagado pide la versión fija; los avisos apagados no suenan.
+  await step("apariencia-emotes", async () => {
+    await page.evaluate(() => localStorage.setItem("nexe:animateEmotes", "false"));
+    await page.getByLabel(t("Home"), { exact: true }).first().click();
+    await page.getByLabel("Comunidad de prueba").first().click();
+    await page.waitForTimeout(700);
+    const src = await page.evaluate(() => document.querySelector(".chat-row img[title='LUL'], .chat-row img[title=':LUL:']")?.src);
+    if (!src?.includes("/static/")) problems.add(`${tag}: el emote sigue animado (${src})`);
+    await page.evaluate(() => localStorage.removeItem("nexe:animateEmotes"));
+    const sounds = await page.evaluate(() => {
+      let played = 0; const real = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = () => (played++, Promise.resolve());
+      localStorage.setItem("nexe:notif:sound", "true");
+      const ring = (type) => { const n = played; dispatchEvent(new CustomEvent("nexe:notification", { detail: { id: crypto.randomUUID(), type, content: "x", read: false } })); return played - n; };
+      const on = [ring("mention"), ring("reply")];
+      localStorage.setItem("nexe:notif:mentions", "false"); localStorage.setItem("nexe:notif:replies", "false");
+      const off = [ring("mention"), ring("everyone"), ring("reply"), ring("moderation")];
+      for (const k of ["sound", "mentions", "replies"]) localStorage.removeItem(`nexe:notif:${k}`);
+      HTMLMediaElement.prototype.play = real;
+      return [...on, ...off].join();
+    });
+    if (sounds !== "1,1,0,0,0,1") problems.add(`${tag}: los avisos de menciones o respuestas no respetan sus ajustes (${sounds})`);
   });
   await look({ chatFontSize: "14", compactMode: "false", showAvatars: "true", showLinkPreviews: "true" }).catch(() => {});
   await step("servidor-general", () => title("Server settings").click());

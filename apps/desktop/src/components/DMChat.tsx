@@ -326,7 +326,7 @@ export default function DMChat() {
       <div className="flex flex-1 min-h-0">
       {/* Messages column */}
       <div className="flex flex-1 flex-col min-w-0">
-      <div className="flex-1 overflow-y-auto px-4 py-4">
+      <div className="flex-1 overflow-y-auto px-4 pb-4 pt-8">
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-slate-500 animate-fade-in">
             <div
@@ -466,7 +466,7 @@ export default function DMChat() {
 
                 {/* Floating action toolbar (Discord style) */}
                 {editingId !== msg.id && (
-                  <div className="absolute -top-3 right-2 hidden group-hover:flex items-center gap-0.5 rounded-lg border border-dark-600 bg-dark-800 px-1 py-0.5 shadow-xl shadow-black/20">
+                  <div className="absolute -top-8 right-2 hidden group-hover:flex items-center gap-0.5 rounded-lg border border-dark-600 bg-dark-800 px-1 py-0.5 shadow-xl shadow-black/20">
                     <ActionBtn onClick={(e) => handleEmojiPickerClick(e, msg.id)} title={tr("Add Reaction")}>
                       <svg className="h-[1.125rem] w-[1.125rem]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />

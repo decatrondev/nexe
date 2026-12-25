@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { emoteLookup } from "./EmotePicker";
 import { api } from "../lib/api";
 import { tr } from "../i18n";
-import { emoteSrc } from "../lib/appearance";
+import EmoteImg from "./EmoteImg";
 
 // ---- URL Detection ----
 
@@ -64,7 +64,7 @@ const TWITCH_GLOBAL_EMOTES: Record<string, string> = {
 };
 
 function getTwitchEmoteURL(id: string, size: "1.0" | "2.0" | "3.0" = "2.0") {
-  return emoteSrc(`https://static-cdn.jtvnw.net/emoticons/v2/${id}/default/dark/${size}`);
+  return `https://static-cdn.jtvnw.net/emoticons/v2/${id}/default/dark/${size}`;
 }
 
 // ---- Types ----
@@ -239,9 +239,9 @@ function parseEmotes(text: string, keyBase: number): React.ReactNode {
       const url = emoteLookup.get(colonParts[i]);
       if (url) {
         resolved.push(
-          <img
+          <EmoteImg
             key={`${keyBase}-ce-${i}`}
-            src={emoteSrc(url)}
+            src={url}
             alt={colonParts[i]}
             title={`:${colonParts[i]}:`}
             className="inline-block h-8 align-middle"
@@ -263,7 +263,7 @@ function parseEmotes(text: string, keyBase: number): React.ReactNode {
       const emoteId = TWITCH_GLOBAL_EMOTES[word];
       if (emoteId) {
         resolved.push(
-          <img
+          <EmoteImg
             key={`${keyBase}-${i}-${w}`}
             src={getTwitchEmoteURL(emoteId)}
             alt={word}
@@ -678,7 +678,7 @@ function renderBridgeEmotes(text: string, emotes: { id: string; text: string }[]
     const emoteId = emoteMap.get(words[i]);
     if (emoteId) {
       result.push(
-        <img
+        <EmoteImg
           key={i}
           src={getTwitchEmoteURL(emoteId)}
           alt={words[i]}

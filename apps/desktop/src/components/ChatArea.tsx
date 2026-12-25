@@ -775,7 +775,7 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
   }
 
   return (
-    <div className="flex min-w-0 flex-1">
+    <div className="relative flex min-w-0 flex-1">
     <div className="flex min-w-0 flex-1 flex-col bg-dark-850">
       {/* Channel header */}
       <div
@@ -919,7 +919,7 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
           <div
             ref={scrollContainerRef}
             onScroll={handleScroll}
-            className="flex flex-1 flex-col gap-1 overflow-y-auto px-4 py-4 accent-scrollbar"
+            className="flex flex-1 flex-col gap-1 overflow-y-auto px-4 pb-4 pt-8 accent-scrollbar"
           >
             {loadingMore && (
               <div className="space-y-1 py-2">

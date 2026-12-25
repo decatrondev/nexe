@@ -25,7 +25,7 @@ export default function MessageActions({
   const isOwn = authorId !== "" && authorId === currentUserId;
 
   return (
-    <div className="absolute -top-3.5 right-2 hidden items-center gap-0.5 rounded-lg border border-dark-600 bg-dark-800 px-1 py-0.5 shadow-xl shadow-black/20 group-hover:flex">
+    <div className="absolute -top-8 right-2 hidden items-center gap-0.5 rounded-lg border border-dark-600 bg-dark-800 px-1 py-0.5 shadow-xl shadow-black/20 group-hover:flex">
       <ActionBtn onClick={(e) => onReaction(e, messageId)} title={tr("Add Reaction")}>
         <svg className="h-[1.125rem] w-[1.125rem]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />

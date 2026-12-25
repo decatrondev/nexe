@@ -13,12 +13,12 @@ export function applyAppearance() {
 
 export const emotesAnimated = () => localStorage.getItem("nexe:animateEmotes") !== "false";
 
-/** Dirección de la versión fija de un emote, si su proveedor la ofrece. */
+/** Dirección de la versión fija de un emote. Puede no existir: usarla con `EmoteImg`, que vuelve a la original. */
 export function emoteSrc(url: string): string {
   if (emotesAnimated()) return url;
   if (url.includes("static-cdn.jtvnw.net/emoticons/v2/")) return url.replace("/default/", "/static/");
   if (url.includes("cdn.7tv.app/emote/")) return url.replace(/\/(\dx)\.(webp|avif|gif)$/, "/$1_static.$2");
-  if (url.includes("cdn.betterttv.net/emote/")) return url.replace(/\/emote\/([^/]+)\/(\dx)/, "/emote/$1/static/$2");
+  if (url.includes("cdn.betterttv.net/emote/")) return url.replace(/\/emote\/([^/]+)\/(\dx)(\.\w+)?$/, "/emote/$1/static/$2.webp");
   return url;
 }
 

@@ -109,7 +109,7 @@ export default function ThreadPanel({ parentMessageId, onClose }: Props) {
   const loading = threadMessages.length === 0 && !parentMessage;
 
   return (
-    <div className="flex h-full w-96 shrink-0 flex-col border-l border-dark-700 bg-dark-900">
+    <div className="absolute inset-0 z-dropdown flex h-full flex-col border-l min-[1100px]:static min-[1100px]:w-96 min-[1100px]:shrink-0 border-dark-700 bg-dark-900">
       {/* Header */}
       <div className="flex shrink-0 items-center justify-between border-b border-dark-700 px-4 py-3">
         <div className="min-w-0 flex-1">
@@ -120,6 +120,7 @@ export default function ThreadPanel({ parentMessageId, onClose }: Props) {
         </div>
         <button
           onClick={onClose}
+          title={tr("Close")}
           className="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-dark-800 hover:text-white"
         >
           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

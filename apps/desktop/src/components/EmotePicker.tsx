@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useMemo } from "react";
 import { api } from "../lib/api";
 import { useGuildStore } from "../stores/guild";
 import { useAuthStore } from "../stores/auth";
+import EmoteImg from "./EmoteImg";
 import { uiScale } from "../lib/appearance";
 import { tr } from "../i18n";
 
@@ -300,7 +301,7 @@ export default function EmotePicker({ x, y, onSelect, onClose }: EmotePickerProp
                     {emote.source === "emoji" ? (
                       <span className="text-xl">{emote.name}</span>
                     ) : (
-                      <img
+                      <EmoteImg
                         src={emote.url}
                         alt={emote.name}
                         className="h-7 w-7 object-contain"
