@@ -54,7 +54,7 @@ func (r *RoleRepository) ListByGuild(ctx context.Context, guildID string) ([]mod
 	rows, err := r.db.QueryContext(ctx,
 		`SELECT id, guild_id, name, color, position, permissions, mentionable,
 		        hoisted, is_default, is_auto, auto_source, created_at, updated_at
-		 FROM roles WHERE guild_id = $1 ORDER BY position`, guildID,
+		 FROM roles WHERE guild_id = $1 ORDER BY position, created_at`, guildID,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("role list by guild: %w", err)
@@ -147,7 +147,7 @@ func (r *RoleRepository) ListAutoRolesByGuild(ctx context.Context, guildID strin
 	rows, err := r.db.QueryContext(ctx,
 		`SELECT id, guild_id, name, color, position, permissions, mentionable,
 		        hoisted, is_default, is_auto, auto_source, created_at, updated_at
-		 FROM roles WHERE guild_id = $1 AND is_auto = true ORDER BY position`, guildID,
+		 FROM roles WHERE guild_id = $1 AND is_auto = true ORDER BY position, created_at`, guildID,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("role list auto by guild: %w", err)

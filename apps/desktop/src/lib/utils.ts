@@ -19,6 +19,36 @@ export const statusLabels: Record<string, string> = {
   offline: tr("Offline"),
 };
 
+// ── Dates ──
+
+const relative = new Intl.RelativeTimeFormat(locale, { numeric: "always", style: "narrow" });
+
+/** "5 min ago", in the language of the app. */
+export function timeAgo(iso: string): string {
+  const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+  if (mins < 1) return tr("now");
+  if (mins < 60) return relative.format(-mins, "minute");
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return relative.format(-hrs, "hour");
+  const days = Math.floor(hrs / 24);
+  return days < 30 ? relative.format(-days, "day") : relative.format(-Math.floor(days / 30), "month");
+}
+
+// ── Mentions ──
+
+const MENTION = /<@(&?)([0-9a-f-]{36})>/g;
+
+/** People mentioned in a text. */
+export function mentionedUsers(text: string): string[] {
+  return [...text.matchAll(MENTION)].filter((m) => !m[1]).map((m) => m[2]);
+}
+
+/** The text as somebody would read it, with names instead of ids. */
+export function readableMentions(text: string, usernames: Record<string, string>, roles: Role[] = []): string {
+  return text.replace(MENTION, (_, role: string, id: string) =>
+    `@${role ? roles.find((r) => r.id === id)?.name ?? tr("role") : usernames[id] ?? tr("User")}`);
+}
+
 // ── Colors ──
 
 const USER_COLORS = [

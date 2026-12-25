@@ -4,6 +4,7 @@
 #
 #   lab.sh redis   solo Redis (lo que necesitan las pruebas de Rust)
 #   lab.sh start   Redis + servicios en Go + nexe-api delante (13037)
+#   lab.sh start go   igual, pero los avisos los crea Go: solo para grabar el contrato
 #   lab.sh stop
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -57,15 +58,21 @@ start() {
   export NEXE_TWITCH_EVENTSUB_SECRET=laboratorio
   unset NEXE_SENTRY_DSN RESEND_API_KEY
   # Se compilan desde el código: los de producción pueden ser más viejos.
-  local s
-  for s in guilds messaging presence voice notifications gateway; do
+  # Los avisos los crea un solo proceso; si no, llegarían dos veces.
+  local s services="guilds messaging presence voice gateway"
+  if [ "${1:-}" = go ]; then
+    services="notifications $services"; export NEXE_NOTIFICATIONS_WORKER=false
+  else
+    export NEXE_NOTIFICATIONS_URL=http://127.0.0.1:13037 NEXE_NOTIFICATIONS_WORKER=true
+  fi
+  for s in $services; do
     (cd "$ROOT/services/$s" && PATH="$PATH:/snap/bin" go build -o "$RUN/bin/$s" ./cmd/main.go)
   done
-  for s in guilds messaging presence voice notifications gateway; do
+  for s in $services; do
     # Desde una carpeta vacía: así no intentan aplicar sus migraciones.
     mkdir -p "$RUN/$s"; launch "$s" "$RUN/$s" "$RUN/bin/$s"
   done
-  for s in 18082 18083 18084 18085 18086 18090; do wait_http "http://127.0.0.1:$s/health"; done
+  for s in 18082 18083 18084 18085 18090; do wait_http "http://127.0.0.1:$s/health"; done
   launch nexe-api "$RUN" "${NEXE_API_BIN:-$ROOT/target/debug/nexe-api}"
   wait_http http://127.0.0.1:13037/health
   echo "laboratorio listo: Go en 18090, nexe-api en 13037"
@@ -73,7 +80,7 @@ start() {
 
 case "${1:-}" in
   redis) start_redis ;;
-  start) stop; start ;;
+  start) stop; start "${2:-}" ;;
   stop) stop ;;
-  *) echo "uso: lab.sh redis|start|stop"; exit 1 ;;
+  *) echo "uso: lab.sh redis|start [go]|stop"; exit 1 ;;
 esac

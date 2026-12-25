@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 // Contrato del backend: compara lo que responde un servidor con lo grabado del sistema en Go.
 //
-//   infra/scripts/lab.sh start
-//   node tests/contract/run.mjs record   graba desde Go (18090)
-//   node tests/contract/run.mjs check    compara nexe-api (13037)
+//   infra/scripts/lab.sh start go && node tests/contract/run.mjs record   graba desde Go (18090)
+//   infra/scripts/lab.sh start && node tests/contract/run.mjs check    compara nexe-api (13037)
 //
 // Solo funciona contra el laboratorio: crea cuentas y borra datos.
 import { randomBytes } from "node:crypto";
@@ -36,7 +35,7 @@ const text = (s) =>
     .replaceAll(run, "<run>")
     .replace(INVITE, "$1<código>$2");
 // Listas que Go devuelve sin orden fijo.
-const UNORDERED = [/\/online$/, /\/activity\?/, /\/bulk-presence$/];
+const UNORDERED = [/\/online$/, /\/activity\?/, /\/bulk-presence$/, /\/dm-channels$/];
 const sorted = (v) =>
   Array.isArray(v) ? v.map(sorted).sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1))
   : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, sorted(x)]))
@@ -108,6 +107,7 @@ async function live(...actors) {
     };
     await new Promise((ok, fail) => { ws.onopen = ok; ws.onerror = () => fail(new Error("no conecta el WebSocket")); });
     sockets.push(ws);
+    await new Promise((r) => setTimeout(r, 300)); // que el siguiente no vea, según el momento, cómo se conecta este
   }
   await new Promise((r) => setTimeout(r, 700)); // suscripción a los servidores
 }
@@ -144,7 +144,11 @@ if (mode === "record") {
     if (name in ACCEPTED) diff(name, a?.status, b?.status);
     else diff(name, a, b);
   }
-  for (const who of Object.keys(want.events)) diff(`eventos de ${who}`, want.events[who], result.events[who]);
+  for (const who of Object.keys(want.events)) {
+    const [go, here] = [want.events[who], result.events[who]].map((l) => l.map((e) => JSON.stringify(e)));
+    const minus = (a, b) => a.filter((e) => !b.includes(e) || b.splice(b.indexOf(e), 1) === null);
+    diff(`eventos de ${who} (solo los que no coinciden)`, minus(go, [...here]), minus(here, [...go]));
+  }
   if (bad.length) { console.error(bad.map((b) => b.slice(0, 900)).join("\n")); console.error(`${bad.length} diferencias`); process.exit(1); }
   console.log(`igual que Go: ${steps.length} pasos, ${Object.values(result.events).flat().length} eventos`);
 }

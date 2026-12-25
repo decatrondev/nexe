@@ -1,5 +1,5 @@
 use anyhow::Context;
-use nexe_api::{config::Config, router, App};
+use nexe_api::{config::Config, notifications::worker::Worker, router, App};
 use nexe_http::{metrics, proxy::Legacy, Guard};
 use redis::aio::{ConnectionManager, ConnectionManagerConfig};
 use sqlx::postgres::PgPoolOptions;
@@ -27,8 +27,10 @@ async fn main() -> anyhow::Result<()> {
         .connect(&config.db_url)
         .await
         .context("could not connect to PostgreSQL")?;
+    let redis_client =
+        redis::Client::open(config.redis_url.as_str()).context("NEXE_REDIS_URL is not valid")?;
     let redis = ConnectionManager::new_with_config(
-        redis::Client::open(config.redis_url.as_str()).context("NEXE_REDIS_URL is not valid")?,
+        redis_client.clone(),
         ConnectionManagerConfig::new()
             .set_connection_timeout(Some(Duration::from_secs(3)))
             .set_response_timeout(Some(Duration::from_secs(2))),
@@ -37,6 +39,15 @@ async fn main() -> anyhow::Result<()> {
     .context("could not connect to Redis")?;
 
     let recorder = metrics::install()?;
+    let push = config.push.map(Arc::new);
+    if config.notifications_worker {
+        let worker = Worker {
+            db: db.clone(),
+            redis: redis.clone(),
+            push: push.clone(),
+        };
+        tokio::spawn(worker.run(redis_client));
+    }
     let app = App {
         db: db.clone(),
         guard: Arc::new(Guard {
@@ -44,6 +55,8 @@ async fn main() -> anyhow::Result<()> {
             redis,
         }),
         legacy: Legacy::new(config.legacy_url),
+        push,
+        mail: config.mail.map(Arc::new),
     };
     let service = router(
         app,

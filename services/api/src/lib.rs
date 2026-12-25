@@ -3,6 +3,7 @@
 
 pub mod config;
 mod health;
+pub mod notifications;
 mod presence;
 
 use axum::{
@@ -25,6 +26,9 @@ pub struct App {
     pub db: sqlx::PgPool,
     pub guard: Arc<Guard>,
     pub legacy: Legacy,
+    /// `None` when they are not configured.
+    pub push: Option<Arc<notifications::push::Push>>,
+    pub mail: Option<Arc<notifications::digest::Mail>>,
 }
 
 pub fn router(app: App, frontend_origin: HeaderValue, render_metrics: MetricsText) -> Router {
@@ -36,7 +40,7 @@ pub fn router(app: App, frontend_origin: HeaderValue, render_metrics: MetricsTex
             Access::Internal,
             get(move || async move { render_metrics() }),
         );
-    presence::routes(routes)
+    notifications::routes(presence::routes(routes))
         .into_router()
         .fallback(to_legacy)
         .method_not_allowed_fallback(to_legacy)

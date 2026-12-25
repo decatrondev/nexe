@@ -32,7 +32,7 @@ func (r *CategoryRepository) Create(ctx context.Context, cat *model.Category) er
 func (r *CategoryRepository) ListByGuild(ctx context.Context, guildID string) ([]model.Category, error) {
 	rows, err := r.db.QueryContext(ctx,
 		`SELECT id, guild_id, name, position, created_at
-		 FROM categories WHERE guild_id = $1 ORDER BY position`, guildID,
+		 FROM categories WHERE guild_id = $1 ORDER BY position, created_at`, guildID,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("category list by guild: %w", err)

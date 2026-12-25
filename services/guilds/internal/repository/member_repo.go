@@ -191,7 +191,7 @@ func (r *MemberRepository) GetMemberRoles(ctx context.Context, memberID string) 
 		 FROM roles r
 		 JOIN member_roles mr ON mr.role_id = r.id
 		 WHERE mr.member_id = $1
-		 ORDER BY r.position`, memberID,
+		 ORDER BY r.position, r.created_at`, memberID,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("member get roles: %w", err)

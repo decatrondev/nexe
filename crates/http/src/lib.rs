@@ -6,6 +6,7 @@ pub mod client;
 pub mod error;
 pub mod extract;
 pub mod metrics;
+pub mod outbound;
 pub mod proxy;
 pub mod rate_limit;
 

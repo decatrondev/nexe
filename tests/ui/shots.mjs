@@ -73,6 +73,15 @@ for (const [name, state] of cast) {
   if (name === "ana") await call(p, "POST", `/channels/${text.id}/messages`, { content: "¡Hola a todos! ¿Listos para el directo de hoy? Este mensaje es largo a propósito, para ver cómo se reparte el texto en varias líneas cuando la ventana es estrecha y si algo se sale de su sitio." });
 }
 
+// Un aviso de cada tipo: mención, rol, @everyone y, en un canal con «Todos los mensajes», uno cualquiera.
+const talker = await person("karla");
+await call(talker, "POST", `/invites/${invite.code}/use`);
+await call(me, "PUT", `/guilds/${guild.id}/members/${me.id}/roles/${role.id}`);
+const quietChannel = (await call(me, "GET", `/guilds/${guild.id}/channels`)).find((c) => c.name.startsWith("un-canal"));
+await call(me, "PUT", `/notifications/preferences/${guild.id}`, { level: "all", channelId: quietChannel.id });
+for (const [where, content] of [[text, `<@${me.id}> ¿le avisas a <@${friends.beto}>? 🎉 ${"Un mensaje largo para ver cómo se corta. ".repeat(4)}`], [text, `<@&${role.id}> revisen el chat`], [text, "@everyone empezamos ya"], [quietChannel, "Un mensaje sin mencionar a nadie"]])
+  await call(talker, "POST", `/channels/${where.id}/messages`, { content });
+
 const dm = await call(me, "POST", "/dm-channels", { targetId: friends.ana });
 await call(me, "POST", `/dm-channels/${dm.id}/messages`, { content: "¿Vienes al directo?" });
 const mine = await call(me, "POST", `/channels/${text.id}/messages`, { content: "**Empezamos** a las 20:00 en https://example.com :LUL:" });
@@ -198,8 +207,29 @@ async function scenes(size, lang, tag) {
   await title("Pinned Messages").click({ timeout: 500 }).catch(() => {});
   await step("buscar", async () => { await title("Search").click(); await page.keyboard.type("directo"); await page.keyboard.press("Enter"); await page.waitForTimeout(700); });
   await esc(); await title("Search").click({ timeout: 500 }).catch(() => {});
-  await step("notificaciones", () => title("Notifications").click());
+  await step("notificaciones", async () => {
+    await title("Notifications").click();
+    await page.waitForTimeout(600);
+    const text = await page.locator(".z-modal").last().innerText();
+    if (/<@|[0-9a-f]{8}-/.test(text)) problems.add(`${tag}: la campana muestra ids en vez de nombres`);
+    if (!text.includes("Un mensaje sin mencionar a nadie")) problems.add(`${tag}: «Todos los mensajes» no avisa`);
+  });
   await esc();
+  if (/<@&/.test(await page.locator("body").innerText())) problems.add(`${tag}: el chat muestra el id del rol`);
+  // El nivel se guarda y se lee por canal.
+  await step("canal-avisos", async () => {
+    const channel = page.getByText("un-canal-con-un-nombre-bastante-largo").first();
+    const menu = async () => { await channel.click({ button: "right" }); await page.waitForTimeout(400); };
+    const active = (k) => button(k).locator("svg").count();
+    await menu();
+    if (!(await active("All Messages"))) problems.add(`${tag}: el menú no muestra el nivel del canal`);
+    await page.getByText(t("Mute Channel"), { exact: true }).click(); await page.waitForTimeout(300);
+    await menu();
+    if (!(await active("Nothing")) || !(await page.getByText(t("Unmute Channel"), { exact: true }).count())) problems.add(`${tag}: silenciar el canal no se guarda`);
+    await button("All Messages").click(); await page.waitForTimeout(300);
+    await menu();
+  });
+  await page.mouse.click(size[0] / 2, 5);
   await step("invitar", async () => { await title("Invite people").click(); await page.waitForTimeout(300); });
   await esc(); await button("Close").click({ timeout: 500 }).catch(() => {});
   await step("crear-canal", () => title("Create channel").click());
@@ -266,7 +296,7 @@ async function scenes(size, lang, tag) {
       let played = 0; const real = HTMLMediaElement.prototype.play;
       HTMLMediaElement.prototype.play = () => (played++, Promise.resolve());
       localStorage.setItem("nexe:notif:sound", "true");
-      const ring = (type) => { const n = played; dispatchEvent(new CustomEvent("nexe:notification", { detail: { id: crypto.randomUUID(), type, content: "x", read: false } })); return played - n; };
+      const ring = (type) => { const n = played; dispatchEvent(new CustomEvent("nexe:notification", { detail: { id: crypto.randomUUID(), type, content: "x", read: false, createdAt: new Date().toISOString() } })); return played - n; };
       const on = [ring("mention"), ring("reply")];
       localStorage.setItem("nexe:notif:mentions", "false"); localStorage.setItem("nexe:notif:replies", "false");
       const off = [ring("mention"), ring("everyone"), ring("reply"), ring("moderation")];

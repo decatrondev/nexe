@@ -1,7 +1,14 @@
 import { useEffect, useState } from "react";
 import { api, type AppNotification } from "../lib/api";
-import { useGuildStore } from "../stores/guild";
+import { loadUsernames, useGuildStore } from "../stores/guild";
+import { mentionedUsers, readableMentions, timeAgo } from "../lib/utils";
 import { tr } from "../i18n";
+
+/** Author and people mentioned, to show names instead of ids. */
+const peopleIn = (list: AppNotification[]) =>
+  list.flatMap((n) => [n.authorId ?? "", ...mentionedUsers(n.content)]);
+
+const TYPE_ICON: Record<string, string> = { mention: "@", role_mention: "@&", everyone: "@all", reply: "↩" };
 
 export default function NotificationBell() {
   const [unreadCount, setUnreadCount] = useState(0);
@@ -10,6 +17,7 @@ export default function NotificationBell() {
   const [loading, setLoading] = useState(false);
   const usernames = useGuildStore((s) => s.usernames);
   const guilds = useGuildStore((s) => s.guilds);
+  const roles = useGuildStore((s) => s.roles);
   const setActiveGuild = useGuildStore((s) => s.setActiveGuild);
   const setActiveChannel = useGuildStore((s) => s.setActiveChannel);
 
@@ -36,16 +44,7 @@ export default function NotificationBell() {
       setUnreadCount((c) => c + 1);
       setNotifications((prev) => [notif, ...prev].slice(0, 50));
 
-      // Resolve username if unknown
-      if (notif.authorId && !usernames[notif.authorId]) {
-        api.getProfile(notif.authorId).then((p) => {
-          if (p) {
-            useGuildStore.setState((s) => ({
-              usernames: { ...s.usernames, [notif.authorId!]: p.displayName || p.username || tr("User") },
-            }));
-          }
-        }).catch(() => {});
-      }
+      loadUsernames(peopleIn([notif]));
 
       const quiet =
         (notif.type === "reply" && localStorage.getItem("nexe:notif:replies") === "false") ||
@@ -63,14 +62,14 @@ export default function NotificationBell() {
         const authorName = usernames[notif.authorId || ""] || tr("Someone");
         const guildName = guilds.find((g) => g.id === notif.guildId)?.name || tr("Server");
         new Notification(tr("{name} in {guild}", { name: authorName, guild: guildName }), {
-          body: notif.content,
+          body: readableMentions(notif.content, usernames, roles[notif.guildId]),
           tag: notif.id,
         });
       }
     };
     window.addEventListener("nexe:notification" as any, handler as any);
     return () => window.removeEventListener("nexe:notification" as any, handler as any);
-  }, [usernames, guilds]);
+  }, [usernames, guilds, roles]);
 
   // Request notification permission on mount
   useEffect(() => {
@@ -95,20 +94,7 @@ export default function NotificationBell() {
       try {
         const notifs = await api.getNotifications();
         setNotifications(notifs || []);
-        // Resolve unknown usernames
-        const unknown = (notifs || [])
-          .map((n) => n.authorId)
-          .filter((id): id is string => !!id && !usernames[id]);
-        const unique = [...new Set(unknown)];
-        for (const id of unique.slice(0, 20)) {
-          api.getProfile(id).then((p) => {
-            if (p) {
-              useGuildStore.setState((s) => ({
-                usernames: { ...s.usernames, [id]: p.displayName || p.username || tr("User") },
-              }));
-            }
-          }).catch(() => {});
-        }
+        loadUsernames(peopleIn(notifs || []));
       } catch { /* ignore */ }
       setLoading(false);
     }
@@ -137,26 +123,6 @@ export default function NotificationBell() {
       await setActiveChannel(notif.channelId);
     }
     setOpen(false);
-  }
-
-  function typeIcon(type: string) {
-    switch (type) {
-      case "mention": return "@";
-      case "role_mention": return "@&";
-      case "everyone": return "@all";
-      case "reply": return "↩";
-      default: return "•";
-    }
-  }
-
-  function timeAgo(iso: string): string {
-    const ms = Date.now() - new Date(iso).getTime();
-    const mins = Math.floor(ms / 60000);
-    if (mins < 1) return "now";
-    if (mins < 60) return `${mins}m`;
-    const hrs = Math.floor(mins / 60);
-    if (hrs < 24) return `${hrs}h`;
-    return `${Math.floor(hrs / 24)}d`;
   }
 
   return (
@@ -245,13 +211,9 @@ export default function NotificationBell() {
                   >
                     {/* Type icon */}
                     <div className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
-                      notif.type === "mention" ? "bg-nexe-500/15 text-nexe-400" :
-                      notif.type === "everyone" ? "bg-yellow-500/15 text-yellow-400" :
-                      notif.type === "reply" ? "bg-blue-500/15 text-blue-400" :
-                      notif.type === "role_mention" ? "bg-purple-500/15 text-purple-400" :
-                      "bg-dark-700 text-slate-400"
+                      TYPE_ICON[notif.type] ? "bg-nexe-500/15 text-nexe-400" : "bg-dark-700 text-slate-400"
                     }`}>
-                      <span className="text-xs font-bold">{typeIcon(notif.type)}</span>
+                      <span className={`font-bold ${notif.type === "everyone" ? "text-[0.5625rem]" : "text-xs"}`}>{TYPE_ICON[notif.type] ?? "•"}</span>
                     </div>
 
                     <div className="min-w-0 flex-1">
@@ -266,7 +228,7 @@ export default function NotificationBell() {
                           <div className="ml-auto h-2 w-2 shrink-0 rounded-full bg-nexe-500" />
                         )}
                       </div>
-                      <p className="mt-0.5 text-sm leading-snug text-slate-400 line-clamp-2">{notif.content}</p>
+                      <p className="mt-0.5 text-sm leading-snug text-slate-400 line-clamp-2">{readableMentions(notif.content, usernames, roles[notif.guildId])}</p>
                       <p className="mt-1 text-[0.6875rem] text-slate-500">
                         {guilds.find((g) => g.id === notif.guildId)?.name || tr("Server")}
                       </p>

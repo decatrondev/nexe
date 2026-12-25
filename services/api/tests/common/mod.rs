@@ -8,7 +8,10 @@ use axum::{
 };
 use http_body_util::BodyExt;
 use jsonwebtoken::{encode, EncodingKey, Header};
-use nexe_api::{router, App};
+use nexe_api::{
+    notifications::{digest::Mail, push::Push},
+    router, App,
+};
 use nexe_auth::TokenVerifier;
 use nexe_http::{proxy::Legacy, Guard};
 use serde_json::{json, Value};
@@ -31,12 +34,18 @@ pub async fn guard() -> Arc<Guard> {
 }
 
 pub async fn api(legacy: &str) -> Router {
+    api_with(legacy, None, None).await
+}
+
+pub async fn api_with(legacy: &str, push: Option<Arc<Push>>, mail: Option<Arc<Mail>>) -> Router {
     let app = App {
         db: sqlx::PgPool::connect(&var("NEXE_TEST_DB_URL"))
             .await
             .unwrap(),
         guard: guard().await,
         legacy: Legacy::new(legacy.parse().unwrap()),
+        push,
+        mail,
     };
     router(
         app,

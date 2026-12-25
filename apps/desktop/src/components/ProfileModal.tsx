@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api, type UserProfile, type UserBadge, type StreamStatus } from "../lib/api";
 import { useGuildStore } from "../stores/guild";
 import { useAuthStore } from "../stores/auth";
-import { statusLabels, userColor } from "../lib/utils";
+import { statusLabels, timeAgo, userColor } from "../lib/utils";
 import { Tooltip } from "@nexe/ui";
 import PresenceDot from "./PresenceDot";
 import { locale, tr } from "../i18n";
@@ -14,18 +14,6 @@ function formatDate(iso: string): string {
   catch { return ""; }
 }
 
-
-function timeAgo(iso: string): string {
-  const ms = Date.now() - new Date(iso).getTime();
-  const mins = Math.floor(ms / 60000);
-  if (mins < 1) return "now";
-  if (mins < 60) return `${mins}m`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h`;
-  const days = Math.floor(hrs / 24);
-  if (days < 30) return `${days}d`;
-  return `${Math.floor(days / 30)}mo`;
-}
 
 function formatUptime(startedAt: string): string {
   const ms = Date.now() - new Date(startedAt).getTime();

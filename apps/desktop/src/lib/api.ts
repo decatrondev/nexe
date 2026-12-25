@@ -1013,8 +1013,10 @@ export const api = {
     return request<void>("DELETE", `/notifications/${id}`);
   },
 
-  getNotificationPreference(guildId: string) {
-    return request<NotificationPreference>("GET", `/notifications/preferences/${guildId}`);
+  /** With a channel, the level that applies there. */
+  getNotificationPreference(guildId: string, channelId?: string) {
+    const place = channelId ? `?channelId=${channelId}` : "";
+    return request<NotificationPreference>("GET", `/notifications/preferences/${guildId}${place}`);
   },
 
   setNotificationPreference(guildId: string, level: string, channelId?: string) {

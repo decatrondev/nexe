@@ -157,7 +157,13 @@ export default async function scenario({ ana, beto, caro, visitor, v, live }) {
   await beto.get("/notifications/unread-count");
   await beto.get(`/notifications/preferences/${v.guild}`);
   await beto.put(`/notifications/preferences/${v.guild}`, { level: "mentions" });
-  await beto.put(`/notifications/preferences/${v.guild}`, { level: "cualquiera" });
+  // Un nivel inválido no se compara: Go lo cambiaba por «mentions» sin avisar y Rust lo rechaza.
+  await ana.post(`/channels/${v.channel}/messages`, { content: `<@${beto.id}> mira esto @everyone` });
+  await new Promise((r) => setTimeout(r, 500)); // el aviso se crea aparte
+  const [notice] = await beto.get("/notifications?unread=true");
+  await beto.post(`/notifications/${notice.id}/read`);
+  await beto.get("/notifications");
+  await beto.del(`/notifications/${notice.id}`);
   await beto.post("/notifications/read-all");
   await beto.get("/notifications?unread=true");
 

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from "react";
 import { useGuildStore } from "../stores/guild";
 import { useAuthStore } from "../stores/auth";
 import { useVoiceStore } from "../stores/voice";
@@ -15,7 +15,8 @@ import InviteModal from "./InviteModal";
 import UserBar from "./UserBar";
 import VoicePanel from "./VoicePanel";
 import NotificationBell from "./NotificationBell";
-import { tr } from "../i18n";
+import { toast } from "@nexe/ui";
+import { errorText, tr } from "../i18n";
 
 const EMPTY_CHANNELS: Channel[] = [];
 const EMPTY_CATEGORIES: Category[] = [];
@@ -408,6 +409,14 @@ function ContextMenu({ x, y, items, onClose }: {
     return () => { clearTimeout(t); document.removeEventListener("mousedown", handler); };
   }, [onClose]);
 
+  // Keep it inside the window.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.left = `${Math.max(8, Math.min(x, window.innerWidth - el.offsetWidth - 8))}px`;
+    el.style.top = `${Math.max(8, Math.min(y, window.innerHeight - el.offsetHeight - 8))}px`;
+  });
+
   return (
     <div
       ref={ref}
@@ -647,6 +656,12 @@ export default function ChannelList() {
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; category: Category } | null>(null);
   const [channelCtx, setChannelCtx] = useState<{ x: number; y: number; channel: Channel } | null>(null);
   const [channelNotifLevel, setChannelNotifLevel] = useState<string | null>(null);
+
+  function setChannelLevel(level: "all" | "mentions" | "nothing") {
+    if (!activeGuildId || !channelCtx) return;
+    api.setNotificationPreference(activeGuildId, level, channelCtx.channel.id)
+      .catch((err) => toast.error(errorText(err, tr("The channel notifications could not be changed. Try again."))));
+  }
 
   const allRoles = useGuildStore((s) => s.roles);
   const memberRolesMap = useGuildStore((s) => s.memberRoles);
@@ -898,7 +913,7 @@ export default function ChannelList() {
           setChannelNotifLevel(null);
           // Fetch current preference
           if (activeGuildId) {
-            api.getNotificationPreference(activeGuildId).then((pref) => {
+            api.getNotificationPreference(activeGuildId, channel.id).then((pref) => {
               setChannelNotifLevel(pref?.level || "mentions");
             }).catch(() => {});
           }
@@ -1093,39 +1108,14 @@ export default function ChannelList() {
           onClose={() => setChannelCtx(null)}
           items={[
             {
-              label: tr("Mute Channel"),
-              icon: channelNotifLevel === "nothing" ? "🔇" : "🔔",
-              onClick: () => {
-                const newLevel = channelNotifLevel === "nothing" ? "mentions" : "nothing";
-                api.setNotificationPreference(activeGuildId, newLevel, channelCtx.channel.id).catch(() => {});
-                setChannelCtx(null);
-              },
+              label: channelNotifLevel === "nothing" ? tr("Unmute Channel") : tr("Mute Channel"),
+              icon: channelNotifLevel === "nothing" ? "🔔" : "🔇",
+              onClick: () => setChannelLevel(channelNotifLevel === "nothing" ? "mentions" : "nothing"),
             },
             { divider: true },
-            {
-              label: tr("All Messages"),
-              active: channelNotifLevel === "all",
-              onClick: () => {
-                api.setNotificationPreference(activeGuildId, "all", channelCtx.channel.id).catch(() => {});
-                setChannelCtx(null);
-              },
-            },
-            {
-              label: tr("Only @mentions"),
-              active: channelNotifLevel === "mentions",
-              onClick: () => {
-                api.setNotificationPreference(activeGuildId, "mentions", channelCtx.channel.id).catch(() => {});
-                setChannelCtx(null);
-              },
-            },
-            {
-              label: tr("Nothing"),
-              active: channelNotifLevel === "nothing",
-              onClick: () => {
-                api.setNotificationPreference(activeGuildId, "nothing", channelCtx.channel.id).catch(() => {});
-                setChannelCtx(null);
-              },
-            },
+            { label: tr("All Messages"), active: channelNotifLevel === "all", onClick: () => setChannelLevel("all") },
+            { label: tr("Only @mentions"), active: channelNotifLevel === "mentions", onClick: () => setChannelLevel("mentions") },
+            { label: tr("Nothing"), active: channelNotifLevel === "nothing", onClick: () => setChannelLevel("nothing") },
           ]}
         />
       )}

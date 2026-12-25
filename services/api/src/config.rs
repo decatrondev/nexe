@@ -1,8 +1,13 @@
 //! Environment configuration. Everything is checked at startup and all the
 //! problems are reported together, naming the variable but never its value.
 
+use crate::notifications::{
+    digest::{Mail, RESEND},
+    push::Push,
+};
 use axum::http::{HeaderValue, Uri};
 use nexe_auth::TokenVerifier;
+use nexe_http::outbound::Outbound;
 use std::net::SocketAddr;
 
 pub struct Config {
@@ -14,6 +19,10 @@ pub struct Config {
     /// Go gateway that answers whatever is not migrated yet.
     pub legacy_url: Uri,
     pub frontend_origin: HeaderValue,
+    /// Whether this process creates the notifications.
+    pub notifications_worker: bool,
+    pub push: Option<Push>,
+    pub mail: Option<Mail>,
 }
 
 impl Config {
@@ -22,6 +31,7 @@ impl Config {
     }
 
     pub fn read(get: impl Fn(&str) -> Option<String>) -> anyhow::Result<Self> {
+        let http = Outbound::new()?;
         let mut r = Reader {
             get,
             problems: Vec::new(),
@@ -68,6 +78,40 @@ impl Config {
                     .ok_or("must be a web address")
             });
 
+        let notifications_worker = r.optional("NEXE_NOTIFICATIONS_WORKER", "true", |v| {
+            v.parse().map_err(|_| "must be true or false")
+        });
+        let contact = r.optional("NEXE_VAPID_EMAIL", "mailto:nexe@decatron.net", |v| {
+            v.starts_with("mailto:")
+                .then(|| v.to_owned())
+                .ok_or("must start with mailto:")
+        });
+        let push = r.maybe("NEXE_VAPID_PRIVATE_KEY", |v| {
+            Push::new(v, contact.as_deref().unwrap_or(""), http.clone())
+                .map_err(|_| "must be a VAPID private key in base64url")
+        });
+        let mail_from = r.optional("NEXE_EMAIL_FROM", "Nexe <nexe@decatron.net>", |v| {
+            v.contains('@')
+                .then(|| v.to_owned())
+                .ok_or("must have an email address")
+        });
+        let mail_key = r.maybe("RESEND_API_KEY", |v| Ok(v.to_owned()));
+        let app_url = frontend_origin
+            .as_ref()
+            .and_then(|v: &HeaderValue| v.to_str().ok())
+            .unwrap_or("")
+            .to_owned();
+        let mail = mail_key.zip(mail_from).map(|(api_key, from)| Mail {
+            api_key,
+            from,
+            app_url,
+            endpoint: RESEND.into(),
+            http,
+        });
+
+        if !r.problems.is_empty() {
+            anyhow::bail!("invalid configuration:\n  {}", r.problems.join("\n  "));
+        }
         match (
             bind,
             db_url,
@@ -76,6 +120,7 @@ impl Config {
             tokens,
             legacy_url,
             frontend_origin,
+            notifications_worker,
         ) {
             (
                 Some(bind),
@@ -85,6 +130,7 @@ impl Config {
                 Some(tokens),
                 Some(legacy_url),
                 Some(frontend_origin),
+                Some(notifications_worker),
             ) => Ok(Self {
                 bind,
                 db_url,
@@ -93,8 +139,11 @@ impl Config {
                 tokens,
                 legacy_url,
                 frontend_origin,
+                notifications_worker,
+                push,
+                mail,
             }),
-            _ => anyhow::bail!("invalid configuration:\n  {}", r.problems.join("\n  ")),
+            _ => anyhow::bail!("invalid configuration"),
         }
     }
 }
@@ -127,6 +176,16 @@ impl<G: Fn(&str) -> Option<String>> Reader<G> {
     ) -> Option<T> {
         let v = (self.get)(key).filter(|v| !v.trim().is_empty());
         self.parse(key, v.as_deref().unwrap_or(default).trim(), parse)
+    }
+
+    /// `None` when it is not set: that feature is off.
+    fn maybe<T>(
+        &mut self,
+        key: &str,
+        parse: impl Fn(&str) -> Result<T, &'static str>,
+    ) -> Option<T> {
+        let v = (self.get)(key).filter(|v| !v.trim().is_empty())?;
+        self.parse(key, v.trim(), parse)
     }
 
     fn parse<T>(
@@ -164,6 +223,7 @@ mod tests {
         let c = read(&OK).unwrap();
         assert_eq!(c.bind.to_string(), "127.0.0.1:3037");
         assert_eq!(c.db_max_connections, 10);
+        assert!(c.notifications_worker && c.push.is_none() && c.mail.is_none());
     }
 
     #[test]
@@ -172,6 +232,8 @@ mod tests {
             ("NEXE_JWT_SECRET", "tiny-secret"),
             ("NEXE_API_BIND", "0.0.0.0:3037"),
             ("NEXE_LEGACY_URL", "127.0.0.1"),
+            ("NEXE_VAPID_PRIVATE_KEY", "tiny-secret"),
+            ("NEXE_NOTIFICATIONS_WORKER", "si"),
         ])
         .err()
         .unwrap()
@@ -182,6 +244,8 @@ mod tests {
             "NEXE_JWT_SECRET",
             "NEXE_API_BIND",
             "NEXE_LEGACY_URL",
+            "NEXE_VAPID_PRIVATE_KEY",
+            "NEXE_NOTIFICATIONS_WORKER",
         ] {
             assert!(e.contains(key), "{key} not in {e}");
         }

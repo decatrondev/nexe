@@ -1946,12 +1946,68 @@
    }
   },
   {
-   "step": "beto PUT /notifications/preferences/<id 4>",
+   "step": "ana POST /channels/<id 6>/messages",
+   "status": 201,
+   "body": {
+    "authorId": "<ana>",
+    "channelId": "<id 6>",
+    "content": "<@<beto>> mira esto @everyone",
+    "createdAt": "<fecha>",
+    "deleted": false,
+    "id": "<id 26>",
+    "mentionEveryone": false,
+    "pinned": false,
+    "type": "default"
+   }
+  },
+  {
+   "step": "beto GET /notifications?unread=true",
+   "status": 200,
+   "body": [
+    {
+     "authorId": "<ana>",
+     "channelId": "<id 6>",
+     "content": "<@<beto>> mira esto @everyone",
+     "createdAt": "<fecha>",
+     "guildId": "<id 4>",
+     "id": "<id>",
+     "messageId": "<id 26>",
+     "read": false,
+     "type": "mention",
+     "userId": "<beto>"
+    }
+   ]
+  },
+  {
+   "step": "beto POST /notifications/<id>/read",
    "status": 200,
    "body": {
-    "guildId": "<id 4>",
-    "level": "mentions",
-    "userId": "<beto>"
+    "status": "ok"
+   }
+  },
+  {
+   "step": "beto GET /notifications",
+   "status": 200,
+   "body": [
+    {
+     "authorId": "<ana>",
+     "channelId": "<id 6>",
+     "content": "<@<beto>> mira esto @everyone",
+     "createdAt": "<fecha>",
+     "guildId": "<id 4>",
+     "id": "<id>",
+     "messageId": "<id 26>",
+     "read": true,
+     "type": "mention",
+     "userId": "<beto>"
+    }
+   ]
+  },
+  {
+   "step": "beto DELETE /notifications/<id>",
+   "status": 200,
+   "body": {
+    "status": "ok"
    }
   },
   {
@@ -2160,6 +2216,20 @@
      "mentionEveryone": false,
      "pinned": false,
      "type": "system"
+    }
+   },
+   {
+    "t": "MESSAGE_CREATE",
+    "d": {
+     "authorId": "<ana>",
+     "channelId": "<id 6>",
+     "content": "<@<beto>> mira esto @everyone",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "id": "<id 26>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "type": "default"
     }
    },
    {
@@ -2486,6 +2556,20 @@
     "d": {
      "authorId": "<ana>",
      "channelId": "<id 6>",
+     "content": "<@<beto>> mira esto @everyone",
+     "createdAt": "<fecha>",
+     "deleted": false,
+     "id": "<id 26>",
+     "mentionEveryone": false,
+     "pinned": false,
+     "type": "default"
+    }
+   },
+   {
+    "t": "MESSAGE_CREATE",
+    "d": {
+     "authorId": "<ana>",
+     "channelId": "<id 6>",
      "content": "Hola mundo",
      "createdAt": "<fecha>",
      "deleted": false,
@@ -2573,6 +2657,21 @@
      "mentionEveryone": false,
      "pinned": false,
      "type": "default"
+    }
+   },
+   {
+    "t": "NOTIFICATION_CREATE",
+    "d": {
+     "authorId": "<ana>",
+     "channelId": "<id 6>",
+     "content": "<@<beto>> mira esto @everyone",
+     "createdAt": "<fecha>",
+     "guildId": "<id 4>",
+     "id": "<id>",
+     "messageId": "<id 26>",
+     "read": false,
+     "type": "mention",
+     "userId": "<beto>"
     }
    },
    {

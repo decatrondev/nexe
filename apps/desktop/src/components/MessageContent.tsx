@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { emoteLookup } from "./EmotePicker";
 import { api } from "../lib/api";
+import { useGuildStore } from "../stores/guild";
 import { tr } from "../i18n";
 import EmoteImg from "./EmoteImg";
 
@@ -165,6 +166,7 @@ function parseMarkdownAndEmotes(text: string, keyBase: number, usernames?: Recor
       { regex: /\*(.+?)\*/, type: "italic" },
       { regex: /~~(.+?)~~/, type: "strike" },
       { regex: /<@([a-f0-9-]+)>/, type: "mention" },
+      { regex: /<@&([a-f0-9-]+)>/, type: "role" },
     ];
 
     let earliest = { index: remaining.length, match: null as RegExpMatchArray | null, type: "" };
@@ -203,6 +205,12 @@ function parseMarkdownAndEmotes(text: string, keyBase: number, usernames?: Recor
       case "strike":
         parts.push(<s key={`${keyBase}-md-${key++}`} className="text-slate-500 line-through">{m[1]}</s>);
         break;
+      case "role": {
+        const { roles, activeGuildId } = useGuildStore.getState();
+        const name = roles[activeGuildId ?? ""]?.find((r) => r.id === m[1])?.name ?? tr("role");
+        parts.push(<span key={`${keyBase}-md-${key++}`} className="rounded bg-nexe-500/20 px-1 font-medium text-nexe-400">@{name}</span>);
+        break;
+      }
       case "mention": {
         const mentionName = usernames?.[m[1]] || m[1].slice(0, 8);
         const isSelfMention = currentUserId && m[1] === currentUserId;
