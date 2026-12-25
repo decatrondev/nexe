@@ -121,6 +121,9 @@ modules:
         path: ../../..
         skip:
           - .git
+          - .dev
+          - target
+          - tests
           - .turbo
           - docs
           - services

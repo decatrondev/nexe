@@ -51,6 +51,11 @@
     <category>Chat</category>
   </categories>
   <releases>
+    <release version="0.5.42" date="2026-12-24">
+      <description>
+        <p>Statuses are now reliable: a temporary status ends on time, members show up in servers with more than 100 people, and profile cards show the real status. The member list no longer overlaps.</p>
+      </description>
+    </release>
     <release version="0.5.41" date="2026-10-27">
       <description>
         <p>On Linux you can now share your screen in calls, with the quality your plan allows.</p>
