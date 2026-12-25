@@ -22,6 +22,7 @@ import { useVoiceStore } from "../stores/voice";
 import { useRelationshipStore } from "../stores/relationships";
 import { useDMStore } from "../stores/dm";
 import { nexeWS } from "../lib/websocket";
+import { API_URL } from "../lib/config";
 import { api, type Message, type VoiceState, type AppNotification, type Relationship, type DMChannel, type DMMessage } from "../lib/api";
 
 function hexToRgb(hex: string): string {
@@ -224,6 +225,20 @@ export default function HomePage() {
     let isIdle = false;
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     let resetIdle = () => {};
+
+    const syncOwnStatus = () => {
+      api.getMyPresence().then((p) => {
+        useGuildStore.getState().applyPresences([p]);
+        useAuthStore.setState((s) => ({
+          user: s.user ? { ...s.user, status: p.status as "online" | "idle" | "dnd" | "offline" | "invisible" } : null,
+        }));
+      }).catch(() => {});
+    };
+    // Friends too: without a server in common no event tells about them.
+    const refreshEveryone = () => {
+      const people = useRelationshipStore.getState().relationships.flatMap((r) => [r.userId, r.targetId]);
+      useGuildStore.getState().refreshPresence(people);
+    };
 
     if (token) {
       // Clear all stale handlers before registering (prevents duplicates on re-mount)
@@ -478,19 +493,19 @@ export default function HomePage() {
 
       nexeWS.on("PRESENCE_UPDATE", (data) => {
         const d = data as { userId: string; status: string };
+        const me = useAuthStore.getState().user;
+        // Events carry what others see ("offline" when invisible), so our own
+        // status is asked for instead of taken from here.
+        if (me && d.userId === me.id) {
+          syncOwnStatus();
+          return;
+        }
         const prevStatus = useGuildStore.getState().presenceMap[d.userId];
         useGuildStore.setState((s) => ({
           presenceMap: { ...s.presenceMap, [d.userId]: d.status },
         }));
-        // If it's our own presence, sync the auth store too
-        const me = useAuthStore.getState().user;
-        if (me && d.userId === me.id) {
-          useAuthStore.setState((s) => ({
-            user: s.user ? { ...s.user, status: d.status as "online" | "idle" | "dnd" | "offline" } : null,
-          }));
-        }
         // Friend online notification: notify when a friend goes from offline/undefined to online
-        if (d.status === "online" && (!prevStatus || prevStatus === "offline") && me && d.userId !== me.id) {
+        if (d.status === "online" && (!prevStatus || prevStatus === "offline") && me) {
           const rels = useRelationshipStore.getState().relationships;
           const isFriend = rels.some((r) => r.type === "friend" && (r.userId === d.userId || r.targetId === d.userId));
           if (isFriend) {
@@ -646,14 +661,13 @@ export default function HomePage() {
 
       // Presence heartbeat every 60s
       heartbeatInterval = setInterval(() => {
-        api.presenceHeartbeat().catch(() => {});
-        // Refresh member presence every 60s to keep member list accurate
-        useGuildStore.getState().refreshPresence().catch(() => {});
+        api.presenceHeartbeat().then(syncOwnStatus).catch(() => {});
+        refreshEveryone();
       }, 60000);
 
       // On WS reconnect — refresh presence so member list stays accurate
       nexeWS.on("__RECONNECT__", () => {
-        useGuildStore.getState().refreshPresence().catch(() => {});
+        refreshEveryone();
       });
 
       // Auto-idle after 5 minutes of inactivity
@@ -699,9 +713,7 @@ export default function HomePage() {
       const voiceState = useVoiceStore.getState();
       if (voiceState.activeCall) {
         // Use sendBeacon for reliability on page unload
-        const url = (window.location.protocol === "https:" || "__TAURI__" in window)
-          ? "https://nexeapi.decatron.net/voice/leave"
-          : "http://161.132.53.175:8090/voice/leave";
+        const url = `${API_URL}/voice/leave`;
         const token = localStorage.getItem("token");
         if (token) {
           navigator.sendBeacon(url, "");

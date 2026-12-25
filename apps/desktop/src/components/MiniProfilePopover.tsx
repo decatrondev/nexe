@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { api, type UserProfile, type UserBadge, type StreamStatus } from "../lib/api";
 import { useAuthStore } from "../stores/auth";
 import { useGuildStore } from "../stores/guild";
 import { hasPermission, computePermissions, Permissions } from "../lib/permissions";
 import { Skeleton } from "@nexe/ui";
 import { userColor, formatJoinDate as formatDate } from "../lib/utils";
+import PresenceDot from "./PresenceDot";
 
 // Extended profile type — backend may include twitch fields
 interface UserProfileWithTwitch extends UserProfile {
@@ -44,6 +45,7 @@ export default function MiniProfilePopover({ userId, x, y, streamStatus, onClose
   const [loading, setLoading] = useState(true);
   const cardRef = useRef<HTMLDivElement>(null);
   const color = userColor(userId);
+  const presence = useGuildStore((s) => s.presenceMap[userId]);
 
   const currentUser = useAuthStore((s) => s.user);
   const activeGuildId = useGuildStore((s) => s.activeGuildId);
@@ -209,7 +211,19 @@ export default function MiniProfilePopover({ userId, x, y, streamStatus, onClose
     }
   }
 
-  const W = 300, H = 340, M = 12;
+  // Se mide la tarjeta real: su alto depende del directo, los roles y los permisos.
+  const [height, setHeight] = useState(340);
+  useLayoutEffect(() => {
+    const card = cardRef.current;
+    if (!card) return;
+    const measure = () => setHeight(card.offsetHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, []);
+
+  const W = 300, H = height, M = 12;
   let left = x + 8, top = y - 40;
   if (typeof window !== "undefined") {
     if (left + W + M > window.innerWidth) left = x - W - 8;
@@ -226,8 +240,8 @@ export default function MiniProfilePopover({ userId, x, y, streamStatus, onClose
   return (
     <div
       ref={cardRef}
-      className="fixed z-modal overflow-hidden rounded-lg shadow-popover animate-scale-in"
-      style={{ left, top, width: W, backgroundColor: "#111827", border: "1px solid #1e293b" }}
+      className="fixed z-modal overflow-x-hidden overflow-y-auto rounded-lg shadow-popover animate-scale-in"
+      style={{ left, top, width: W, maxHeight: `calc(100vh - ${M * 2}px)`, backgroundColor: "#111827", border: "1px solid #1e293b" }}
     >
       {/* Banner */}
       {profile?.bannerUrl ? (
@@ -255,7 +269,7 @@ export default function MiniProfilePopover({ userId, x, y, streamStatus, onClose
             </div>
           )}
           {/* Online dot */}
-          <div className="absolute bottom-0 right-0 h-4 w-4 rounded-full border-[3px] bg-green-500" style={{ borderColor: "#111827" }} />
+          <PresenceDot status={presence} size="card" ring="#111827" />
         </div>
       </div>
 
@@ -335,7 +349,7 @@ export default function MiniProfilePopover({ userId, x, y, streamStatus, onClose
             {/* Stream Preview */}
             {streamStatus?.live && (
               <div className="mb-3">
-                <p className="mb-1.5 text-[11px] font-bold uppercase text-red-400">🔴 Live</p>
+                <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase text-red-400"><span className="h-2 w-2 rounded-full bg-red-500" />Live</p>
                 <a
                   href={`https://twitch.tv/${(profile as UserProfileWithTwitch)?.twitchLogin || ""}`}
                   target="_blank"
@@ -352,17 +366,17 @@ export default function MiniProfilePopover({ userId, x, y, streamStatus, onClose
                   <div className="bg-dark-800 px-2.5 py-2">
                     <p className="truncate text-[12px] font-medium text-slate-200">{streamStatus.title}</p>
                     <div className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-400">
-                      <span>{streamStatus.game}</span>
+                      <span className="min-w-0 truncate" title={streamStatus.game}>{streamStatus.game}</span>
                       {streamStatus.viewers !== undefined && (
                         <>
                           <span>·</span>
-                          <span>{streamStatus.viewers.toLocaleString()} viewers</span>
+                          <span className="shrink-0">{streamStatus.viewers.toLocaleString()} viewers</span>
                         </>
                       )}
                       {streamStatus.startedAt && (
                         <>
                           <span>·</span>
-                          <span>{formatUptime(streamStatus.startedAt)}</span>
+                          <span className="shrink-0">{formatUptime(streamStatus.startedAt)}</span>
                         </>
                       )}
                     </div>

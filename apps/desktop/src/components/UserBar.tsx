@@ -3,7 +3,8 @@ import { useAuthStore } from "../stores/auth";
 import { useGuildStore } from "../stores/guild";
 import { useVoiceStore } from "../stores/voice";
 import { api } from "../lib/api";
-import { statusColors } from "../lib/utils";
+import { statusColors, statusLabels, userColor } from "../lib/utils";
+import { toast } from "@nexe/ui";
 import UserSettingsModal from "./UserSettingsModal";
 
 const STATUS_OPTIONS = [
@@ -47,13 +48,13 @@ export default function UserBar() {
           {user.avatarUrl ? (
             <img src={user.avatarUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
           ) : (
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-nexe-600 text-xs font-bold text-white">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white" style={{ backgroundColor: userColor(user.id) }}>
               {(user.username || "U").charAt(0).toUpperCase()}
             </div>
           )}
           <button
             onClick={() => setShowStatusMenu((v) => !v)}
-            className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-dark-950 transition-transform hover:scale-125 ${statusColors[userStatus] || statusColors.online}`}
+            className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-dark-950 transition-transform hover:scale-125 ${statusColors[userStatus] || statusColors.online}`}
             title="Change status"
           />
           {showStatusMenu && (
@@ -71,7 +72,9 @@ export default function UserBar() {
                       presenceMap: { ...s.presenceMap, [user.id]: status },
                     }));
                   }
-                } catch { /* ignore */ }
+                } catch {
+                  toast.error("Your status could not be changed. Try again.");
+                }
               }}
               onClose={() => setShowStatusMenu(false)}
               anchorRef={statusMenuRef}
@@ -84,8 +87,8 @@ export default function UserBar() {
           <p className="truncate text-[13px] font-semibold text-slate-200">
             {user.displayName || user.username}
           </p>
-          <p className="truncate text-[11px] text-slate-500">
-            {userStatus === "dnd" ? "Do Not Disturb" : userStatus === "invisible" ? "Invisible" : userStatus.charAt(0).toUpperCase() + userStatus.slice(1)}
+          <p className="truncate text-[11px] text-slate-400">
+            {statusLabels[userStatus] ?? statusLabels.online}
           </p>
         </div>
 
@@ -175,7 +178,7 @@ function StatusMenu({
         <>
           <button
             onClick={() => setDurationFor(null)}
-            className="flex w-full items-center gap-2 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 hover:text-slate-300"
+            className="flex w-full items-center gap-2 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-400 hover:text-slate-200"
           >
             <svg viewBox="0 0 24 24" className="h-3 w-3 fill-current"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" /></svg>
             Clear after
@@ -193,7 +196,7 @@ function StatusMenu({
         </>
       ) : (
         <>
-          <p className="px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-slate-600">Set Status</p>
+          <p className="px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">Set Status</p>
           {STATUS_OPTIONS.map((opt) => (
             <button
               key={opt.value}

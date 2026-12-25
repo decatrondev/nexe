@@ -1,8 +1,4 @@
-const API_URL =
-  typeof window !== "undefined" &&
-  (window.location.protocol === "https:" || "__TAURI__" in window || "__TAURI_INTERNALS__" in window || window.location.hostname === "tauri.localhost")
-    ? "https://nexeapi.decatron.net"
-    : "http://161.132.53.175:8090";
+import { API_URL } from "./config";
 
 const REQUEST_TIMEOUT = 15_000; // 15 seconds
 
@@ -150,6 +146,17 @@ async function request<T>(
 }
 
 // ---- Auth types ----
+
+export interface UserPresence {
+  userId: string;
+  status: string;
+  streamingLive?: boolean;
+  streamTitle?: string;
+  streamGame?: string;
+  streamViewers?: number;
+  streamStartedAt?: string;
+  streamThumbnail?: string;
+}
 
 export interface RegisterResponse {
   userId: string;
@@ -664,17 +671,18 @@ export const api = {
     return request<void>("POST", "/users/@me/heartbeat");
   },
 
-  getBulkPresence(userIds: string[]) {
-    return request<{
-      userId: string;
-      status: string;
-      streamingLive?: boolean;
-      streamTitle?: string;
-      streamGame?: string;
-      streamViewers?: number;
-      streamStartedAt?: string;
-      streamThumbnail?: string;
-    }[]>("POST", "/users/bulk-presence", { userIds });
+  getMyPresence() {
+    return request<UserPresence>("GET", "/users/@me/presence");
+  },
+
+  /** The server accepts up to 100 people per request. */
+  async getBulkPresence(userIds: string[]) {
+    const ids = [...new Set(userIds)];
+    const pages: Promise<UserPresence[]>[] = [];
+    for (let i = 0; i < ids.length; i += 100) {
+      pages.push(request<UserPresence[]>("POST", "/users/bulk-presence", { userIds: ids.slice(i, i + 100) }));
+    }
+    return (await Promise.all(pages)).flat();
   },
 
   getThreadMessages(messageId: string, limit?: number, before?: string) {

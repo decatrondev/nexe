@@ -8,6 +8,7 @@ import {
   type GuildMember,
   type Message,
   type Role,
+  type UserPresence,
 } from "../lib/api";
 
 interface GuildState {
@@ -62,7 +63,8 @@ interface GuildState {
   deleteRole: (roleId: string, guildId: string) => Promise<void>;
   assignRole: (guildId: string, userId: string, roleId: string) => Promise<void>;
   removeRole: (guildId: string, userId: string, roleId: string) => Promise<void>;
-  refreshPresence: () => Promise<void>;
+  applyPresences: (presences: UserPresence[]) => void;
+  refreshPresence: (alsoUserIds?: string[]) => Promise<void>;
   reset: () => void;
 }
 
@@ -93,32 +95,30 @@ export const useGuildStore = create<GuildState>((set, get) => ({
   hasMoreMessages: {},
   error: null,
 
-  async refreshPresence() {
-    const guildId = get().activeGuildId;
-    if (!guildId) return;
-    const memberList = get().members[guildId];
-    if (!memberList || memberList.length === 0) return;
-
-    try {
-      const memberIds = memberList.map((m) => m.userId);
-      const presences = await api.getBulkPresence(memberIds);
-      if (!presences || get().activeGuildId !== guildId) return;
-
-      const map: Record<string, string> = {};
-      const streams: GuildState["streamStatusMap"] = {};
-      // Start fresh for this guild's members (don't carry stale data)
+  applyPresences(presences) {
+    set((s) => {
+      const presenceMap = { ...s.presenceMap };
+      const streamStatusMap = { ...s.streamStatusMap };
       for (const p of presences) {
-        map[p.userId] = p.status;
+        presenceMap[p.userId] = p.status;
         if (p.streamingLive) {
-          streams[p.userId] = { live: true, title: p.streamTitle, game: p.streamGame, viewers: p.streamViewers, startedAt: p.streamStartedAt, thumbnail: p.streamThumbnail };
+          streamStatusMap[p.userId] = { live: true, title: p.streamTitle, game: p.streamGame, viewers: p.streamViewers, startedAt: p.streamStartedAt, thumbnail: p.streamThumbnail };
+        } else {
+          delete streamStatusMap[p.userId];
         }
       }
-      // Merge with existing (preserve other guilds' presence)
-      set((s) => ({
-        presenceMap: { ...s.presenceMap, ...map },
-        streamStatusMap: { ...s.streamStatusMap, ...streams },
-      }));
-    } catch { /* ignore */ }
+      return { presenceMap, streamStatusMap };
+    });
+  },
+
+  async refreshPresence(alsoUserIds = []) {
+    const guildId = get().activeGuildId;
+    const memberIds = (guildId ? get().members[guildId] ?? [] : []).map((m) => m.userId);
+    const ids = [...memberIds, ...alsoUserIds];
+    if (ids.length === 0) return;
+    try {
+      get().applyPresences(await api.getBulkPresence(ids));
+    } catch { /* se reintenta en el siguiente ciclo */ }
   },
 
   reset() {
@@ -271,22 +271,7 @@ export const useGuildStore = create<GuildState>((set, get) => ({
       }
 
       // Load presence for members (non-blocking)
-      const memberIds = memberList.map((m) => m.userId);
-      if (memberIds.length > 0) {
-        api.getBulkPresence(memberIds).then((presences) => {
-          if (presences && get().activeGuildId === guildId) {
-            const map: Record<string, string> = { ...get().presenceMap };
-            const streams: GuildState["streamStatusMap"] = { ...get().streamStatusMap };
-            for (const p of presences) {
-              map[p.userId] = p.status;
-              if (p.streamingLive) {
-                streams[p.userId] = { live: true, title: p.streamTitle, game: p.streamGame, viewers: p.streamViewers, startedAt: p.streamStartedAt, thumbnail: p.streamThumbnail };
-              }
-            }
-            set({ presenceMap: map, streamStatusMap: streams });
-          }
-        }).catch(() => {});
-      }
+      get().refreshPresence();
 
       // Load voice states for this guild (non-blocking)
       api.getGuildVoiceStates(guildId).then((states) => {

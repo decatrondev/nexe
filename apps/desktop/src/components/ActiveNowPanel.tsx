@@ -1,11 +1,8 @@
 import { useAuthStore } from "../stores/auth";
 import { useGuildStore } from "../stores/guild";
 import { useRelationshipStore } from "../stores/relationships";
-import { userColor } from "../lib/utils";
-
-const STATUS_DOT: Record<string, string> = {
-  online: "bg-green-500", idle: "bg-yellow-500", dnd: "bg-red-500",
-};
+import { statusLabels, userColor } from "../lib/utils";
+import PresenceDot from "./PresenceDot";
 
 interface ActiveFriend {
   userId: string;
@@ -65,7 +62,7 @@ export default function ActiveNowPanel() {
       {activeFriends.length === 0 ? (
         <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
           <p className="text-sm font-medium text-slate-400">It's quiet for now...</p>
-          <p className="mt-1 text-xs text-slate-600">
+          <p className="mt-1 text-xs text-slate-400">
             When your friends start an activity — like playing a game or streaming — we'll show it here!
           </p>
         </div>
@@ -93,7 +90,7 @@ export default function ActiveNowPanel() {
                       {name.charAt(0).toUpperCase()}
                     </div>
                   )}
-                  <span className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-dark-800 ${STATUS_DOT[f.status] || "bg-slate-500"}`} />
+                  <PresenceDot status={f.status} ring="var(--color-dark-800)" />
                 </div>
 
                 {/* Info */}
@@ -107,7 +104,7 @@ export default function ActiveNowPanel() {
                         <span className="text-[10px] font-semibold uppercase text-red-400">Live</span>
                       </div>
                       {f.streamGame && (
-                        <p className="truncate text-[11px] text-slate-500">{f.streamGame}</p>
+                        <p className="truncate text-[11px] text-slate-400" title={f.streamGame}>{f.streamGame}</p>
                       )}
                     </div>
                   ) : f.voiceGuildName ? (
@@ -120,9 +117,7 @@ export default function ActiveNowPanel() {
                       </span>
                     </div>
                   ) : (
-                    <span className="text-[11px] text-slate-600">
-                      {f.status === "idle" ? "Idle" : f.status === "dnd" ? "Do Not Disturb" : "Online"}
-                    </span>
+                    <span className="text-[11px] text-slate-400">{statusLabels[f.status]}</span>
                   )}
                 </div>
               </div>

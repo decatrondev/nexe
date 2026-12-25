@@ -3,15 +3,9 @@ import { useAuthStore } from "../stores/auth";
 import { useGuildStore } from "../stores/guild";
 import { useRelationshipStore } from "../stores/relationships";
 import { api, type UserProfile } from "../lib/api";
-import { userColor } from "../lib/utils";
+import { statusColors, statusLabels, userColor } from "../lib/utils";
 import { toast } from "@nexe/ui";
-
-const STATUS_DOT: Record<string, string> = {
-  online: "bg-green-500", idle: "bg-yellow-500", dnd: "bg-red-500", offline: "bg-slate-500",
-};
-const STATUS_LABEL: Record<string, string> = {
-  online: "Online", idle: "Idle", dnd: "Do Not Disturb", offline: "Offline",
-};
+import PresenceDot from "./PresenceDot";
 
 // Collapsible section component
 function Section({ title, count, defaultOpen = true, children }: {
@@ -141,9 +135,7 @@ export default function DMUserPanel({ userId }: { userId: string }) {
               {displayName.charAt(0).toUpperCase()}
             </div>
           )}
-          <span
-            className={`absolute bottom-1 right-1 h-5 w-5 rounded-full border-[3px] border-dark-800 ${STATUS_DOT[status]}`}
-          />
+          <PresenceDot status={status} size="xl" ring="var(--color-dark-800)" />
         </div>
       </div>
 
@@ -155,8 +147,8 @@ export default function DMUserPanel({ userId }: { userId: string }) {
 
         {/* Status */}
         <div className="mt-2 flex items-center gap-1.5">
-          <span className={`h-2 w-2 rounded-full ${STATUS_DOT[status]}`} />
-          <span className="text-[11px] text-slate-500">{STATUS_LABEL[status]}</span>
+          <span className={`h-2 w-2 rounded-full ${statusColors[status]}`} />
+          <span className="text-[11px] text-slate-400">{statusLabels[status]}</span>
         </div>
 
         {/* Streaming */}
@@ -311,7 +303,7 @@ export default function DMUserPanel({ userId }: { userId: string }) {
                         {fname.charAt(0).toUpperCase()}
                       </span>
                     )}
-                    <span className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-dark-800 ${STATUS_DOT[fstatus]}`} />
+                    <PresenceDot status={fstatus} size="sm" ring="var(--color-dark-800)" />
                   </div>
                   <span className="flex-1 truncate text-xs text-slate-300">{fname}</span>
                 </div>

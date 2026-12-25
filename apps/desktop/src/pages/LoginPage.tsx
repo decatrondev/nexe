@@ -3,12 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import { useAuthStore } from "../stores/auth";
 import { api } from "../lib/api";
+import { API_URL } from "../lib/config";
 
-const API_URL =
-  typeof window !== "undefined" &&
-  (window.location.protocol === "https:" || "__TAURI__" in window || "__TAURI_INTERNALS__" in window || window.location.hostname === "tauri.localhost")
-    ? "https://nexeapi.decatron.net"
-    : "http://161.132.53.175:8090";
 
 type Step = "login" | "verify" | "totp" | "twitch-auth";
 

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useGuildStore } from "../stores/guild";
 import { useAuthStore } from "../stores/auth";
@@ -7,6 +7,8 @@ import { type GuildMember, type Role } from "../lib/api";
 import MiniProfilePopover from "./MiniProfilePopover";
 import ProfileModal from "./ProfileModal";
 import ContextMenu, { MenuIcons } from "./ContextMenu";
+import { userColor } from "../lib/utils";
+import PresenceDot from "./PresenceDot";
 
 function getHighestRoleColor(
   userId: string,
@@ -171,6 +173,8 @@ export default function MemberList() {
     getScrollElement: () => scrollRef.current,
     estimateSize: (i) => flatItems[i].type === "header" ? 28 : 44,
     overscan: 10,
+    // Sin esto, al cambiar alguien de grupo las filas conservan la altura anterior y se enciman.
+    getItemKey: useCallback((i: number) => flatItems[i].key, [flatItems]),
   });
 
   if (!activeGuildId) {
@@ -232,10 +236,9 @@ export default function MemberList() {
                     className="absolute left-0 right-0"
                     style={{ height: vItem.size, transform: `translateY(${vItem.start}px)` }}
                   >
-                    <h3 className="px-2 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide">
-                      <span style={{ color: item.color || undefined }} className={item.color ? undefined : "text-slate-500"}>
-                        {item.label} — {item.count}
-                      </span>
+                    <h3 title={item.label} className="flex gap-1 px-2 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide">
+                      <span style={{ color: item.color || undefined }} className={`truncate ${item.color ? "" : "text-slate-400"}`}>{item.label}</span>
+                      <span style={{ color: item.color || undefined }} className={`shrink-0 ${item.color ? "" : "text-slate-400"}`}>— {item.count}</span>
                     </h3>
                   </div>
                 );
@@ -268,7 +271,7 @@ export default function MemberList() {
                     onMouseEnter={() => setHoveredMemberId(member.userId)}
                     onMouseLeave={() => setHoveredMemberId(null)}
                     className={`group relative flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 transition-all duration-150 hover:bg-white/[0.04] ${
-                      isOffline ? "opacity-50" : ""
+                      isOffline ? "opacity-70" : ""
                     }`}
                     title={name}
                   >
@@ -285,7 +288,7 @@ export default function MemberList() {
                           }}
                         >
                           {!roleColor && (
-                            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-nexe-700 text-white">
+                            <span className="flex h-8 w-8 items-center justify-center rounded-full text-white" style={{ backgroundColor: userColor(member.userId) }}>
                               {name.charAt(0).toUpperCase()}
                             </span>
                           )}
@@ -293,15 +296,7 @@ export default function MemberList() {
                         </div>
                       )}
                       {/* Presence dot */}
-                      <div className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-dark-800 transition-colors duration-300 ${
-                        isOffline
-                          ? "bg-slate-600"
-                          : status === "idle"
-                          ? "bg-yellow-500"
-                          : status === "dnd"
-                          ? "bg-red-500"
-                          : "bg-green-500"
-                      }`} />
+                      <PresenceDot status={isOffline ? "offline" : status} ring="var(--color-dark-800)" />
                     </div>
 
                     {/* Name + badges */}
@@ -309,9 +304,9 @@ export default function MemberList() {
                       <div className="flex items-center gap-1.5">
                         <p
                           className="truncate text-sm font-medium leading-tight"
-                          style={{ color: isOffline ? (roleColor ? roleColor + "66" : undefined) : (roleColor || undefined) }}
+                          style={{ color: isOffline ? (roleColor ? roleColor + "b3" : undefined) : (roleColor || undefined) }}
                         >
-                          <span className={!roleColor ? (isOffline ? "text-slate-600" : "text-slate-200") : undefined}>
+                          <span className={!roleColor ? (isOffline ? "text-slate-400" : "text-slate-200") : undefined}>
                             {name}
                           </span>
                         </p>
@@ -337,7 +332,7 @@ export default function MemberList() {
                       </div>
                       {/* Streaming info */}
                       {isLive && streamData && (
-                        <p className="truncate text-[11px] leading-tight text-purple-400/70">
+                        <p className="truncate text-[11px] leading-tight text-purple-300" title={streamData.game}>
                           {streamData.game || "Streaming"}
                         </p>
                       )}

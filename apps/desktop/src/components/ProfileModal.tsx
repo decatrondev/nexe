@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { api, type UserProfile, type UserBadge, type StreamStatus } from "../lib/api";
 import { useGuildStore } from "../stores/guild";
 import { useAuthStore } from "../stores/auth";
-import { userColor } from "../lib/utils";
+import { statusLabels, userColor } from "../lib/utils";
 import { Tooltip } from "@nexe/ui";
+import PresenceDot from "./PresenceDot";
 
 /* ── Helpers ── */
 
@@ -93,9 +94,7 @@ function BadgeIcon({ iconUrl, size = "h-4 w-4" }: { iconUrl: string; size?: stri
 
 /* ── Presence dot ── */
 
-const PRESENCE_COLOR: Record<string, string> = { online: "bg-emerald-500", idle: "bg-yellow-500", dnd: "bg-red-500", offline: "bg-slate-600" };
 const PRESENCE_RING: Record<string, string> = { online: "ring-emerald-500/30", idle: "ring-yellow-500/30", dnd: "ring-red-500/30", offline: "ring-slate-600/30" };
-const PRESENCE_LABEL: Record<string, string> = { online: "Online", idle: "Idle", dnd: "Do Not Disturb", offline: "Offline" };
 
 /* ── Component ── */
 
@@ -198,12 +197,12 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
 
               {/* LIVE strip */}
               {isLive && (
-                <div className="absolute left-0 right-0 bottom-0 z-10 flex items-center gap-2 bg-red-600/90 px-4 py-1.5 backdrop-blur-sm">
+                <div className="absolute left-0 right-0 bottom-0 z-10 flex items-center gap-2 bg-red-600/90 py-1.5 pl-28 pr-4 backdrop-blur-sm">
                   <span className="h-2 w-2 rounded-full bg-white animate-pulse-subtle" />
                   <span className="text-[11px] font-bold uppercase tracking-wide text-white">Live</span>
-                  {streamStatus?.game && <span className="text-[11px] text-red-100/80">· {streamStatus.game}</span>}
+                  {streamStatus?.game && <span className="truncate text-[11px] text-red-100/80">· {streamStatus.game}</span>}
                   {streamStatus?.viewers !== undefined && (
-                    <span className="ml-auto text-[11px] tabular-nums text-red-100/70">{streamStatus.viewers.toLocaleString()} watching</span>
+                    <span className="ml-auto shrink-0 text-[11px] tabular-nums text-red-100/80">{streamStatus.viewers.toLocaleString()} watching</span>
                   )}
                 </div>
               )}
@@ -218,7 +217,7 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
                       {displayName.charAt(0).toUpperCase()}
                     </div>
                   )}
-                  <div className={`absolute bottom-0 right-0 h-5 w-5 rounded-full border-[3px] ${PRESENCE_COLOR[presenceStatus] || PRESENCE_COLOR.offline}`} style={{ borderColor: "#0c1220" }} />
+                  <PresenceDot status={presenceStatus} size="xl" ring="#0c1220" />
                 </div>
               </div>
             </div>
@@ -236,8 +235,8 @@ export default function ProfileModal({ userId, streamStatus, onClose }: Props) {
                   <div className="mt-0.5 flex items-center gap-2">
                     <p className="text-[13px] text-slate-500">@{username}</p>
                     <span className="text-[10px] text-slate-700">·</span>
-                    <span className={`text-[10px] ${presenceStatus === "online" ? "text-emerald-400" : presenceStatus === "idle" ? "text-yellow-400" : presenceStatus === "dnd" ? "text-red-400" : "text-slate-600"}`}>
-                      {PRESENCE_LABEL[presenceStatus] || "Offline"}
+                    <span className={`text-[10px] ${presenceStatus === "online" ? "text-emerald-400" : presenceStatus === "idle" ? "text-yellow-400" : presenceStatus === "dnd" ? "text-red-400" : "text-slate-400"}`}>
+                      {statusLabels[presenceStatus] || "Offline"}
                     </span>
                   </div>
                 </div>

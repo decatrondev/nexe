@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useAuthStore } from "../stores/auth";
+import { API_URL } from "../lib/config";
 import { api, type SocialLink, type TierLimits } from "../lib/api";
 import ImageCropModal from "./ImageCropModal";
 import { listNativeDevices, needsNativeVoice } from "../lib/nativeRoom";
@@ -203,7 +204,7 @@ function AccountTab() {
               </button>
             ) : (
               <a
-                href={`https://nexeapi.decatron.net/auth/twitch?action=link&token=${localStorage.getItem("token") || ""}`}
+                href={`${API_URL}/auth/twitch?action=link&token=${localStorage.getItem("token") || ""}`}
                 className="rounded-md bg-[#9146FF] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#7c3aed]"
               >
                 Connect
@@ -1580,7 +1581,7 @@ function DataPrivacyTab({ onClose }: { onClose: () => void }) {
   async function handleExport() {
     setExporting(true);
     try {
-      const res = await fetch("https://nexeapi.decatron.net/users/@me/export", {
+      const res = await fetch(`${API_URL}/users/@me/export`, {
         headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
       });
       if (!res.ok) throw new Error("Export failed");

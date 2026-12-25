@@ -780,7 +780,7 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
         style={{ borderColor: "var(--server-accent, var(--color-dark-900))" }}
       >
         <span className="text-lg" style={{ color: "var(--server-accent, #64748b)" }}>#</span>
-        <span className="text-sm font-semibold text-white">{channelName}</span>
+        <span className="truncate text-sm font-semibold text-white" title={channelName}>{channelName}</span>
         {activeChannel?.topic && (
           <>
             <div className="mx-2 h-5 w-px bg-dark-700" />
@@ -978,7 +978,7 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
                           <span className="font-medium text-slate-300">{authorName}</span>
                           {" "}{msg.content}
                         </span>
-                        <span className="text-[11px] text-slate-600">{formatTimestamp(msg.createdAt)}</span>
+                        <span className="shrink-0 whitespace-nowrap text-[11px] text-slate-500">{formatTimestamp(msg.createdAt)}</span>
                       </div>
                     </React.Fragment>
                   );
@@ -1325,7 +1325,7 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); setPlusMenuOpen((v) => !v); }}
-                    className="mr-1 rounded p-1.5 text-slate-400 transition-colors hover:bg-dark-700 hover:text-white"
+                    className="mb-1.5 mr-1 rounded p-1.5 text-slate-400 transition-colors hover:bg-dark-700 hover:text-white"
                     title="Actions"
                   >
                     <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -1386,7 +1386,7 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
                     }
                   }}
                   placeholder={slowmodeRemaining > 0 ? `Slowmode: ${slowmodeRemaining}s remaining` : `Message #${channelName}`}
-                  className="w-full resize-none bg-transparent py-3 text-sm leading-5 text-slate-200 outline-none placeholder:text-slate-500"
+                  className="w-full resize-none bg-transparent py-3 text-sm leading-5 text-slate-200 outline-none! placeholder:truncate placeholder:text-slate-500"
                   rows={1}
                   disabled={sending || slowmodeRemaining > 0}
                 />
@@ -1402,7 +1402,7 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
                       setGifPickerPos({ x: rect.right, y: rect.top - 4 });
                     }
                   }}
-                  className="ml-1 rounded p-1.5 text-slate-400 transition-colors hover:bg-dark-700 hover:text-white"
+                  className="mb-1.5 ml-1 rounded p-1.5 text-slate-400 transition-colors hover:bg-dark-700 hover:text-white"
                   title="GIF"
                 >
                   <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
@@ -1421,7 +1421,7 @@ export default function ChatArea({ showMembers = true, onToggleMembers }: ChatAr
                       setInputEmojiPicker({ x: rect.right, y: rect.top - 4 });
                     }
                   }}
-                  className="ml-1 rounded p-1.5 text-slate-400 transition-colors hover:bg-dark-700 hover:text-white"
+                  className="mb-1.5 ml-1 rounded p-1.5 text-slate-400 transition-colors hover:bg-dark-700 hover:text-white"
                   title="Emoji"
                 >
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

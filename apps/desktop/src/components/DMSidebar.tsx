@@ -8,6 +8,7 @@ import { toast } from "@nexe/ui";
 import CreateGroupDMModal from "./CreateGroupDMModal";
 import UserBar from "./UserBar";
 import ContextMenu, { MenuIcons, type ContextMenuSection } from "./ContextMenu";
+import PresenceDot from "./PresenceDot";
 
 export default function DMSidebar() {
   const [showGroupModal, setShowGroupModal] = useState(false);
@@ -39,13 +40,6 @@ export default function DMSidebar() {
     const otherId = getOtherUser(ch);
     return usernames[otherId] || "Unknown";
   }
-
-  const STATUS_DOT: Record<string, string> = {
-    online: "bg-green-500",
-    idle: "bg-yellow-500",
-    dnd: "bg-red-500",
-    offline: "bg-slate-500",
-  };
 
   return (
     <>
@@ -177,9 +171,7 @@ export default function DMSidebar() {
                     </div>
                   )}
                   {ch.type !== "group_dm" && (
-                    <span
-                      className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-dark-800 ${STATUS_DOT[status] || STATUS_DOT.offline}`}
-                    />
+                    <PresenceDot status={status} ring="var(--color-dark-800)" />
                   )}
                 </div>
 

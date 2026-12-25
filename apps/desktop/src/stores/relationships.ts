@@ -55,12 +55,7 @@ export const useRelationshipStore = create<RelationshipState>((set, get) => ({
         const userIds = Object.keys(data.users);
         if (userIds.length > 0) {
           api.getBulkPresence(userIds).then((presences) => {
-            const gs = useGuildStore.getState();
-            const newPresence = { ...gs.presenceMap };
-            for (const p of presences) {
-              newPresence[p.userId] = p.status;
-            }
-            useGuildStore.setState({ presenceMap: newPresence });
+            useGuildStore.getState().applyPresences(presences);
           }).catch(() => {});
         }
       }

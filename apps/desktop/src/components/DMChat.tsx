@@ -11,6 +11,7 @@ import DMUserPanel from "./DMUserPanel";
 import EmotePicker from "./EmotePicker";
 import GifPicker from "./GifPicker";
 import ContextMenu, { MenuIcons, type ContextMenuSection } from "./ContextMenu";
+import PresenceDot from "./PresenceDot";
 
 export default function DMChat() {
   const activeChannelId = useDMStore((s) => s.activeChannelId);
@@ -278,16 +279,12 @@ export default function DMChat() {
 
   if (!activeChannelId) return null;
 
-  const STATUS_DOT: Record<string, string> = {
-    online: "bg-green-500", idle: "bg-yellow-500", dnd: "bg-red-500", offline: "bg-slate-500",
-  };
-
   return (
     <div className="flex h-full flex-1 flex-col bg-dark-900">
       {/* Header */}
       <div className="flex h-12 shrink-0 items-center gap-3 border-b border-dark-700 px-4">
         <span className="text-slate-400">{isGroup ? "#" : "@"}</span>
-        <span className="font-semibold text-sm text-white">{channelName}</span>
+        <span className="truncate font-semibold text-sm text-white" title={channelName}>{channelName}</span>
         {isGroup ? (
           <>
             <span className="text-xs text-slate-500">{channel?.participants?.length ?? 0} members</span>
@@ -622,7 +619,7 @@ export default function DMChat() {
                 <button
                   type="button"
                   onClick={(e) => { e.stopPropagation(); setPlusMenuOpen((v) => !v); }}
-                  className="mr-1 rounded p-1.5 text-slate-400 transition-colors hover:bg-dark-700 hover:text-white"
+                  className="mb-1.5 mr-1 rounded p-1.5 text-slate-400 transition-colors hover:bg-dark-700 hover:text-white"
                   title="Actions"
                 >
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -651,7 +648,7 @@ export default function DMChat() {
                 onChange={(e) => handleInputChange(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder={`Message ${isGroup ? channelName : "@" + channelName}`}
-                className="flex-1 resize-none bg-transparent py-3 text-sm text-slate-200 outline-none placeholder:text-slate-500 max-h-36"
+                className="flex-1 resize-none bg-transparent py-3 text-sm text-slate-200 outline-none! placeholder:truncate placeholder:text-slate-500 max-h-36"
                 rows={1}
                 maxLength={2000}
                 style={{ height: "auto", minHeight: "20px" }}
@@ -670,7 +667,7 @@ export default function DMChat() {
                     setDmGifPicker({ x: rect.right, y: rect.top - 4 });
                   }
                 }}
-                className="ml-1 rounded p-1.5 text-slate-400 transition-colors hover:bg-dark-700 hover:text-white"
+                className="mb-1.5 ml-1 rounded p-1.5 text-slate-400 transition-colors hover:bg-dark-700 hover:text-white"
                 title="GIF"
               >
                 <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
@@ -711,7 +708,7 @@ export default function DMChat() {
                         {name.charAt(0).toUpperCase()}
                       </div>
                     )}
-                    <span className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-dark-900 ${STATUS_DOT[status] || STATUS_DOT.offline}`} />
+                    <PresenceDot status={status} size="sm" ring="var(--color-dark-900)" />
                   </div>
                   <span className="flex-1 truncate text-xs text-slate-300">{name}</span>
                   {isOwner && (

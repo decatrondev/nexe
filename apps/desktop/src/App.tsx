@@ -5,17 +5,13 @@ import RegisterPage from "./pages/RegisterPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import TwitchCallbackPage from "./pages/TwitchCallbackPage";
 import HomePage from "./pages/HomePage";
+import { API_URL } from "./lib/config";
 import { useAuthStore } from "./stores/auth";
 import { runUpdateFlow, type UpdateStatus } from "./lib/updater";
 import { ToastContainer } from "@nexe/ui";
 import FlatpakUpdateBanner from "./components/FlatpakUpdateBanner";
 import TitleBar, { usesCustomTitleBar } from "./components/TitleBar";
 import { getVersion } from "@tauri-apps/api/app";
-const API_URL =
-  typeof window !== "undefined" &&
-  (window.location.protocol === "https:" || "__TAURI__" in window || "__TAURI_INTERNALS__" in window || window.location.hostname === "tauri.localhost")
-    ? "https://nexeapi.decatron.net"
-    : "http://161.132.53.175:8090";
 
 // Detect which Tauri window we're in
 function getWindowLabel(): string {

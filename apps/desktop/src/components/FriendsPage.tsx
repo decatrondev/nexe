@@ -3,25 +3,12 @@ import { useRelationshipStore } from "../stores/relationships";
 import { useAuthStore } from "../stores/auth";
 import { useGuildStore } from "../stores/guild";
 import { useDMStore } from "../stores/dm";
-import { userColor } from "../lib/utils";
+import { statusLabels, userColor } from "../lib/utils";
 import { toast } from "@nexe/ui";
 import type { Relationship } from "../lib/api";
+import PresenceDot from "./PresenceDot";
 
 type Tab = "online" | "all" | "pending" | "blocked" | "add";
-
-const STATUS_DOT: Record<string, string> = {
-  online: "bg-green-500",
-  idle: "bg-yellow-500",
-  dnd: "bg-red-500",
-  offline: "bg-slate-500",
-};
-
-const STATUS_LABEL: Record<string, string> = {
-  online: "Online",
-  idle: "Idle",
-  dnd: "Do Not Disturb",
-  offline: "Offline",
-};
 
 export default function FriendsPage() {
   const [tab, setTab] = useState<Tab>("online");
@@ -223,9 +210,7 @@ export default function FriendsPage() {
           </div>
         )}
         {tab !== "blocked" && (
-          <span
-            className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-[3px] border-dark-800 ${STATUS_DOT[status] || STATUS_DOT.offline}`}
-          />
+          <PresenceDot status={status} size="lg" ring="var(--color-dark-900)" />
         )}
       </div>
     );
@@ -389,7 +374,7 @@ export default function FriendsPage() {
                         <span className="truncate text-sm font-medium text-white">{name}</span>
                       </div>
                       {r.type === "friend" && (
-                        <span className="text-xs text-slate-500">{STATUS_LABEL[status] || "Offline"}</span>
+                        <span className="text-xs text-slate-400">{statusLabels[status] || "Offline"}</span>
                       )}
                       {isIncoming && (
                         <span className="text-xs text-slate-500">Incoming Friend Request</span>
