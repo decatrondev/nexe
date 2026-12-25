@@ -1,8 +1,7 @@
 name: Deploy
 
+# Solo manual mientras dura la migración del backend a Rust.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:

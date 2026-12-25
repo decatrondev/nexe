@@ -69,3 +69,6 @@ apps/desktop/flatpak/.flatpak-builder/
 apps/desktop/flatpak/build/
 apps/desktop/flatpak/repo/
 apps/desktop/flatpak/build-offline/
+
+# Planes y reglas internas
+.dev/
