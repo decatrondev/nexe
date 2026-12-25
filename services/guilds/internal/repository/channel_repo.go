@@ -53,7 +53,7 @@ func (r *ChannelRepository) ListByGuild(ctx context.Context, guildID string) ([]
 	rows, err := r.db.QueryContext(ctx,
 		`SELECT id, guild_id, category_id, name, topic, type, position,
 		        slowmode_seconds, is_sub_only, is_live_channel, created_at, updated_at
-		 FROM channels WHERE guild_id = $1 ORDER BY position`, guildID,
+		 FROM channels WHERE guild_id = $1 ORDER BY position, created_at`, guildID,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("channel list by guild: %w", err)
